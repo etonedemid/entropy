@@ -1,0 +1,1 @@
+entropy-agent-qwen.svg.tpl

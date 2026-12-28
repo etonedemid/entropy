@@ -1,0 +1,13 @@
+{
+  "minimized": "свёрнуто",
+  "menu.minimize": "Свернуть",
+  "menu.restore": "Вернуть",
+  "menu.maximize": "Развернуть",
+  "menu.full": "На весь экран",
+  "menu.above": "Поверх других",
+  "menu.everywhere": "На всех столах",
+  "menu.to": "На рабочий стол",
+  "menu.tile": "Окна плитками",
+  "menu.close": "Закрыть",
+  "menu.kill": "Завершить принудительно"
+}

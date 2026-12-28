@@ -1,0 +1,22 @@
+# Author: etonedemid
+# JetBrains Mono with the icons of Nerd Fonts, in the four styles the desktop uses. The whole family is 230 MB; this is 9.
+pkgname=entropy-fonts
+pkgver=3.5.1
+pkgrel=1
+pkgdesc="JetBrains Mono with icons, the four styles that Entropy uses"
+arch=(any)
+url="https://github.com/ryanoasis/nerd-fonts"
+license=(OFL-1.1)
+provides=(ttf-font-nerd "ttf-jetbrains-mono-nerd=$pkgver" ttf-jetbrains-mono-nerd-basic)
+conflicts=(ttf-jetbrains-mono-nerd ttf-jetbrains-mono-nerd-basic)
+replaces=(ttf-jetbrains-mono-nerd-basic)
+options=(!debug)
+source=("JetBrainsMono-$pkgver.tar.xz::$url/releases/download/v$pkgver/JetBrainsMono.tar.xz")
+noextract=("JetBrainsMono-$pkgver.tar.xz")
+sha256sums=(04d5e8f903693f9dd13e16f867e994834e681eb3c72c0d337a770dcda09010cf)
+prepare() { bsdtar -xf "JetBrainsMono-$pkgver.tar.xz" OFL.txt JetBrainsMonoNerdFont-{Regular,Bold,Italic,BoldItalic}.ttf; }
+package() {
+  cp -a --no-preserve=ownership "$startdir/files/." "$pkgdir/"
+  install -Dm644 -t "$pkgdir/usr/share/fonts/TTF" JetBrainsMonoNerdFont-{Regular,Bold,Italic,BoldItalic}.ttf
+  install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgname" OFL.txt
+}

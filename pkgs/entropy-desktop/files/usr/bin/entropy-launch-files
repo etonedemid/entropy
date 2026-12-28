@@ -1,0 +1,5 @@
+#!/bin/bash
+
+# entropy:summary=Launch Files
+
+exec setsid uwsm-app -- dolphin

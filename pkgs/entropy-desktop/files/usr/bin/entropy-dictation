@@ -1,0 +1,26 @@
+#!/bin/bash
+
+# entropy:summary=Record dictation with the configured backend
+# entropy:args=<start|stop|toggle>
+# entropy:examples=entropy dictation start | entropy dictation toggle
+
+if (($# != 1)) || [[ $1 != "start" && $1 != "stop" && $1 != "toggle" ]]; then
+  echo "Usage: entropy dictation <start|stop|toggle>" >&2
+  exit 1
+fi
+
+config="${XDG_CONFIG_HOME:-$HOME/.config}/entropy/defaults/dictation"
+mkdir -p "${config%/*}"
+exec 9> "$config.lock"
+if ! flock -w 5 9; then
+  echo "Dictation is busy; try again." >&2
+  exit 1
+fi
+
+backend=$(entropy-default-dictation) || exit 1
+adapter="entropy-dictation-$backend"
+if entropy-cmd-missing "$adapter"; then
+  echo "The selected dictation backend ($backend) is not installed." >&2
+  exit 1
+fi
+"$adapter" "$1" 9>&-

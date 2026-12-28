@@ -1,0 +1,14 @@
+#!/bin/bash
+# Author: etonedemid
+# After an update of entropy-discord (pacman hook, as root): runs prepare again for every session that had it, because
+# look.so has another name now. Each runs as its own person, so nothing in a home is written by root.
+for stamp in /run/user/*/entropy-discord; do
+  [[ -f $stamp && ! -L $stamp ]] || continue
+  dir=${stamp%/*}
+  uid=${dir##*/}
+  [[ $uid == +([0-9]) && $uid != 0 ]] && IFS=: read -r name _ _ _ _ home _ < <(getent passwd "$uid") || continue
+  # A nearly empty environment: none of root's, and nothing of pacman's.
+  timeout 30 runuser -u "$name" -- env -i HOME="$home" PATH=/usr/bin XDG_RUNTIME_DIR="$dir" /usr/lib/entropy/discord/prepare </dev/null >/dev/null 2>&1 ||
+    echo "entropy: Discord's look was not renewed for $name; it is at the next login" >&2
+done
+exit 0

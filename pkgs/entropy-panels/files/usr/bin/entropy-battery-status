@@ -1,0 +1,6 @@
+#!/usr/bin/entropy-panels
+# entropy:summary=Returns a formatted battery status string with percentage and power draw/charge.
+# entropy:args=[--shell]
+
+# Entropy's own program does this (docs/panels.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-panels "$0" "$@"

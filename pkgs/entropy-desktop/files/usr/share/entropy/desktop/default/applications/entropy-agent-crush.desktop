@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=Crush
+Comment=Start Crush in a terminal
+Exec=entropy-agent --agent crush --app-id=org.entropy.crush
+Icon=entropy-agent-crush
+X-Entropy-Titlebar-Icon=entropy-agent-crush-logo
+StartupWMClass=org.entropy.crush
+Terminal=false
+Type=Application
+Categories=Development;
+X-Entropy-Dock-Click=new

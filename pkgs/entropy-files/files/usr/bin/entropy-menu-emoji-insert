@@ -1,0 +1,8 @@
+#!/usr/bin/entropy-files
+# entropy:summary=Insert an emoji into the focused application
+# entropy:group=menu
+# entropy:args=<emoji>
+# entropy:hidden=true
+
+# Entropy's own program does this (docs/files.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-files "$0" "$@"

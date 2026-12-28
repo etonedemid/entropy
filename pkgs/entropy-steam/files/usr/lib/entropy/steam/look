@@ -1,0 +1,493 @@
+#!/usr/bin/python3 -IS
+# Author: etonedemid
+"""Entropy's look for Steam, put into the running client from outside. No file of Steam's is touched.
+
+    look ready PID   finds a free port, prints it and goes to the background; PID is the launcher, which turns into Steam
+    look sheet [web] the finished sheet for the client that is installed, or the one for Valve's web pages
+    look names       what became of each class name of ours in the client that is installed
+    look status      one line for entropy-clients
+
+Steam draws its windows with web pages. Started with a DevTools port, it lets us talk to them. All windows copy the style
+sheets of one hidden page, "SharedJSContext", so one <link> there reaches every window before it paints. Valve's web pages
+get a sheet of their own, at the start of each document. Then the port is closed again: nothing listens, and only the
+connection we hold stays. If any of this fails, Steam looks as Valve made it and works as always. See docs/steam.md.
+"""
+import base64, ctypes, json, os, re, select, signal, socket, struct, sys, time
+
+HERE = os.path.dirname(os.path.realpath(__file__))
+HOME = os.path.expanduser("~")
+STATE = os.path.join(os.environ.get("XDG_STATE_HOME") or HOME + "/.local/state", "entropy/clients/steam")
+RUN = os.path.join(os.environ.get("XDG_RUNTIME_DIR") or f"/run/user/{os.getuid()}", "entropy")
+THEME = HOME + "/.local/state/entropy/current"
+CLIENT = "https://steamloopback.host/"
+libc = ctypes.CDLL(None, use_errno=True)
+
+
+def say(text, level=6):
+    """One line in the journal: journalctl -t entropy-steam. Never an address of a page, nothing the person does."""
+    try:
+        with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as s: s.connect("/dev/log"); s.send(f"<{8 + level}>entropy-steam[{os.getpid()}]: {text}".encode())
+    except OSError: pass
+
+
+def report(text):
+    try:
+        os.makedirs(RUN, exist_ok=True)
+        with open(RUN + "/steam", "w") as f: f.write(f"{os.getpid()} {text}\n")
+    except OSError: pass
+
+
+# ---- colors ----------------------------------------------------------------------------------------------------------
+
+ENTROPY = {"box": "#040202", "text": "#ff6a60", "pale": "#ffe8e0", "dim": "#a83c3a", "faint": "#5c1f22", "well": "#140809",
+           "focus": "#ffe8e0", "focus-text": "#040202", "hot": "#e01414", "hot-text": "#040202", "bad": "#ff4848"}
+
+
+def toml(path):
+    """The colors in a theme file: {"section.key": "#rrggbb"}, keys of no section without a dot."""
+    found, section = {}, ""
+    try:
+        for line in open(path, encoding="utf-8"):
+            if m := re.match(r"\s*\[([\w.-]+)\]", line): section = m[1] + "."
+            elif m := re.match(r"""\s*([\w-]+)\s*=\s*["']?(#[0-9a-fA-F]{6})\b""", line): found[section + m[1]] = m[2].lower()
+    except (OSError, UnicodeDecodeError): pass
+    return found
+
+
+def colors():
+    """What the shell itself would use (Hud.qml): the theme's [hud], or shades made from its palette."""
+    shell, palette = toml(THEME + "/theme/shell.toml"), toml(THEME + "/theme/colors.toml")
+    if not shell and not palette: return dict(ENTROPY)
+    if any(k.startswith("hud.") for k in shell): return ENTROPY | {k: shell["hud." + k] for k in ENTROPY if "hud." + k in shell}
+    def rgb(c): return [int(c[i:i + 2], 16) for i in (1, 3, 5)]
+    def mix(a, b, t): return "#%02x%02x%02x" % tuple(round(x + (y - x) * t) for x, y in zip(rgb(a), rgb(b)))
+    back = palette.get("background", ENTROPY["box"]); front = palette.get("foreground", ENTROPY["pale"])
+    box = "#%02x%02x%02x" % tuple(round(x / 1.6) for x in rgb(back)); text = shell.get("popups.text", front)
+    hot = palette.get("accent", ENTROPY["hot"])
+    return {"box": box, "text": text, "pale": front, "dim": mix(text, box, .4), "faint": mix(text, box, .65), "well": mix(box, text, .07),
+            "focus": front, "focus-text": box, "hot": hot, "hot-text": box, "bad": palette.get("red", ENTROPY["bad"])}
+
+
+# ---- names -----------------------------------------------------------------------------------------------------------
+# Steam's class names are scrambled ("Kv7QdVcb2UI-"), and an update may scramble them anew. Our sheet uses names of our own,
+# ".$PlayButton". names.json knows for each the scrambled one it had, and what Valve's own sheets said about it. A name that
+# is gone is found again by that: the class with the same declarations in the same neighborhood.
+
+SCRAMBLED = re.compile(r"\.((?:\\.|_)?[A-Za-z0-9_-]{11}-)(?![\w-])")
+
+
+def steam_folder():
+    for p in (HOME + "/.steam/steam", HOME + "/.local/share/Steam"):
+        if os.path.isdir(p + "/steamui/css"): return os.path.realpath(p)
+
+
+def rules(css):
+    """(selector, declarations, @-rule around it) of a minified sheet."""
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S); around, at = [], 0
+    for m in re.finditer(r"""[{};]|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\((?:"(?:\\.|[^"\\])*"|[^()"]|\([^()]*\))*\)""", css):
+        c = m[0]
+        if c not in "{};" or len(c) != 1: continue
+        if c == ";" and not (around and around[-1][0] != "@"): at = m.end()
+        elif c == "{":
+            head = css[at:m.start()].strip(); around.append(("@" if head.startswith("@") else "r", head)); at = m.end()
+        elif c == "}":
+            if around:
+                kind, head = around.pop()
+                if kind == "r": yield head, css[at:m.start()], " ".join(h for k, h in around if k == "@")
+            at = m.end()
+
+
+def prints(sheets):
+    """For every scrambled class: what is said about it, as a set of small numbers, and its place in the sheets."""
+    from zlib import crc32
+    said, place = {}, {}
+    for css in sheets:
+        for selector, body, around in rules(css):
+            if "@keyframes" in around or "." not in selector: continue
+            lines = [d.strip() for d in body.split(";") if d.strip()]
+            for one in selector.split(","):
+                names = SCRAMBLED.findall(one)
+                shape = SCRAMBLED.sub(".*", one).strip()
+                for i, name in enumerate(names):
+                    if name not in place: place[name] = len(place); said[name] = set()
+                    last = i == len(names) - 1
+                    said[name].add(crc32(f"{i}/{len(names)} {shape} {around}".encode()))
+                    if last: said[name].update(crc32(f"{shape.count('*')} {d} {around}".encode()) for d in lines)
+    return said, place
+
+
+def find_again(lost, known, sheets):
+    """{name of ours: scrambled class} for names whose old class is gone. Only sure matches."""
+    said, place = prints(sheets); taken = {known[n]["class"] for n in known if n not in lost}; carriers = {}
+    for c, s in said.items():
+        for x in s: carriers.setdefault(x, []).append(c)
+    from math import log
+    weight = {x: log(1 + len(said) / len(c)) for x, c in carriers.items()}; rare = log(1 + len(said))
+    guesses = {}
+    for n in lost:
+        old = set(known[n]["said"]); score = {}
+        for x in old:
+            for c in carriers.get(x, ()) if len(carriers.get(x, ())) < 800 else ():
+                if c not in taken: score[c] = score.get(c, 0) + weight[x]
+        full = sum(weight.get(x, rare) for x in old)
+        guesses[n] = sorted(((s / (full + sum(weight[x] for x in said[c] - old) or 1), c) for c, s in score.items()), reverse=True)[:12]
+    # First those that only one class fits, then the rest by the company they keep: classes of one part stand together.
+    found = {n: g[0][1] for n, g in guesses.items() if g and g[0][0] >= .7 and (len(g) < 2 or g[0][0] - g[1][0] >= .12)}
+    for _ in range(3):
+        anchors = sorted((known[n]["place"], place[found.get(n) or known[n]["class"]]) for n in known if n in found or n not in lost and known[n]["class"] in place)
+        if not anchors: break
+        for n, g in guesses.items():
+            if n in found or not g or g[0][0] < .45: continue
+            near = sorted(anchors, key=lambda a: abs(a[0] - known[n]["place"]))[:5]; used = set(found.values())
+            def off(c): return min(abs((place[c] - b) - (known[n]["place"] - a)) for a, b in near)
+            close = [(off(c), -s, c) for s, c in g if s >= g[0][0] - .12 and c not in used]
+            if close and min(close)[0] <= 40: found[n] = min(close)[2]
+    return found
+
+
+def loud(sheet):
+    """Every declaration of ours counts as important: only so it stands before Valve's. The sheets need not say it each time."""
+    def body(m): return "{" + ";".join(d.strip().removesuffix("!important").rstrip() + "!important" for d in re.split(r";(?![^(]*\))", m[1]) if d.strip()) + "}"
+    return re.sub(r"\{([^{}]*)\}", body, re.sub(r"/\*.*?\*/", "", sheet, flags=re.S))
+
+
+def bar():
+    """Whether our title bar is on Steam's windows. Without the plugin, Steam keeps its own window buttons."""
+    import subprocess
+    try: return "entropy_windows" in subprocess.run(["hyprctl", "plugins", "list"], capture_output=True, text=True, timeout=2).stdout
+    except (OSError, subprocess.SubprocessError): return False
+
+
+def translate(sheet, folder):
+    """Our sheet for the client in `folder`: Valve's rules repainted, then ours with that client's class names. Returns it
+    with the lists of names found again and lost."""
+    known = json.load(open(HERE + "/names.json")); css = folder + "/steamui/css"
+    try: first = re.findall(r"/css/([\w~.-]+\.css)", open(folder + "/steamui/index.html").read())       # in the order the page has them
+    except OSError: first = []
+    files = sorted((f for f in os.listdir(css) if f.endswith(".css")), key=lambda f: (first.index(f) if f in first else len(first), f))
+    if not bar(): sheet = re.sub(r"/\* bar:.*?/\* end bar \*/", "", sheet, flags=re.S)
+    texts = [open(os.path.join(css, f), encoding="utf-8", errors="replace").read() for f in files]
+    alive = {c for t in texts for c in SCRAMBLED.findall(t)}; sheet = re.sub(r"/\*.*?\*/", "", sheet, flags=re.S)
+    used = sorted(set(re.findall(r"\.\$(\w+)", sheet)))
+    lost = [n for n in used if known.get(n, {}).get("class") not in alive]
+    again = find_again([n for n in lost if n in known], {n: known[n] for n in used if n in known}, texts) if lost else {}
+    gone = [n for n in lost if n not in again]
+    def real(m): n = m[1]; return ".entropy-gone-" + n if n in gone else "." + (again.get(n) or known[n]["class"])
+    sys.path.insert(0, HERE); sys.dont_write_bytecode = True; from paint import paint
+    sheet = loud(re.sub(r"\.\$(\w+)", real, sheet)); order = "@layer part, loud, plain;"
+    return order + paint(texts, rules) + open(HERE + "/icons.css").read() + sheet.replace(order, ""), again, gone
+
+
+def client_sheet():
+    """The translated sheet, from the last time if neither Steam nor we changed since."""
+    folder = steam_folder()
+    if not folder: raise RuntimeError("Steam's folder was not found")
+    from hashlib import sha1
+    key = sha1(str(bar()).encode())
+    for d, names in ((folder + "/steamui/css", None), (HERE, ("client.css", "icons.css", "names.json", "look", "paint.py"))):
+        for f in sorted(names or os.listdir(d)): s = os.stat(os.path.join(d, f)); key.update(f"{f} {s.st_size} {s.st_mtime_ns}\n".encode())
+    key = key.hexdigest()
+    try:
+        with open(STATE + "/sheet.css", encoding="utf-8") as f:
+            first = json.loads(f.readline()[2:-3])
+            if first["key"] == key: return f.read(), first["again"], first["gone"]
+    except (OSError, ValueError, KeyError): pass
+    text, again, gone = translate(open(HERE + "/client.css", encoding="utf-8").read(), folder)
+    try:
+        os.makedirs(STATE, exist_ok=True); new = f"{STATE}/sheet.css.{os.getpid()}"
+        with open(new, "w", encoding="utf-8") as f: f.write("/*" + json.dumps({"key": key, "again": again, "gone": gone}) + "*/\n" + text)
+        os.replace(new, STATE + "/sheet.css")
+    except OSError: pass
+    if again: say(f"Steam renamed {len(again)} parts, found again by their shape: " + " ".join(sorted(again)))
+    if gone: say(f"{len(gone)} parts of Steam were not found and look plainer than they should: " + " ".join(sorted(gone)), 4)
+    return text, again, gone
+
+
+def dashes(color, keep, seed, cells=96, down=False):
+    """The broken line as a picture address: one dash to a letter cell, 2 px thick, some of them missing. It repeats."""
+    import zlib
+    x, row = seed * 7919 + 13, bytearray()
+    for i in range(cells): x = (x * 1103515245 + 12345 + i) & 0x7fffffff; row.append(255 if (x >> 12) % 1000 < keep * 1000 else 0)
+    part = lambda kind, data: struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
+    png = b"\x89PNG\r\n\x1a\n" + part(b"IHDR", struct.pack(">IIBBBBB", *((2, cells * 16) if down else (cells * 8, 2)), 1, 3, 0, 0, 0)) + part(b"PLTE", b"\0\0\0" + bytes.fromhex(color[1:7])) + part(b"tRNS", b"\0\xff") + part(b"IDAT", zlib.compress(b"".join(bytes([0, c]) * 16 for c in row) if down else 2 * (b"\0" + bytes(row)), 9)) + part(b"IEND", b"")
+    return "url(data:image/png;base64," + base64.b64encode(png).decode() + ")"
+
+
+def finished(which):
+    """A sheet as a page gets it: the font, the colors, then the rules."""
+    font = base64.b64encode(open(f"{HERE}/{which}.woff", "rb").read()).decode()
+    head = "@font-face{font-family:Entropy;src:url(data:font/woff;base64," + font + ") format('woff');font-display:block;font-weight:1 999}\n"
+    ours = {k: v if re.fullmatch(r"#[0-9a-fA-F]{6}", v) else ENTROPY[k] for k, v in colors().items()}; faint = ours["faint"]
+    head += ":root{" + "".join(f"--e-{k}:{v};" for k, v in ours.items()) + f"--e-edge:{dashes(faint, .36, 3)};--e-edge2:{dashes(faint, .36, 8)};--e-rule:{dashes(faint, .9, 5)};--e-side:{dashes(faint, .7, 11, down=True)}}}\n"
+    return head + (client_sheet()[0] if which == "client" else "@layer part, loud, plain;" + loud(open(HERE + "/web.css", encoding="utf-8").read()))
+
+
+# ---- what runs in the pages ------------------------------------------------------------------------------------------
+
+# In the hidden page. Steam copies the link, attributes included, into each window and waits for it to load before it draws,
+# so a link that fails has to say "loaded" and go. Called again with a new sheet, or null to take the look off.
+CLIENT_JS = """(css => {
+  const mine = d => [...d.querySelectorAll('link[data-entropy]')];
+  const windows = () => { const r = [document]; try { for (const p of globalThis.g_PopupManager?.GetPopups() ?? []) if (p.window?.document) r.push(p.window.document) } catch {} return r };
+  const put = () => {
+    const old = windows().flatMap(mine), drop = () => { for (const l of old) l.remove() };
+    if (css === null) return drop();
+    const l = document.createElement('link');
+    l.rel = 'stylesheet'; l.href = URL.createObjectURL(new Blob([css], {type: 'text/css'}));
+    l.setAttribute('data-entropy', ''); l.setAttribute('onerror', "this.dispatchEvent(new Event('load'));this.remove()");
+    if (old.length) l.addEventListener('load', () => setTimeout(drop, 60));
+    document.head.append(l);
+  };
+  if (document.head) put(); else new MutationObserver((_, o) => { if (document.head) { o.disconnect(); put() } }).observe(document, {childList: true, subtree: true});
+})"""
+
+# In web pages, at the start of each document. Only Valve's own shop, community and help, and there nothing where one signs
+# in or pays.
+OURS_ONLY = r"""
+  if (!/^(store|help)\.steampowered\.com$|^steamcommunity\.com$/.test(location.hostname) || location.protocol !== 'https:') return;
+  if (/^\/(login|join|checkout|paypal|account\/(add|update|remove)|mfa|openid|oauth|parental)/i.test(location.pathname)) return;
+"""
+
+# Two kinds of sheet of ours in a web page, told apart by their media: first Valve's rules repainted, last the hand-written one.
+WEB_JS = """(css => {""" + OURS_ONLY + """
+  if (css === null) { document.adoptedStyleSheets = document.adoptedStyleSheets.filter(s => !/min-width: 0\\.(0625|125)px/.test(s.media.mediaText)); return }
+  const old = document.adoptedStyleSheets.filter(s => s.media.mediaText.includes('min-width: 0.0625px'));
+  const rest = document.adoptedStyleSheets.filter(s => !old.includes(s));
+  const s = new CSSStyleSheet({media: 'all and (min-width: 0.0625px)'}); s.replaceSync(css); document.adoptedStyleSheets = [...rest, s];
+})"""
+
+
+# In web pages again, once for each sheet of Valve's that the page brings: the same rules repainted (paint.py).
+PAINT_JS = """((css, key) => {""" + OURS_ONLY + """
+  const painted = globalThis.entropyPainted ??= new Set();
+  if (painted.has(key)) return;
+  painted.add(key);
+  const s = new CSSStyleSheet({media: 'all and (min-width: 0.125px)'}); s.replaceSync('@layer part, loud, plain;' + css);
+  const hand = document.adoptedStyleSheets.filter(x => x.media.mediaText.includes('min-width: 0.0625px'));
+  document.adoptedStyleSheets = [...document.adoptedStyleSheets.filter(x => !hand.includes(x)), s, ...hand];
+})"""
+
+
+# ---- DevTools --------------------------------------------------------------------------------------------------------
+
+class Gone(Exception): pass
+
+
+class Line:
+    """The connection to Steam's browser: DevTools messages over a web socket."""
+    def __init__(self, port):
+        self.sock = socket.create_connection(("127.0.0.1", port), 5); self.buf = b""; self.part = b""; self.n = 0; self.ask = {}
+        self.sock.sendall(f"GET /json/version HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nConnection: close\r\n\r\n".encode()); got = b""
+        while d := self.sock.recv(65536):
+            got += d
+            if m := re.search(rb'"webSocketDebuggerUrl":\s*"ws://[^/"]+(/[^"]+)"', got): break
+        else: raise Gone("no DevTools there")
+        self.sock.close(); self.sock = socket.create_connection(("127.0.0.1", port), 5)
+        self.sock.sendall(b"GET %s HTTP/1.1\r\nHost: 127.0.0.1:%d\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: %s\r\nSec-WebSocket-Version: 13\r\n\r\n"
+                          % (m[1], port, base64.b64encode(os.urandom(16))))
+        while b"\r\n\r\n" not in self.buf:
+            d = self.sock.recv(65536)
+            if not d: raise Gone("refused")
+            self.buf += d
+        head, self.buf = self.buf.split(b"\r\n\r\n", 1)
+        if b" 101 " not in head.split(b"\r\n")[0]: raise Gone("refused")
+        self.sock.settimeout(20)
+
+    def send(self, method, params=None, session=None, then=None):
+        self.n += 1; o = {"id": self.n, "method": method, "params": params or {}}
+        if session: o["sessionId"] = session
+        if then: self.ask[self.n] = then
+        self.frame(1, json.dumps(o).encode())
+
+    def frame(self, op, d):
+        n, mask = len(d), os.urandom(4)
+        size = bytes([128 | n]) if n < 126 else bytes([254]) + struct.pack(">H", n) if n < 65536 else bytes([255]) + struct.pack(">Q", n)
+        key = (mask * (n // 4 + 1))[:n]
+        self.sock.sendall(bytes([128 | op]) + size + mask + (int.from_bytes(d, "big") ^ int.from_bytes(key, "big")).to_bytes(n, "big"))
+
+    def read(self):
+        """Everything that has arrived, as messages."""
+        d = self.sock.recv(1 << 18)
+        if not d: raise Gone("Steam's browser ended")
+        self.buf += d
+        while len(self.buf) >= 2:
+            a, n, at = self.buf[0], self.buf[1] & 127, 2
+            if n == 126: n, at = (struct.unpack(">H", self.buf[2:4])[0], 4) if len(self.buf) >= 4 else (1 << 40, 4)
+            elif n == 127: n, at = (struct.unpack(">Q", self.buf[2:10])[0], 10) if len(self.buf) >= 10 else (1 << 40, 10)
+            if len(self.buf) < at + n: return
+            d, self.buf = self.buf[at:at + n], self.buf[at + n:]
+            if a & 15 == 8: raise Gone("Steam's browser ended")
+            if a & 15 == 9: self.frame(10, d)
+            if a & 15 > 2: continue
+            self.part += d
+            if a & 128: m, self.part = json.loads(self.part), b""; yield m
+
+
+def listener(port):
+    """(process, its socket) that listens on this port, if it is a steamwebhelper of ours."""
+    want = f"0100007F:{port:04X}"
+    for line in open("/proc/net/tcp"):
+        f = line.split()
+        if f[1] == want and f[3] == "0A": node = f"socket:[{f[9]}]"; break
+    else: return None
+    for pid in filter(str.isdigit, os.listdir("/proc")):
+        try:
+            if os.stat(f"/proc/{pid}").st_uid != os.getuid() or not open(f"/proc/{pid}/comm").read().startswith("steamwebhelper"): continue
+            for fd in os.listdir(f"/proc/{pid}/fd"):
+                if os.readlink(f"/proc/{pid}/fd/{fd}") == node: return int(pid), int(fd)
+        except OSError: continue
+
+
+def shut(owner):
+    """Stops the listening: takes a copy of Steam's socket from the kernel and shuts it. What is connected stays connected."""
+    pid, fd = owner; handle = os.pidfd_open(pid)
+    try:
+        copy = libc.syscall(438, handle, fd, 0)     # pidfd_getfd
+        if copy < 0: return False
+        with socket.socket(fileno=copy) as s: s.shutdown(socket.SHUT_RDWR)
+        return True
+    except OSError: return False
+    finally: os.close(handle)
+
+
+class Look:
+    def __init__(self, port, launcher):
+        self.port, self.launcher, self.pages = port, launcher, {}
+        self.off = os.path.exists(STATE + "/off"); self.painted = {}; self.make()
+
+    def make(self): self.client, self.web = (None, None) if self.off else (finished("client"), finished("web"))
+
+    def wear(self, session):
+        role, old = self.pages[session][:2]; js, css = (CLIENT_JS, self.client) if role == "client" else (WEB_JS, self.web)
+        source = f"{js}({json.dumps(css)})"
+        if old: self.line.send("Page.removeScriptToEvaluateOnNewDocument", {"identifier": old}, session)
+        self.pages[session][1] = None
+        if css is not None:
+            def keep(r): self.pages.get(session, [0, 0])[1] = r.get("result", {}).get("identifier")
+            self.line.send("Page.addScriptToEvaluateOnNewDocument", {"source": source}, session, keep)
+        self.line.send("Runtime.evaluate", {"expression": source, "silent": True}, session)
+
+    def target(self, info):
+        """Steam opened a page, or a page went somewhere."""
+        t, url = info["targetId"], info["url"]
+        if info["type"] != "page" or t in self.known: return
+        if url.startswith(CLIENT + "index.html"): role = "client"
+        elif url.startswith("about:blank?") or url.startswith(CLIENT): return          # Steam's own windows copy the client's sheet
+        elif url.startswith(("https:", "http:")): role = "web"
+        else: return        # a page not yet at its address: what it is shows when it gets there
+        self.known.add(t)
+        def attached(r):
+            session = r.get("result", {}).get("sessionId")
+            if not session: self.known.discard(t); return
+            self.pages[session] = [role, None, t]; self.line.send("Page.enable", None, session); self.wear(session)
+            if role == "web": self.line.send("DOM.enable", None, session); self.line.send("CSS.enable", None, session)
+            if role == "client": self.close_door()
+        self.line.send("Target.attachToTarget", {"targetId": t, "flatten": True}, None, attached)
+
+    def close_door(self):
+        if self.owner:
+            shutdown, self.owner = shut(self.owner), None
+            say("the look is in Steam" + (", its DevTools port is closed again" if shutdown else ""))
+            if not shutdown: say("the DevTools port could not be closed, it stays open on localhost while Steam runs", 4)
+            report("worn" if not self.off else "off")
+
+    def repaint(self, session, sheet):
+        """A web page brought a style sheet: ask for its text and lay the repainted rules over it."""
+        def got(r):
+            text = r.get("result", {}).get("text")
+            if not text or self.off: return
+            from hashlib import sha1
+            key = sha1(text.encode(errors="replace")).hexdigest()[:16]
+            if key not in self.painted:
+                if len(self.painted) > 200: self.painted.clear()
+                sys.path.insert(0, HERE); sys.dont_write_bytecode = True; from paint import paint
+                self.painted[key] = paint([text], rules)
+            self.line.send("Runtime.evaluate", {"expression": f"{PAINT_JS}({json.dumps(self.painted[key])}, {json.dumps(key)})", "silent": True}, session)
+        self.line.send("CSS.getStyleSheetText", {"styleSheetId": sheet}, session, got)
+
+    def hear(self, m):
+        if "id" in m:
+            if then := self.line.ask.pop(m["id"], None): then(m)
+        elif m["method"] == "CSS.styleSheetAdded":
+            head = m["params"]["header"]
+            if head.get("origin") == "regular" and not head.get("isConstructed"): self.repaint(m.get("sessionId"), head["styleSheetId"])
+        elif m["method"] in ("Target.targetCreated", "Target.targetInfoChanged"): self.target(m["params"]["targetInfo"])
+        elif m["method"] == "Target.targetDestroyed": self.known.discard(m["params"]["targetId"])
+        elif m["method"] == "Target.detachedFromTarget":
+            page = self.pages.pop(m["params"]["sessionId"], None)
+            if page: self.known.discard(page[2])
+
+    def attach(self):
+        """Waits until Steam's browser listens. False when Steam has ended."""
+        since = time.monotonic(); warned = False
+        while not self.ended.poll(25 if time.monotonic() - since < 20 else 150):
+            self.owner = listener(self.port)
+            if self.owner:
+                try: self.line = Line(self.port); break
+                except (OSError, Gone): continue
+        else: return False
+        self.known, self.pages = set(), {}
+        self.line.send("Target.setDiscoverTargets", {"discover": True}); return True
+
+    def run(self):
+        self.ended = select.poll(); handle = os.pidfd_open(self.launcher); self.ended.register(handle, select.POLLIN)
+        watch = libc.inotify_init1(os.O_CLOEXEC | os.O_NONBLOCK)
+        for folder in (THEME, STATE):
+            os.makedirs(folder, exist_ok=True) if folder == STATE else None
+            libc.inotify_add_watch(watch, folder.encode(), 0x80 | 0x100 | 0x200 | 0x8)     # moved in, made, deleted, written
+        while self.attach():
+            polls = select.poll(); [polls.register(f, select.POLLIN) for f in (handle, watch, self.line.sock.fileno())]; due = None
+            try:
+                while True:
+                    wait = None if due is None else max(0, (due - time.monotonic()) * 1000)
+                    ready = [f for f, _ in polls.poll(wait)]
+                    if handle in ready: return
+                    if watch in ready: os.read(watch, 65536); due = time.monotonic() + .3
+                    if due is not None and time.monotonic() >= due: due = None; self.again()
+                    if self.line.sock.fileno() in ready:
+                        for m in self.line.read(): self.hear(m)
+            except (OSError, Gone, ValueError): self.line.sock.close(); report("waiting")
+
+    def again(self):
+        """The theme changed, or the look was switched on or off."""
+        before = (self.client, self.web); self.off = os.path.exists(STATE + "/off"); self.make()
+        if (self.client, self.web) != before:
+            for session in list(self.pages): self.wear(session)
+            report("worn" if not self.off else "off")
+
+
+# ---- commands --------------------------------------------------------------------------------------------------------
+
+def free_port():
+    """A free port below the range the system hands out by itself, so that nobody gets it by accident before Steam does."""
+    for _ in range(50):
+        port = 20000 + int.from_bytes(os.urandom(2), "big") % 12000
+        with socket.socket() as s:
+            try: s.bind(("127.0.0.1", port)); return port
+            except OSError: continue
+    raise RuntimeError("no free port")
+
+
+def ready(launcher):
+    port = free_port()
+    if os.fork(): return print(port, flush=True)
+    os.setsid(); null = os.open("/dev/null", os.O_RDWR); [os.dup2(null, f) for f in (0, 1, 2)]; os.chdir("/")
+    signal.signal(signal.SIGINT, signal.SIG_IGN)
+    try: Look(port, launcher).run()
+    except Exception as e: say(f"stopped, Steam goes on without it: {type(e).__name__}: {e}", 3); report("failed")
+    else: os.path.exists(RUN + "/steam") and os.unlink(RUN + "/steam")
+    os._exit(0)
+
+
+def main(a):
+    if a[:1] == ["ready"]: ready(int(a[1]))
+    elif a[:1] == ["sheet"]: sys.stdout.write(finished("web" if a[1:] == ["web"] else "client"))
+    elif a[:1] == ["names"]:
+        _, again, gone = translate(open(HERE + "/client.css", encoding="utf-8").read(), steam_folder())
+        for n in sorted(again): print(f"found again  {n}  {again[n]}")
+        for n in sorted(gone): print(f"not found    {n}")
+        print(f"{len(again)} found again, {len(gone)} not found")
+    else: sys.exit(__doc__)
+
+
+if __name__ == "__main__": main(sys.argv[1:])

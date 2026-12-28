@@ -1,0 +1,7 @@
+#!/usr/bin/entropy-panels
+# entropy:summary=Enable, disable, or toggle a Hyprland input device
+# entropy:args=<touchpad|touchscreen> [on|off|toggle|cycle]
+# entropy:hidden=true
+
+# Entropy's own program does this (docs/panels.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-panels "$0" "$@"

@@ -1,0 +1,9 @@
+#!/usr/bin/entropy-feed
+# entropy:summary=Copy text to the clipboard and type or paste it
+# entropy:group=clipboard
+# entropy:args=[--shift-insert|--universal] [--copy-only] [--history-index <index>|<text>]
+# entropy:examples=entropy clipboard paste text "hello" | entropy clipboard paste text --shift-insert "hello"
+# entropy:hidden=true
+
+# Entropy's own program does this (docs/feed.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-feed "$0" "$@"

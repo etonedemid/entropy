@@ -1,0 +1,6 @@
+#!/bin/bash
+
+# entropy:summary=Enable, disable, or toggle the touch functionality of the screen
+# entropy:args=[on|off|toggle]
+
+exec entropy-toggle-input-device touchscreen "${1:-toggle}"

@@ -1,0 +1,14 @@
+#!/bin/sh
+# A btop.conf that was in the home before this system names colors of its own, and writing there would change the other
+# system's btop: in this session such a home gets a config of ours, made from that one.
+home=${XDG_CONFIG_HOME:-$HOME/.config}/btop/btop.conf
+if [ "${XDG_CURRENT_DESKTOP-}" = Hyprland ] && [ -f "$home" ] && ! grep -q '^color_theme = "current"' "$home"; then
+  ours=$HOME/.local/state/entropy/btop.conf
+  if [ ! -f "$ours" ]; then
+    mkdir -p "${ours%/*}"
+    sed 's|^color_theme = .*|color_theme = "btop"|' "$home" > "$ours"
+  fi
+  # btop takes a theme by name, out of the folders it looks in: the theme in use holds its btop.theme.
+  set -- -c "$ours" --themes-dir "$HOME/.local/state/entropy/current/theme" "$@"
+fi
+exec /usr/bin/btop "$@"

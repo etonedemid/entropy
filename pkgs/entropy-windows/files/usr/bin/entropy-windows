@@ -1,0 +1,63 @@
+#!/bin/bash
+# entropy:summary=Tiles or loose windows on this workspace, and the title bars
+# entropy:args=tile on|off|toggle|status | layout [default] [MODE] | bars on|off|status
+# See docs/windows.md.
+set -uo pipefail
+
+usage() {
+  cat <<'END'
+entropy-windows tile on|off|toggle|status   tiles or loose windows on the workspace in front
+entropy-windows layout [MODE]               floating, dwindle (tiles) or scrolling (columns), next, back. Without MODE: which one
+entropy-windows layout default [MODE]       the same for workspaces that have none of their own
+entropy-windows bars on|off|status          title bars, a plugin that fits one version of Hyprland
+END
+}
+fail() { echo "entropy-windows: $1" >&2; exit 1; }
+
+home=/usr/lib/entropy/windows
+state=${XDG_STATE_HOME:-$HOME/.local/state}/entropy
+trial=$state/titlebars
+lua() { local said; said=$(hyprctl eval "$1" 2>&1) && [[ $said == ok* ]] || fail "Hyprland said: $said"; }
+of() { sed -n "s/^$1 //p" "$state/layouts" 2>/dev/null | grep . ; }
+layout() { of "${1:-$(hyprctl activeworkspace | sed -nE 's/^workspace (ID )?(-?[0-9]+) .*/\2/p')}" || of default || echo floating; }
+bars() { hyprctl plugin list 2>/dev/null | grep -q '^Plugin entropy_windows '; }
+
+case "${1:-} ${2:-}" in
+  "-h "*|"--help "*|"help "*) usage; exit 0 ;;
+esac
+hyprctl version >/dev/null 2>&1 || fail "no desktop is running here"
+
+case "${1:-} ${2:-}" in
+  "tile status")
+    case $(layout) in
+      floating) echo off ;;
+      scrolling) echo "on, in columns" ;;
+      *) echo on ;;
+    esac ;;
+  "tile on") lua 'if not entropy.windows.tiled() then entropy.windows.layout("dwindle") end' ;;
+  "tile off") lua 'entropy.windows.layout("floating")' ;;
+  "tile toggle") lua 'entropy.windows.layout(entropy.windows.tiled() and "floating" or "dwindle")' ;;
+  "layout default")
+    case ${3:-} in
+      "") of default || echo floating ;;
+      floating|dwindle|scrolling) lua "entropy.windows.default_layout(\"$3\")" ;;
+      *) usage >&2; exit 2 ;;
+    esac ;;
+  "layout "|"layout "[0-9]*) layout "${2:-}" ;;
+  "layout floating"|"layout dwindle"|"layout scrolling"|"layout next"|"layout back") lua "entropy.windows.layout(\"$2\")" ;;
+  "bars status")
+    if bars; then echo on
+    elif [[ -e $trial.off ]]; then echo "off, until: entropy-windows bars on"
+    elif [[ ! -e $home/built-for ]]; then echo "off, they could not be built: /var/log/entropy-windows.log"
+    else echo "off, they do not fit this Hyprland, or it kept stopping with them. To try again: entropy-windows bars on"; fi ;;
+  "bars on")
+    [[ -e $home/entropy-windows.so && -e $home/built-for ]] || fail "they are not built. Run: sudo $home/build"
+    rm -f -- "$trial" "$trial.off"
+    bars || hyprctl reload >/dev/null
+    sleep 0.5
+    bars || fail "they do not fit the Hyprland that runs. Log out and in after an update, or run: sudo $home/build" ;;
+  "bars off")
+    mkdir -p "${trial%/*}" && : >"$trial.off"
+    ! bars || hyprctl plugin unload "$home/entropy-windows.so" >/dev/null ;;
+  *) usage >&2; exit 2 ;;
+esac

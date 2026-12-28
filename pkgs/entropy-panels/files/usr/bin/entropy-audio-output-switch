@@ -1,0 +1,5 @@
+#!/usr/bin/entropy-panels
+# entropy:summary=Switch between audio outputs while preserving the mute status
+
+# Entropy's own program does this (docs/panels.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-panels "$0" "$@"

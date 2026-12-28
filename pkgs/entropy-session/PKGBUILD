@@ -1,0 +1,22 @@
+# Author: etonedemid
+# What waits in the background of the desktop, in one program in place of nine scripts (docs/session.md).
+pkgname=entropy-session
+pkgver=1.0
+pkgrel=5
+pkgdesc="Entropy session: screens and lid, drives, crash notices, screen holds, input method and the lock before sleep"
+arch=(x86_64)
+license=(MIT)
+depends=(glibc gcc-libs systemd-libs bash python python-gobject socat entropy-greetd entropy-theme)
+options=(!debug)
+build() {
+  # As in entropy-core: for any computer with this kind of processor, and hardened.
+  CXXFLAGS="${CXXFLAGS//-march=native/-march=x86-64-v3} -O2 -fhardened -Wno-hardened"
+  cd "$startdir/src"
+  local lib=/src/pkgs/lib; [[ -d $lib ]] || lib=$startdir/../lib
+  g++ $CXXFLAGS -std=c++23 -Wall -Wextra -Wconversion -Wshadow -Wnon-virtual-dtor -Werror -I"$lib" -static-libstdc++ -static-libgcc -o entropy-session *.cpp $LDFLAGS -lsystemd
+}
+package() {
+  cp -a --no-preserve=ownership "$startdir/files/." "$pkgdir/"
+  install -Dm755 -t "$pkgdir/usr/lib/entropy" "$startdir/src/entropy-session"
+  install -d "$pkgdir/usr/bin"; ln -s ../lib/entropy/entropy-session "$pkgdir/usr/bin/entropy-session"
+}

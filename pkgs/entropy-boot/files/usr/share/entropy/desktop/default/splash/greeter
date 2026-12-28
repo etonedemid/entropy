@@ -1,0 +1,6 @@
+#!/bin/bash
+# Entropy's login prompt: on the console itself, under the start-up log, with nothing to load first. Where the program does not start
+# (without a word it answers 2), greetd's own plain prompt asks.
+program=/usr/lib/entropy/boot/entropy-console
+"$program" 2>/dev/null; [[ $? != 2 ]] || exec "$program" greet "${1:-}"
+exec agreety --cmd "${0%/*}/login-session"

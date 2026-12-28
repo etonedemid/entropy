@@ -1,0 +1,26 @@
+#!/bin/bash
+
+# entropy:summary=Install Emacs with the theme and the font of the desktop
+
+set -e
+
+echo "Installing Emacs..."
+entropy-pkg-add emacs-wayland
+
+# Only for a person who has no settings of their own for Emacs. It reads ~/.emacs.d where there is one.
+dir=~/.config/emacs; [[ -d ~/.emacs.d ]] && dir=~/.emacs.d
+if [[ ! -e ~/.emacs && ! -e ~/.emacs.el && ! -e $dir/init.el && ! -e $dir/init.elc && ! -e $dir/early-init.el ]]; then
+  mkdir -p "$dir"
+  cat >"$dir/init.el" <<'EOF'
+;;; -*- lexical-binding: t -*-
+;; The theme and the font of the desktop. Without the next line Emacs has its own.
+(load "/usr/share/entropy/desktop/default/emacs/entropy.el" t t)
+EOF
+fi
+
+# The current theme may have been chosen before there was a file for Emacs in it
+if [[ ! -e $HOME/.local/state/entropy/current/theme/emacs.el ]]; then
+  entropy-theme-refresh
+fi
+
+setsid uwsm-app -- gtk-launch emacs >/dev/null 2>&1 &

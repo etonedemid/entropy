@@ -1,0 +1,8 @@
+#!/bin/bash
+
+# entropy:summary=Open Voxtype configuration
+
+set -e
+
+entropy-launch-floating-terminal-with-presentation "voxtype configure"
+entropy-restart-shell

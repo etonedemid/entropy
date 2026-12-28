@@ -1,0 +1,8 @@
+title = "Android"
+about = "Android Studio, the SDK's own tools, and a phone's screen on the desktop"
+packages = ["android-tools", "android-udev", "jdk21-openjdk", "gradle", "kotlin", "scrcpy", "jadx", "heimdall"]
+aur = ["android-studio"]
+services = []
+notes = """
+Android Studio downloads the SDK and NDK into ~/Android/Sdk when it first starts.
+Switch on USB debugging on the phone, plug it in, then: adb devices   scrcpy"""

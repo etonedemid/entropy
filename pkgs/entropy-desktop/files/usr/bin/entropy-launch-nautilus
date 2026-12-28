@@ -1,0 +1,6 @@
+#!/bin/bash
+
+# entropy:summary=Launch Files (the old name, kept for personal bindings)
+# entropy:hidden=true
+
+exec entropy-launch-files "$@"

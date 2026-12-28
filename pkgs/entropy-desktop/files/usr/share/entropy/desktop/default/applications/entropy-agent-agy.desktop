@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=Antigravity
+Comment=Start Antigravity in a terminal
+Exec=entropy-agent --agent agy --app-id=org.entropy.agy
+Icon=entropy-agent-agy
+X-Entropy-Titlebar-Icon=entropy-agent-agy-logo
+StartupWMClass=org.entropy.agy
+Terminal=false
+Type=Application
+Categories=Development;
+X-Entropy-Dock-Click=new

@@ -1,0 +1,7 @@
+#!/usr/bin/entropy-net
+# entropy:summary=Turn Bluetooth on or off, remembered across reboots
+# entropy:group=bluetooth
+# entropy:args=<on|off|toggle|is-on>
+
+# Entropy's own program does this (docs/net.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-net "$0" "$@"

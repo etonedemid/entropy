@@ -1,0 +1,46 @@
+#!/bin/bash
+# Sets up a home folder made from /etc/skel for Entropy's desktop. Run it as the person, before their first session.
+#   new-home           a home of its own: folders, default browser, launchers, the desktop's state
+#   new-home shared    only the desktop's state and launchers, for a home that another system's desktop uses too
+# The three paths below are where the desktop looks for its things; nothing else in the installer knows them.
+set -eu
+export ENTROPY_PATH=/usr/share/entropy/desktop ENTROPY_THEME_HEADLESS=1
+state=~/.local/state/entropy settings=~/.config/entropy
+
+# The look. entropy-theme renders every program's colors from it.
+mkdir -p "$state"/{done,steps} "$settings/themes"
+entropy-theme-set entropy
+[[ $(<"$state/current/theme.name") == entropy && -s $state/current/theme/colors.toml ]] || { echo "the Entropy theme was not applied" >&2; exit 1; }
+
+# The first login finds nothing to do, and no step of a past update either (entropy-migrate): this home is new.
+touch "$state/done/first-run-user"
+shopt -s nullglob
+for m in /usr/share/entropy/steps/*.sh; do : >"$state/steps/${m##*/}"; done
+
+# Launchers: programs that are here. No bookmarks of websites dressed as programs, no games of the engine's makers.
+apps=~/.local/share/applications
+for f in "$apps"/*.desktop; do
+  run=$(sed -n '/^Exec=/{s///;s/ .*//;s/"//g;p;q}' "$f")
+  if [[ -z $run || $run == *@(webapp|games-|herdr)* ]] || ! command -v "$run" >/dev/null; then rm -- "$f"; else sed -i '/^\(Comment\|Name\|GenericName\)/s/ Entropy\b//' "$f"; fi
+done
+[[ ${1:-} != shared ]] || exit 0
+
+LC_ALL=C xdg-user-dirs-update --force
+rmdir ~/{Templates,Public} 2>/dev/null || :
+for d in TEMPLATES PUBLICSHARE; do xdg-user-dirs-update --set $d "$HOME"; done
+mkdir -p ~/Projects ~/.config/gtk-3.0 ~/.config/btop/themes
+printf "file://$HOME/%s\n" Projects Downloads Pictures Videos >~/.config/gtk-3.0/bookmarks
+ln -sfn "$state/current/theme/btop.theme" ~/.config/btop/themes/current.theme
+browser=brave-origin.desktop
+[[ -e ~/.config/mimeapps.list || ! -e /usr/share/applications/$browser ]] ||
+  printf '[Default Applications]\n' | cat - <(printf "%s=$browser\n" text/html x-scheme-handler/{http,https,about,unknown}) >~/.config/mimeapps.list
+
+# A keyring without a password of its own, so that programs do not ask for one more: the account's password guards it.
+keys=~/.local/share/keyrings; mkdir -pm700 "$keys"
+[[ -e $keys/default ]] || { echo Default_keyring >"$keys/default"
+  (umask 077; printf '[keyring]\ndisplay-name=Default keyring\nctime=%s\nmtime=0\nlock-on-idle=false\nlock-after=false\n' "$(date +%s)" >"$keys/Default_keyring.keyring"); }
+
+GIO_USE_VFS=local dbus-run-session -- bash -c '
+  set_() { gsettings set "org.gnome.desktop.$1" "$2" "$3"; }
+  set_ interface color-scheme prefer-dark; set_ interface gtk-theme Adwaita-dark; set_ interface gtk-enable-primary-paste true
+  set_ wm.preferences button-layout :' 2>/dev/null || echo "the light or dark preference could not be stored" >&2

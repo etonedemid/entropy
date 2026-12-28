@@ -1,0 +1,34 @@
+# The prompt of this system: "$ folder branch", and a failed command says so like the start-up log. A starship.toml of one's
+# own in ~/.config comes first (hypr/40-programs.lua).
+add_newline = false
+format = '$status$username$hostname[\$ ](red)$directory$git_branch$git_state'
+
+[status]
+disabled = false
+format = "[\\[FAILED\\] $status](bright-red)\n"
+
+[username]
+format = '[$user@]($style)'
+style_user = "red"
+style_root = "bright-red"
+
+[hostname]
+format = '[$hostname ]($style)'
+style = "red"
+
+[directory]
+format = '[$path]($style)[$read_only]($read_only_style) '
+style = "red"
+read_only = " ro"
+read_only_style = "bright-black"
+truncation_length = 3
+truncate_to_repo = false
+truncation_symbol = "../"
+
+[git_branch]
+format = '[$branch]($style) '
+style = "bright-black"
+
+[git_state]
+format = '[\[$state\]]($style) '
+style = "yellow"

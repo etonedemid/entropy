@@ -1,0 +1,26 @@
+# Author: etonedemid
+# What the desktop's icons do with files, and the small helpers of Entropy's panels: one program in place of five scripts (docs/files.md).
+pkgname=entropy-files
+pkgver=1.0
+pkgrel=3
+pkgdesc="Entropy files: moves, copies, opens and names what lies on the desktop, and helps the panels"
+arch=(x86_64)
+license=(MIT)
+# python-gobject, jq and pciutils are for the scripts in /usr/lib/entropy/files; hwdata names the graphics cards.
+depends=(glibc glib2 bash entropy-theme wl-clipboard wtype libnotify hwdata xorg-xrandr python-gobject jq pciutils)
+optdepends=('entropy-feed: keeps copied files on the clipboard' 'tmux: finds an agent that runs inside it')
+options=(!debug)
+build() {
+  # As entropy-session: for any computer with this kind of processor, and hardened. GIO knows which program opens a file and what a trash is;
+  # it stays a library, and the program starts in about two milliseconds.
+  CXXFLAGS="${CXXFLAGS//-march=native/-march=x86-64-v3} -O2 -fhardened -Wno-hardened"
+  cd "$startdir/src"
+  local lib=/src/pkgs/lib; [[ -d $lib ]] || lib=$startdir/../lib
+  g++ $CXXFLAGS -std=c++23 -Wall -Wextra -Wconversion -Wshadow -Wnon-virtual-dtor -Werror -I"$lib" $(pkg-config --cflags gio-unix-2.0 | sed 's/-I/-isystem /g') \
+    -static-libstdc++ -static-libgcc -o entropy-files *.cpp $LDFLAGS -Wl,--as-needed $(pkg-config --libs gio-unix-2.0)
+}
+package() {
+  cp -a --no-preserve=ownership "$startdir/files/." "$pkgdir/"
+  install -Dm755 -t "$pkgdir/usr/lib/entropy" "$startdir/src/entropy-files"
+  install -d "$pkgdir/usr/bin"; ln -s ../lib/entropy/entropy-files "$pkgdir/usr/bin/entropy-files"
+}

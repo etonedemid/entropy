@@ -1,0 +1,7 @@
+#!/usr/bin/entropy-settings
+# entropy:summary=Scale text everywhere — entropy shell, GTK apps, and terminals
+# entropy:args=[size|reset]
+# entropy:examples=entropy display text size | entropy display text size 16 | entropy display text size reset
+
+# Entropy's own program does this (docs/settings.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-settings "$0" "$@"

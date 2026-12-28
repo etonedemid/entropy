@@ -1,0 +1,23 @@
+#!/bin/bash
+
+# entropy:summary=Add the named packages to the system from the AUR if they're missing. Returns false if it couldn't be done.
+# entropy:args=<packages...>
+
+if entropy-pkg-missing "$@"; then
+  if (( EUID == 0 )); then
+    echo "Programs from the AUR are built as yourself, not as root." >&2
+    exit 1
+  fi
+  printf 'From the AUR: https://aur.archlinux.org/packages/%s\n' "$@"
+  yay -S --noconfirm --needed -- "$@" || exit 1
+
+  for pkg in "$@"; do
+    # Secondary check to handle states where pacman doesn't actually register an error
+    if ! pacman -Q -- "$pkg" &>/dev/null </dev/null; then
+      echo -e "\033[31mError: Package '$pkg' did not install\033[0m" >&2
+      exit 1
+    fi
+  done
+fi
+
+exit 0

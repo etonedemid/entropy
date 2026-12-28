@@ -1,0 +1,17 @@
+#!/bin/bash
+# Start the graphics drivers first and beside everything else: the desktop can't come up without them.
+# Connectors are numbered across cards in the order the drivers come up, so the card on the processor always
+# goes before the NVIDIA one: a monitor keeps its name from one start to the next.
+nvidia="" first=()
+for d in /sys/bus/pci/devices/*; do
+  read -r class <"$d/class"; [[ $class == 0x03* ]] || continue
+  read -r vendor <"$d/vendor"
+  case $vendor in 0x10de) nvidia=1 ;; 0x8086) first+=(i915) ;; 0x1002) first+=(amdgpu) ;; 0x1af4) first+=(virtio_gpu) ;; esac
+done
+[[ -z $nvidia ]] || modprobe -q nvidia &
+(( ${#first[@]} == 0 )) || modprobe -q -a "${first[@]}"
+wait
+[[ -n $nvidia ]] || exit 0
+modprobe -q nvidia_drm
+modprobe -q nvidia_uvm &      # for programs that compute; no desktop waits for it
+exit 0

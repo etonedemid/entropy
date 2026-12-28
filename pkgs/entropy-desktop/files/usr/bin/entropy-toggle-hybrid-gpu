@@ -1,0 +1,7 @@
+#!/bin/bash
+
+# entropy:summary=Toggle dedicated vs integrated GPU mode (the old name of entropy-device-gpu-hybrid).
+# entropy:hidden=true
+
+# Kept for bindings, menus and scripts that still call it by this name.
+exec entropy-device-gpu-hybrid "$@"

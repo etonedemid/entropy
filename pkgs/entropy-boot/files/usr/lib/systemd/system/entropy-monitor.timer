@@ -1,0 +1,7 @@
+[Unit]
+Description=A look at the monitor, once the desktop is up
+ConditionPathExists=/etc/entropy/cmdline
+
+[Timer]
+OnActiveSec=75s
+AccuracySec=5s

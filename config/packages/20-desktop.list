@@ -1,0 +1,14 @@
+# The desktop and the pieces its shell calls on.
+entropy-desktop entropy-programs power-profiles-daemon
+hyprland hyprland-guiutils entropy-share-picker hyprpicker hyprsunset entropy-quickshell uwsm entropy-greetd
+xdg-desktop-portal-hyprland xdg-desktop-portal-gtk xdg-terminal-exec xdg-user-dirs xdg-utils
+qt6-base qt6-declarative qt6-svg qt6-wayland qt6-multimedia qt6-imageformats qt5-wayland entropy-qtengine
+pipewire pipewire-alsa pipewire-pulse pipewire-jack wireplumber pamixer pavucontrol rtkit gst-plugin-pipewire
+gnome-keyring kwallet libsecret polkit acl gvfs-mtp gvfs-smb gvfs-nfs udisks2 usbmuxd libimobiledevice
+brightnessctl ddcutil bolt gpu-screen-recorder grim slurp wl-clipboard wtype cliphist
+foot starship tmux zoxide eza fd fzf bat ripgrep tealdeer
+nodejs npm uv
+imagemagick ffmpeg ffmpegthumbnailer libvips zbar qrencode tesseract tesseract-data-eng
+noto-fonts noto-fonts-emoji entropy-fonts-cjk entropy-fonts woff2-font-awesome terminus-font fontconfig
+adwaita-cursors capitaine-cursors gnome-themes-extra breeze breeze-icons
+fcitx5 fcitx5-gtk fcitx5-qt socat xorg-xrandr xorg-xwayland

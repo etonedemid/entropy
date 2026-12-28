@@ -1,0 +1,18 @@
+# The system itself: CachyOS kernels, boot, filesystems, network.
+base base-devel linux-firmware intel-ucode amd-ucode
+linux-cachyos linux-cachyos-headers linux-cachyos-nvidia-open
+linux-cachyos-lts linux-cachyos-lts-nvidia-open
+mkinitcpio mkinitcpio-archiso
+sbctl sbsigntools efibootmgr efitools tpm2-tools cryptsetup dkms
+btrfs-progs snapper dosfstools exfatprogs e2fsprogs f2fs-tools xfsprogs ntfs-3g mtools squashfs-tools
+cachyos-keyring cachyos-mirrorlist cachyos-v3-mirrorlist cachyos-rate-mirrors cachyos-settings
+devkitpro-keyring
+networkmanager networkmanager-openvpn modemmanager wpa_supplicant wireless-regdb openssh ufw miniupnpc nss-mdns avahi bind inetutils ethtool whois
+bluez bluez-utils bluez-tools
+sudo zsh fish cachyos-fish-config bash-completion man-db man-pages texinfo less nano micro vim
+git github-cli rsync wget curl unzip zip unrar 7zip pv jq gum bc
+pacman-contrib pkgfile plocate reflector yay flatpak fakeroot expac
+fwupd smartmontools hdparm nvme-cli usbutils pciutils dmidecode lsb-release lsof strace
+sof-firmware alsa-firmware alsa-utils alsa-plugins
+zram-generator ananicy-cpp cachyos-ananicy-rules intel-lpmd plymouth fastfetch btop
+python python-gobject inotify-tools usb_modeswitch

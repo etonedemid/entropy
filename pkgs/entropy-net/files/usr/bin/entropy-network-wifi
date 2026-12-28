@@ -1,0 +1,16 @@
+#!/usr/bin/entropy-net
+# entropy:summary=Control Wi-Fi radio, networks, connections, and band
+# entropy:group=network
+# entropy:subcommand=status [--json] — Show Wi-Fi radio, active connection, signal, band, and IP details
+# entropy:subcommand=on|off|toggle [--json] — Turn the Wi-Fi radio on, off, or toggle it
+# entropy:subcommand=list [--rescan] [--known] [--json] — List nearby Wi-Fi networks or saved profiles
+# entropy:subcommand=scan [--json] — Rescan and list nearby Wi-Fi networks
+# entropy:subcommand=connect <ssid> [options] — Connect to a Wi-Fi network (known, open, PSK, or enterprise)
+# entropy:subcommand=disconnect [interface] — Disconnect the active Wi-Fi interface
+# entropy:subcommand=forget <ssid-or-uuid> — Delete saved Wi-Fi connection profile(s)
+# entropy:subcommand=password [interface] — Print the active Wi-Fi connection's password
+# entropy:subcommand=band [auto|2.4|5|6] [--json] — Show or pin the Wi-Fi frequency band
+# entropy:examples=entropy network wifi status | entropy network wifi list --rescan | entropy network wifi connect "MyWiFi" --password-stdin | entropy network wifi band 5
+
+# Entropy's own program does this (docs/net.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-net "$0" "$@"

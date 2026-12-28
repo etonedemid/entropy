@@ -1,0 +1,167 @@
+{
+  "root": {
+    "label": "Mehet"
+  },
+  "look": {
+    "label": "Megjelenés"
+  },
+  "look.theme": {
+    "label": "Téma"
+  },
+  "look.wallpaper": {
+    "label": "Háttér"
+  },
+  "look.font": {
+    "label": "Betűtípus"
+  },
+  "look.icons": {
+    "label": "Ikonok"
+  },
+  "look.bar.clock": {
+    "label": "Óra"
+  },
+  "look.bar.clock.sunday-24h": {
+    "label": "Vasárnap 14:30"
+  },
+  "look.bar.clock.sunday-12h": {
+    "label": "Vasárnap 2:30 PM"
+  },
+  "look.bar.clock.sunday-seconds-24h": {
+    "label": "Vasárnap 14:30:05"
+  },
+  "look.bar.clock.sunday-seconds-12h": {
+    "label": "Vasárnap 2:30:05 PM"
+  },
+  "look.bar.clock.time-24h": {
+    "label": "14:30"
+  },
+  "look.bar.clock.time-12h": {
+    "label": "2:30 PM"
+  },
+  "look.bar.clock.date-24h": {
+    "label": "Vas 3 máj 14:30"
+  },
+  "look.bar.clock.date-12h": {
+    "label": "Vas 3 máj 2:30 PM"
+  },
+  "look.bar.clock.week": {
+    "label": "3 máj H18 2026"
+  },
+  "look.bar.clock.iso": {
+    "label": "2026-05-03 14:30"
+  },
+  "look.bar.clock.stacked-24h": {
+    "label": "14 — 30"
+  },
+  "look.bar.clock.stacked-12h": {
+    "label": "2 — 30 PM"
+  },
+  "look.bar.clock.stacked-date": {
+    "label": "03 máj H18 '26"
+  },
+  "look.bar.clock.stacked-time": {
+    "label": "14 30"
+  },
+  "look.windows": {
+    "label": "Ablakok"
+  },
+  "look.windows.opaque": {
+    "label": "Átlátszatlan ablakok"
+  },
+  "look.windows.transparent": {
+    "label": "Átlátszó ablakok"
+  },
+  "look.windows.glassy": {
+    "label": "Üveges ablakok"
+  },
+  "look.workspaces.windows": {
+    "label": "Lebegő"
+  },
+  "look.workspaces.tiles": {
+    "label": "Mozaik"
+  },
+  "look.workspaces.columns": {
+    "label": "Görgetés"
+  },
+  "programs.browsers": {
+    "label": "Böngésző"
+  },
+  "programs.editors": {
+    "label": "Szerkesztő"
+  },
+  "programs.terminals": {
+    "label": "Terminál"
+  },
+  "programs.games": {
+    "label": "Játék"
+  },
+  "programs.services": {
+    "label": "Szolgáltatás"
+  },
+  "programs.fonts": {
+    "label": "Betűtípus"
+  },
+  "settings.network": {
+    "label": "Hálózat"
+  },
+  "settings.network.name": {
+    "label": "Gépnév"
+  },
+  "settings.input-methods": {
+    "label": "Beviteli módok"
+  },
+  "settings.language": {
+    "label": "Nyelv"
+  },
+  "settings.region.timezone": {
+    "label": "Időzóna"
+  },
+  "settings.region.formats": {
+    "label": "Formátumok"
+  },
+  "settings.plugins": {
+    "label": "Bővítmények"
+  },
+  "settings.security": {
+    "label": "Biztonság"
+  },
+  "settings.git": {
+    "label": "Git"
+  },
+  "capture.screenshot": {
+    "label": "Képernyőkép"
+  },
+  "capture.record.silent": {
+    "label": "Hang nélkül"
+  },
+  "capture.record.microphone": {
+    "label": "Asztali + mikrofonhanggal"
+  },
+  "capture.record.camera": {
+    "label": "Asztali + mikrofonhanggal + webkamera"
+  },
+  "tools.emoji": {
+    "label": "Emoji"
+  },
+  "tools.send.clipboard": {
+    "label": "Vágólap"
+  },
+  "tools.send.file": {
+    "label": "Fájl"
+  },
+  "help.keys": {
+    "label": "Billentyűk"
+  },
+  "help.about": {
+    "label": "Névjegy"
+  },
+  "leave.lock": {
+    "label": "Zárolás"
+  },
+  "leave.hibernate": {
+    "label": "Hibernálás"
+  },
+  "leave.screensaver": {
+    "label": "Képernyővédő"
+  }
+}

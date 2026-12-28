@@ -1,0 +1,8 @@
+#!/bin/bash
+
+# entropy:summary=Apply the current theme keyboard color to supported keyboards
+# entropy:hidden=true
+
+entropy-theme-set-keyboard-asus-rog
+entropy-theme-set-keyboard-f16
+entropy-theme-set-keyboard-razer

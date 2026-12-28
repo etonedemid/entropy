@@ -1,0 +1,30 @@
+[Unit]
+Description=Entropy warden: GPU state, games, agents
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=/usr/lib/entropy/entropyd
+# Puts priorities back even when the warden was killed.
+ExecStopPost=/usr/lib/entropy/entropyd --restore
+Restart=on-failure
+RestartSec=5
+# The warden itself needs about 12 MB; the room above is for the commands it calls (systemctl, lms).
+MemoryMax=256M
+OOMPolicy=continue
+NoNewPrivileges=yes
+LockPersonality=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+SystemCallArchitectures=native
+UMask=0077
+# What a user service can have without a name space of its own. Never anything that needs one (ProtectSystem, PrivateTmp,
+# Protect*): inside it the kernel hides environ, cwd and exe of the owner's other programs, and the warden takes a test run
+# for a game and names no agent. A forbidden call fails instead of killing, for the sake of the programs it starts.
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK
+RestrictNamespaces=yes
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+
+[Install]
+WantedBy=graphical-session.target

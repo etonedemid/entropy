@@ -1,0 +1,6 @@
+#!/usr/bin/entropy-net
+# entropy:summary=Measure live disk read and write speed
+# entropy:args=[target-dir]
+
+# Entropy's own program does this (docs/net.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-net "$0" "$@"

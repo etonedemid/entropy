@@ -1,0 +1,8 @@
+#!/usr/bin/entropy-moves
+# entropy:summary=Resize the active webcam recording overlay
+# entropy:group=capture
+# entropy:args=<smaller|larger|reset|small|medium|large>
+# entropy:examples=entropy capture webcam resize smaller | entropy-capture-webcam-resize reset
+
+# Entropy's own program does this (docs/moves.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-moves "$0" "$@"

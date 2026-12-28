@@ -1,0 +1,7 @@
+#!/usr/bin/entropy-theme
+# entropy:summary=Derive the app icon colors from a resolved theme palette
+# entropy:args=< key<TAB>value lines from entropy-theme-color --all, and its --raw lines prefixed raw_
+# entropy:hidden=true
+
+# Entropy's own program does this (docs/theme.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-theme "$0" "$@"

@@ -1,0 +1,8 @@
+# A key held during the start opens a menu instead of the desktop. USB keyboards need asking, see src/held.h.
+[Unit]
+Description=Hold or tap Space for other ways to start
+DefaultDependencies=no
+Conflicts=shutdown.target
+
+[Service]
+ExecStart=/usr/lib/entropy/boot/entropy-console keys

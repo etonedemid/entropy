@@ -1,0 +1,13 @@
+This computer does not know the key of Entropy's releases
+
+The key changes from time to time. The next one comes in the package entropy-keyring, signed with the key of before. A computer that was off
+meanwhile gets it by hand:
+
+    pacman -Q entropy-keyring
+    sudo rm -f /var/lib/pacman/sync/entropy-updates.db*
+    sudo pacman -U https://github.com/@UPDATES@/releases/download/packages/entropy-keyring-VERSION-any.pkg.tar.zst
+
+VERSION is the next one after what the first line says: 1-4 after 1-3. When there is none, try the one after that. Then: entropy update
+
+pacman takes the package only when a key that this computer knows has signed it. When pacman refuses it, do not turn that check off and add no key
+by hand: somebody else may have signed the releases.

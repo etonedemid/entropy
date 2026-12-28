@@ -1,0 +1,39 @@
+[Unit]
+Description=Entropy session: screens, drives, crash notices, who holds the screen on, input method
+PartOf=graphical-session.target
+After=graphical-session.target dbus.socket
+ConditionEnvironment=WAYLAND_DISPLAY
+Wants=entropy-session.socket
+# A helper that ends the program three times is left out, so this is for a program that cannot start at all.
+StartLimitIntervalSec=60
+StartLimitBurst=20
+
+[Service]
+ExecStart=/usr/bin/entropy-session
+Restart=on-failure
+RestartSec=300ms
+RestartSteps=6
+RestartMaxDelaySec=10s
+# The hold on the lid outlives a new start.
+FileDescriptorStoreMax=4
+NotifyAccess=main
+Environment=ENTROPY_CRASH_IGNORE=^kioworker$
+# The program needs about 5 MB; the room is for the scripts it starts now and then.
+MemoryMax=300M
+OOMPolicy=continue
+NoNewPrivileges=yes
+LockPersonality=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+SystemCallArchitectures=native
+UMask=0077
+# What a user service can have without a name space of its own, as in entropyd.service: inside one the kernel hides environ of the owner's
+# other programs, by which an agent's test run and Fcitx's settings are known.
+RestrictAddressFamilies=AF_UNIX AF_NETLINK
+RestrictNamespaces=yes
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+
+[Install]
+WantedBy=graphical-session.target
+Also=entropy-session.socket

@@ -1,0 +1,11 @@
+#!/bin/bash
+# In a system that Entropy Rewind started: say which one it is, and offer to stay in it. Without that, the next start is the newer one again.
+[[ $(</proc/cmdline) =~ entropy\.rewind=([0-9]+) ]] || exit 0
+for _ in {1..100}; do [[ -e $XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/arrived ]] && break; sleep .2; done; sleep 1.5
+when=$(/usr/lib/entropy/entropy-py reverse list --json 2>/dev/null | python3 -c '
+import json, sys, time
+for p in json.load(sys.stdin)["checkpoints"]:
+    if p["id"] == "system:" + sys.argv[1]: print(time.strftime("%a %d %b %H:%M", time.localtime(p["time"])))' "${BASH_REMATCH[1]}" 2>/dev/null)
+answer=$(notify-send --app-name=Entropy --icon=entropy --transient --hint=boolean:entropy-sticky:true --action=keep="Keep it" --action=no="Leave it" \
+  "The system from ${when:-an earlier checkpoint}" "A restart leaves it, unless you keep it.")
+[[ $answer != keep ]] || exec uwsm-app -- xdg-terminal-exec --app-id=org.entropy.terminal --title="keep this system" -e bash -c '/usr/lib/entropy/entropy-py reverse system --yes; echo; read -rsn1 -p "> press any key"'

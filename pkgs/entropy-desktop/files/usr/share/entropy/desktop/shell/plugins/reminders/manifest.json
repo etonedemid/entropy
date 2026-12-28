@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "id": "entropy.reminders",
+  "name": "Reminders",
+  "version": "1.0.0",
+  "author": "Entropy",
+  "description": "Interactive reminder setup flow",
+  "kinds": [
+    "overlay"
+  ],
+  "entryPoints": {
+    "overlay": "ReminderFlow.qml"
+  }
+}

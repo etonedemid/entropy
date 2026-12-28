@@ -1,0 +1,6 @@
+#!/bin/bash
+
+# entropy:summary=Overwrite the user config for hyprsunset with the Entropy default and restart the service.
+
+entropy-refresh-config hypr/hyprsunset.conf
+entropy-restart-hyprsunset

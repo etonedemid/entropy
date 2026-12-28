@@ -1,0 +1,7 @@
+#!/usr/bin/entropy-panels
+# entropy:summary=Print PulseAudio sink or source availability for the shell
+# entropy:group=audio
+# entropy:args=[sources]
+
+# Entropy's own program does this (docs/panels.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-panels "$0" "$@"

@@ -1,0 +1,6 @@
+#!/bin/bash
+
+# entropy:summary=Overwrite the user tmux config with the Entropy default and reload tmux.
+
+entropy-refresh-config tmux/tmux.conf
+entropy-restart-tmux

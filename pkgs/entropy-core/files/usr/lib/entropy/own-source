@@ -1,0 +1,7 @@
+#!/usr/bin/python3 -IS
+# What this computer's own source of packages no longer needs leaves it (entropy/source.py).   own-source [ROOT]
+import os, sys
+sys.path.insert(0, "/usr/lib/entropy")
+from entropy.source import tidy
+if not os.environ.get("ENTROPY_REHEARSAL"):       # an update that is tried on a copy sees the real folder, and may not touch it
+    tidy(*sys.argv[1:2])

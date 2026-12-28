@@ -1,0 +1,15 @@
+Entropy Mono is made of these drawings, cut to whole pixels:
+
+Letters         Terminus Font, Copyright (C) 2020 Dimitar Toshkov Zhekov, SIL Open Font License 1.1
+Some symbols    JetBrains Mono, Copyright 2020 The JetBrains Mono Project Authors, SIL Open Font License 1.1
+                Noto Sans Symbols, Noto Sans Symbols 2, Noto Sans Math, Copyright Google LLC, SIL Open Font License 1.1
+Omarchy icons   Copyright (c) 2026 Omacom Foundation, MIT License
+Icons           from the sets that Nerd Fonts (Copyright (c) 2014 Ryan L McIntyre, MIT License) brings together:
+                Font Awesome Free (Fonticons, Inc., CC BY 4.0 and SIL OFL 1.1), Material Design Icons (Pictogrammers, Apache 2.0),
+                Codicons (Microsoft, CC BY 4.0), Octicons (GitHub, MIT), Weather Icons (Erik Flowers, SIL OFL 1.1),
+                Devicons (Theodore Vorillas, MIT), Seti-UI (Jesse Weed, MIT), Powerline Symbols (Kim Silkebaekken, MIT),
+                Powerline Extra Symbols (Ryan L McIntyre, MIT), Pomicons (Gabriele Lana, SIL OFL 1.1),
+                IEC Power Symbols (Joe Loughry, MIT), Font Logos (Lukas W, Unlicense)
+
+The result is under the SIL Open Font License 1.1 (licenses/OFL-1.1.txt; in the package, LICENSE); icons keep the licenses above.
+"Terminus Font" and the other names belong to their owners, who did not make or endorse this font.

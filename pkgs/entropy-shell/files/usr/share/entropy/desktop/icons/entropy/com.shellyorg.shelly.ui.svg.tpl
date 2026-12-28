@@ -1,0 +1,1 @@
+com.shellyorg.shelly.svg.tpl

@@ -1,0 +1,6 @@
+#!/usr/bin/entropy-panels
+# entropy:summary=List available monospace fonts
+# entropy:examples=entropy font list | entropy font set "CaskaydiaMono Nerd Font"
+
+# Entropy's own program does this (docs/panels.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-panels "$0" "$@"

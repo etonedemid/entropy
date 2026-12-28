@@ -1,0 +1,174 @@
+/* Author: etonedemid */
+/* Steam's own windows. A dot, a dollar sign and a word stand for a class of Steam's; src/names knows which. Order: first
+   what is drawn by hand here, then Valve's own rules repainted (paint.py), then the few rules for everything.
+   The inks: --t words, --p what matters, --d notes, --l lines, --x alarm, --g the box itself. They turn black by themselves
+   inside a pale or a red box, because those say "color-scheme: light". */
+@layer part, loud, plain;
+
+/* ---- everything --------------------------------------------------------------------------------------------------- */
+@layer plain {
+  *, *::before, *::after {
+    font-family: Entropy !important; font-style: normal !important; letter-spacing: 0 !important; word-spacing: 0 !important;
+    border-radius: 0 !important; box-shadow: none !important; text-shadow: none !important; filter: none !important; backdrop-filter: none !important;
+    transition-duration: 1ms !important; transition-delay: 0s !important; animation-duration: 1ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
+    scrollbar-color: auto !important;
+  }
+  html, body { background-color: var(--e-box) !important; color: var(--t) !important; font-size: 16px !important; }
+  :where(h1, h2, h3, h4, h5, h6, button, input, textarea, select, small, pre, code, table) { font-size: inherit !important; }
+  :where(button, input, textarea, select) { color: inherit !important; }
+  :where(svg) :where([fill]:not([fill="none"])) { fill: currentColor !important; }
+  :where(svg) :where([stroke]:not([stroke="none"])) { stroke: currentColor !important; }
+  :where(svg) { shape-rendering: crispEdges !important; }
+  ::selection { background-color: var(--e-focus) !important; color: var(--e-focus-text) !important; }
+  ::placeholder { color: var(--d) !important; font-style: normal !important; opacity: 1 !important; }
+  *::-webkit-scrollbar { width: 12px !important; height: 12px !important; background: var(--e-box) !important; }
+  *::-webkit-scrollbar-track, *::-webkit-scrollbar-corner { background: var(--e-box) !important; border: 0 !important; }
+  *::-webkit-scrollbar-thumb { background: var(--e-faint) !important; border: 0 solid var(--e-box) !important; border-width: 0 2px !important; min-height: 32px !important; }
+  *::-webkit-scrollbar-thumb:hover { background: var(--e-text) !important; }
+  *::-webkit-scrollbar-button { display: none !important; }
+  *::-webkit-scrollbar, *::-webkit-scrollbar-thumb, *::-webkit-scrollbar-track, *::-webkit-scrollbar-corner { border-radius: 0 !important; }
+}
+
+@layer part {
+  :root {
+    --full: "################################################################################################################################";
+    --rest: "--------------------------------------------------------------------------------------------------------------------------------";
+  }
+
+  /* ---- the boxes: red for a title and for what is switched on, pale for what is chosen, an outline under the pointer -- */
+  .$PlaceHere, .$HeadMenuOpen, .DialogHeader, .$SideToggle [aria-checked="true"] {
+    color-scheme: light !important; background: var(--e-hot) !important; color: var(--e-hot-text) !important;
+  }
+  .$SideHomeHere, .$GameChosen, .$PlayButton, .$SignInButton, [role="tab"][aria-selected="true"], .contextMenuItem:hover, .contextMenuItem.active, .contextMenuItem:focus, .DialogButton.Primary {
+    color-scheme: light !important; background: var(--e-focus) !important; color: var(--e-focus-text) !important;
+  }
+  .$HeadButton:hover:not(.$PlaceHere, .$HeadMenuOpen), .$Game:hover:not(.$GameChosen), .$SideHomeLink:hover:not(.$SideHomeHere), .$SideDrop:hover, .$SideMoreOn:hover,
+  .$ShelfName:hover, [role="tab"]:hover:not([aria-selected="true"]), .$PlayMore:hover, .$PageLink:hover, .$GroupHead:hover, .$FootAdd:hover, .$FootFriends:hover, .$AddShelfButton:hover {
+    color-scheme: dark !important; background: transparent !important; outline: 1px solid var(--p) !important; outline-offset: -1px !important;
+  }
+
+  /* ---- the head: menu line, places ---------------------------------------------------------------------------------- */
+  /* bar: left out where our title bar plugin is not loaded, so that there is always a button that closes */
+  .$WindowButtons, .title-bar-actions.window-controls { display: none !important; }
+  /* end bar */
+  .title-area-highlight, .window_resize_grip { display: none !important; }
+  .$Head { background: var(--e-rule) 0 100% / auto 2px repeat-x var(--e-box) !important; }
+  .$MenuLine, .$Places, .$PlacesRow { background: none !important; border: 0 !important; }
+  .$HeadMenu, .$Place { height: 24px !important; min-height: 0 !important; margin: 0 !important; padding: 0 8px !important; display: flex !important; align-items: center !important; text-transform: lowercase !important; color: var(--t) !important; }
+  .$HeadMenu > div { padding: 0 !important; }
+  .$HeadSteam { display: flex !important; align-items: center !important; gap: 8px !important; }
+  .$Place.$PlaceHere, .$HeadMenu.$HeadMenuOpen { color: var(--e-hot-text) !important; }
+  .$PlaceText { color: inherit !important; line-height: 24px !important; height: 24px !important; }
+  .$PlaceText::after { display: none !important; }
+  .$PlaceArrow { width: 24px !important; height: 24px !important; color: var(--d) !important; }
+  .$PlaceArrowOn { color: var(--t) !important; }
+  .$HeadNewsMark { display: none !important; }
+  .$AvatarBar { display: none !important; }
+
+  /* ---- the list of games ------------------------------------------------------------------------------------------- */
+  .$Side, .$Side * { border-color: transparent !important; }
+  .$LibraryGap { background: none !important; }
+  .$SideHomePicture { display: none !important; }
+  .$SideHomeLink { border: 0 !important; height: 24px !important; padding: 0 8px !important; align-items: center !important; }
+  .$SideHomeText { color: inherit !important; text-transform: lowercase !important; }
+  .$SideHomeText::before { content: "  " !important; white-space: pre !important; }
+  .$SideHomeHere .$SideHomeText::before { content: "> " !important; }
+  .$GroupHead { color-scheme: dark !important; background: none !important; }
+  .$GroupName { color: var(--t) !important; text-transform: none !important; }
+  .$GroupCount { color: var(--d) !important; }
+  .$Game { color: var(--t) !important; border: 0 !important; }
+  .$Game.$GameAway { color: var(--d) !important; }
+  .$Game.$GameLoading, .$Game.$GameOld, .$Game.$GameRuns { color: var(--p) !important; }
+  .$Game.$GameChosen { color: var(--e-focus-text) !important; }
+  .$GameChosen :is(div, span, svg) { background: transparent !important; color: var(--e-focus-text) !important; }
+
+  /* ---- shelves ------------------------------------------------------------------------------------------------------- */
+  .$CoverGlow { display: none !important; }
+  .$Cover:hover .$CoverBox { outline: 2px solid var(--p) !important; outline-offset: 2px !important; }
+
+  /* ---- dialogs and settings ------------------------------------------------------------------------------------------ */
+  .DialogHeader { width: fit-content !important; height: 24px !important; line-height: 24px !important; padding: 0 8px !important; margin-bottom: 16px !important; font-size: 16px !important; text-transform: lowercase !important; }
+  .$Switch { width: 24px !important; height: 16px !important; }
+  .$Switch::before { content: "[ ]" !important; color: var(--d) !important; }
+  .$Switch[aria-checked="true"]::before { content: "[x]" !important; color: var(--p) !important; }
+  .$SwitchTrack, .$SwitchKnob { display: none !important; }
+
+  /* ---- section names: "$ " in front, our words in lowercase, theirs as they are --------------------------------------- */
+  .$BoxTitle, .$NewsTitle, .$ShelfName, .$PlayFactName, .$LoadsHead > span:first-child, .$FilterTitle { color: var(--t) !important; background: none !important; white-space: nowrap !important; }
+  .$BoxTitle::before, .$NewsTitle::before, .$ShelfName::before, .$PlayFactName::before, .$LoadsHead > span:first-child::before, .$FilterTitle::before { content: "$ " !important; color: var(--d) !important; white-space: pre !important; }
+  .$BoxTitle, .$NewsTitle, .$PlayFactName, .$LoadsHead > span, .$PageLinkText, .DialogButton, [role="tab"] { text-transform: lowercase !important; }
+  .$PlayFactName { overflow: visible !important; }
+
+  /* ---- what one types into has an outline, the one with the caret a red one -------------------------------------------- */
+  input:not([type="checkbox"], [type="radio"], [type="range"]), textarea { color-scheme: dark !important; background-color: var(--e-box) !important; border: 0 !important; outline: 1px solid var(--e-faint) !important; outline-offset: -1px !important; color: var(--p) !important; caret-color: var(--p) !important; }
+  input:not([type="checkbox"], [type="radio"], [type="range"]):hover, textarea:hover { outline-color: var(--d) !important; }
+  input:not([type="checkbox"], [type="radio"], [type="range"]):focus, textarea:focus { outline-color: var(--t) !important; }
+
+  .$SideSearch input, .$SideSearch input:hover, .$SideSearch input:focus { background-color: transparent !important; background-image: none !important; }
+  .$SideSearchBox { position: relative !important; }
+  .$SideSearchBox::before { content: "" !important; position: absolute !important; left: 8px !important; top: 8px !important; width: 16px !important; height: 16px !important; background: var(--e-dim) !important; -webkit-mask: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQAQMAAAAlPW0iAAAABlBMVEUAAAAAAAClZ7nPAAAAAnRSTlMA/1uRIrUAAAArSURBVHjaY2AAA3YGBv4DDBIJDAYKDAYGUCSQwCDzgIF9AwODBAMDD0QhAHizBQZaBUtaAAAAAElFTkSuQmCC) 0 0 / 16px 16px no-repeat !important; pointer-events: none !important; z-index: 1 !important; }
+
+  /* ---- boxes to tick: [x] ----------------------------------------------------------------------------------------------- */
+  .DialogCheckbox { width: 24px !important; min-width: 24px !important; height: 16px !important; min-height: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; position: relative !important; }
+  .DialogCheckbox > svg { display: none !important; }
+  .DialogCheckbox::before { content: "[ ]" !important; position: absolute !important; left: 0 !important; top: 0 !important; line-height: 16px !important; white-space: pre !important; color: var(--d) !important; }
+  .DialogCheckbox.Active::before, [role="checkbox"][aria-checked="true"] .DialogCheckbox::before { content: "[x]" !important; color: var(--p) !important; }
+  .DialogCheckbox_Container:hover .DialogCheckbox::before { color: var(--t) !important; }
+
+  /* ---- meters: [####----], whole letters only -------------------------------------------------------------------------- */
+  [role="progressbar"], .DialogProgressBar_ProgressBarContainer {
+    position: relative !important; display: block !important; box-sizing: border-box !important; height: 16px !important; min-height: 16px !important; padding: 0 8px !important; margin-block: 2px !important;
+    border: 0 !important; overflow: hidden !important; background: repeating-linear-gradient(90deg, var(--e-dim) 0 6px, #0000 6px 8px) 9px 7px / calc(round(down, 100% - 16px, 8px) - 2px) 2px no-repeat !important;
+  }
+  [role="progressbar"]::before, .DialogProgressBar_ProgressBarContainer::before { content: "[" !important; position: absolute !important; left: 0 !important; top: 0 !important; line-height: 16px !important; color: var(--e-dim) !important; }
+  [role="progressbar"]::after, .DialogProgressBar_ProgressBarContainer::after { content: "]" !important; position: absolute !important; left: calc(round(down, 100% - 16px, 8px) + 8px) !important; top: 0 !important; line-height: 16px !important; color: var(--e-dim) !important; }
+  [role="progressbar"] > div, .DialogProgressBar_Value { position: relative !important; height: 16px !important; color-scheme: dark !important; background: var(--e-box) !important; border: 0 !important; overflow: hidden !important; clip-path: inset(0 mod(100%, 8px) 0 0) !important; }
+  [role="progressbar"] > div::before, .DialogProgressBar_Value::before { content: var(--full) !important; position: absolute !important; left: 0 !important; top: 0 !important; line-height: 16px !important; white-space: nowrap !important; color: var(--e-pale) !important; }
+  .$FootMeter { position: relative !important; height: 16px !important; background: none !important; overflow: hidden !important; }
+  .$FootMeter::before { content: var(--rest) !important; position: absolute !important; left: 0 !important; top: 0 !important; line-height: 16px !important; white-space: nowrap !important; color: var(--e-dim) !important; }
+  .$FootMeter::after { content: var(--full) !important; position: absolute !important; left: 0 !important; top: 0 !important; line-height: 16px !important; white-space: nowrap !important; overflow: hidden !important; height: 16px !important; width: round(down, calc(var(--percent) * 100%), 8px) !important; background: var(--e-box) !important; color: var(--e-pale) !important; animation: none !important; }
+
+  /* ---- the download graph: columns of blocks, one letter cell each ----------------------------------------------------- */
+  .$LoadGraphBox svg { -webkit-mask: repeating-linear-gradient(0deg, #000 0 6px, #0000 6px 8px) !important; }
+  .$LoadGraphBox rect { rx: 0 !important; }
+
+  /* ---- sliders are meters one can drag: [####----] ---------------------------------------------------------------------- */
+  .$SliderTrack { height: 16px !important; overflow: hidden !important; background: repeating-linear-gradient(90deg, var(--e-dim) 0 6px, #0000 6px 8px) 9px 7px / calc(round(down, 100% - 16px, 8px) - 2px) 2px no-repeat !important; position: relative !important; }
+  .$SliderTrack::before { content: "[" var(--full) !important; position: absolute !important; left: 0 !important; top: 0 !important; height: 16px !important; line-height: 16px !important; white-space: nowrap !important; overflow: hidden !important; width: calc(8px + round(down, (100% - 16px) * var(--normalized-slider-value), 8px)) !important; background: var(--e-box) !important; color: var(--e-pale) !important; }
+  .$SliderTrack::after { content: "]" !important; position: absolute !important; left: calc(round(down, 100% - 16px, 8px) + 8px) !important; top: 0 !important; line-height: 16px !important; color: var(--e-dim) !important; }
+  .$SliderHandle { background: transparent !important; border: 0 !important; }
+  .$SliderValue:focus-within .$SliderTrack::before { color: var(--e-text) !important; }
+
+  /* ---- the friends list ------------------------------------------------------------------------------------------------- */
+  .singleWindowFocusBar, .statusHeaderGlow { display: none !important; }
+  .friendListButton svg, .friendsListContainer svg.SVGIcon_AddFriend, svg.SVGIcon_AddFriend { color: var(--t) !important; }
+  .tabLabel, .groupName, .groupChatSectionTitle { text-transform: lowercase !important; }
+  .groupName .ExpandPlusMinus, .groupName .gameGroupContainer > .ExpandPlusMinus { display: none !important; }
+  .groupName::before { content: "$ " !important; color: var(--d) !important; white-space: pre !important; }
+  .groupName.Collapsed::before { content: "+ " !important; }
+  .groupName { padding-left: 8px !important; }
+  .friendlist :is(.friendGroup, .groupHeaderContainer, .onlineFriends, .friendGroupContainer) { border-color: var(--e-faint) !important; }
+  .groupChatSectionTitle::before { content: "$ " !important; color: var(--d) !important; white-space: pre !important; }
+
+  /* ---- menus: a box with the broken line above and below; what Enter would take is the pale one --------------------------- */
+  .$ContextMenu { background: var(--e-edge) 0 0 / auto 2px repeat-x, var(--e-edge2) 0 100% / auto 2px repeat-x, var(--e-box) !important; padding: 8px 4px !important; }
+  .contextMenuItem.$MenuPlay { text-transform: none !important; }
+  .contextMenuItem.$MenuPlay:not(:hover, :focus, .active) { color-scheme: dark !important; background: transparent !important; color: var(--e-pale) !important; }
+
+  /* ---- headings inside a page of settings, dropdowns ---------------------------------------------------------------------- */
+  .DialogSubHeader, .SettingsDialogSubHeader, .DialogControlsSectionHeader { color: var(--t) !important; text-transform: lowercase !important; }
+  .DialogSubHeader::before, .SettingsDialogSubHeader::before, .DialogControlsSectionHeader::before { content: "$ " !important; color: var(--d) !important; white-space: pre !important; }
+  .DialogDropDown, .DialogDropDown.DialogButton { background: var(--e-box) !important; color: var(--p) !important; outline: 1px solid var(--e-faint) !important; outline-offset: -1px !important; }
+  .DialogDropDown:hover { outline-color: var(--p) !important; }
+  .DialogDropDown:focus { outline-color: var(--t) !important; }
+  .DialogDropDown_CurrentDisplay { color: var(--p) !important; text-transform: none !important; }
+  .DialogMenuPosition > ._DialogInputContainer { background: var(--e-edge) 0 0 / auto 2px repeat-x, var(--e-edge2) 0 100% / auto 2px repeat-x, var(--e-box) !important; padding: 8px 4px !important; }
+
+  /* ---- the sign-in window ----------------------------------------------------------------------------------------------- */
+  .$SignInButton, .$SignInCheckWords { text-transform: lowercase !important; }
+  .$SignInCheck { top: 3px !important; width: 24px !important; height: 16px !important; min-width: 24px !important; background: none !important; border: 0 !important; position: relative !important; }
+  .$SignInCheck > * { display: none !important; }
+  .$SignInCheck::before { content: "[ ]" !important; position: absolute !important; left: 0 !important; top: 0 !important; line-height: 16px !important; white-space: pre !important; color: var(--d) !important; }
+  .$SignInCheck[aria-checked="true"]::before { content: "[x]" !important; color: var(--p) !important; }
+  .$SignInCheck:focus-visible::before { color: var(--e-focus-text) !important; background: var(--e-focus) !important; }
+}

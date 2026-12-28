@@ -1,0 +1,85 @@
+#!/bin/bash
+
+# entropy:summary=Remove a supported browser and clean up Entropy browser defaults
+# entropy:args=<chrome|chromium|brave|brave-origin|edge|firefox|zen|ladybird>
+# entropy:examples=entropy remove browser firefox | entropy remove browser brave
+# entropy:requires-sudo=true
+
+set_fallback_default_browser() {
+  local current_browser
+  current_browser=$(entropy-cmd-default-browser)
+
+  if [[ $current_browser != $1 ]]; then
+    return
+  fi
+
+  # Hand links to whichever of the two Chromium-family defaults stays behind.
+  if [[ $1 != "google-chrome.desktop" ]] && entropy-cmd-present google-chrome-stable; then
+    env -u BROWSER XDG_CURRENT_DESKTOP= xdg-settings set default-web-browser google-chrome.desktop || true
+  elif [[ $1 != "chromium.desktop" ]] && entropy-cmd-present chromium; then
+    env -u BROWSER XDG_CURRENT_DESKTOP= xdg-settings set default-web-browser chromium.desktop || true
+  fi
+}
+
+case $1 in
+chrome)
+  echo "Removing Chrome..."
+  set_fallback_default_browser google-chrome.desktop
+  entropy-pkg-drop google-chrome
+  rm -f ~/.config/chrome-flags.conf
+  sudo rm -f /etc/opt/chrome/policies/managed/color.json /etc/opt/chrome/policies/managed/entropy.json /etc/opt/chrome/policies/recommended/entropy.json /etc/opt/chrome/policies/managed/entropy-extensions.json
+  ;;
+chromium)
+  echo "Removing Chromium..."
+  set_fallback_default_browser chromium.desktop
+  entropy-pkg-drop chromium
+  rm -f ~/.config/chromium-flags.conf
+  sudo rm -f /etc/chromium/policies/managed/color.json /etc/chromium/policies/managed/entropy.json /etc/chromium/policies/recommended/entropy.json
+  ;;
+edge)
+  echo "Removing Edge..."
+  set_fallback_default_browser microsoft-edge.desktop
+  entropy-pkg-drop microsoft-edge-stable-bin
+  rm -f ~/.config/microsoft-edge-stable-flags.conf
+  sudo rm -f /etc/opt/edge/policies/managed/color.json /etc/opt/edge/policies/managed/entropy.json /etc/opt/edge/policies/recommended/entropy.json
+  ;;
+brave)
+  echo "Removing Brave..."
+  set_fallback_default_browser brave-browser.desktop
+  entropy-pkg-drop brave-bin
+  rm -f ~/.config/brave-flags.conf
+
+  if entropy-pkg-missing brave-origin-bin; then
+    sudo rm -rf /etc/brave
+  fi
+  ;;
+brave-origin)
+  echo "Removing Brave Origin..."
+  set_fallback_default_browser brave-origin.desktop
+  entropy-pkg-drop brave-origin-bin
+  rm -f ~/.config/brave-origin-flags.conf
+
+  if entropy-pkg-missing brave-bin; then
+    sudo rm -rf /etc/brave
+  fi
+  ;;
+firefox)
+  echo "Removing Firefox..."
+  set_fallback_default_browser firefox.desktop
+  entropy-pkg-drop firefox
+  ;;
+zen)
+  echo "Removing Zen..."
+  set_fallback_default_browser zen.desktop
+  entropy-pkg-drop zen-browser-bin
+  ;;
+ladybird)
+  echo "Removing Ladybird..."
+  set_fallback_default_browser org.ladybird.Ladybird.desktop
+  entropy-pkg-drop ladybird-bin
+  ;;
+*)
+  echo "Usage: entropy-remove-browser <chrome|chromium|brave|brave-origin|edge|firefox|zen|ladybird>"
+  exit 1
+  ;;
+esac

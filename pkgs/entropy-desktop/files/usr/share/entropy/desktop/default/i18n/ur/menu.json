@@ -1,0 +1,167 @@
+{
+  "root": {
+    "label": "جائیں"
+  },
+  "look": {
+    "label": "ظاہری شکل"
+  },
+  "look.theme": {
+    "label": "تھیم"
+  },
+  "look.wallpaper": {
+    "label": "پس منظر"
+  },
+  "look.font": {
+    "label": "فونٹ"
+  },
+  "look.icons": {
+    "label": "آئیکنز"
+  },
+  "look.bar.clock": {
+    "label": "گھڑی"
+  },
+  "look.bar.clock.sunday-24h": {
+    "label": "اتوار 14:30"
+  },
+  "look.bar.clock.sunday-12h": {
+    "label": "اتوار 2:30 PM"
+  },
+  "look.bar.clock.sunday-seconds-24h": {
+    "label": "اتوار 14:30:05"
+  },
+  "look.bar.clock.sunday-seconds-12h": {
+    "label": "اتوار 2:30:05 PM"
+  },
+  "look.bar.clock.time-24h": {
+    "label": "14:30"
+  },
+  "look.bar.clock.time-12h": {
+    "label": "2:30 PM"
+  },
+  "look.bar.clock.date-24h": {
+    "label": "اتوار 3 مئی 14:30"
+  },
+  "look.bar.clock.date-12h": {
+    "label": "اتوار 3 مئی 2:30 PM"
+  },
+  "look.bar.clock.week": {
+    "label": "3 مئی W18 2026"
+  },
+  "look.bar.clock.iso": {
+    "label": "2026-05-03 14:30"
+  },
+  "look.bar.clock.stacked-24h": {
+    "label": "14 — 30"
+  },
+  "look.bar.clock.stacked-12h": {
+    "label": "2 — 30 PM"
+  },
+  "look.bar.clock.stacked-date": {
+    "label": "03 مئی W18 '26"
+  },
+  "look.bar.clock.stacked-time": {
+    "label": "14 30"
+  },
+  "look.windows": {
+    "label": "ونڈوز"
+  },
+  "look.windows.opaque": {
+    "label": "غیر شفاف ونڈوز"
+  },
+  "look.windows.transparent": {
+    "label": "شفاف ونڈوز"
+  },
+  "look.windows.glassy": {
+    "label": "شیشہ نما ونڈوز"
+  },
+  "look.workspaces.windows": {
+    "label": "تیرتا"
+  },
+  "look.workspaces.tiles": {
+    "label": "ٹائلنگ"
+  },
+  "look.workspaces.columns": {
+    "label": "اسکرولنگ"
+  },
+  "programs.browsers": {
+    "label": "براؤزر"
+  },
+  "programs.editors": {
+    "label": "ایڈیٹر"
+  },
+  "programs.terminals": {
+    "label": "ٹرمینل"
+  },
+  "programs.games": {
+    "label": "گیمنگ"
+  },
+  "programs.services": {
+    "label": "سروس"
+  },
+  "programs.fonts": {
+    "label": "فونٹ"
+  },
+  "settings.network": {
+    "label": "نیٹ ورک"
+  },
+  "settings.network.name": {
+    "label": "ہوسٹ نام"
+  },
+  "settings.input-methods": {
+    "label": "ان پٹ طریقے"
+  },
+  "settings.language": {
+    "label": "زبان"
+  },
+  "settings.region.timezone": {
+    "label": "ٹائم زون"
+  },
+  "settings.region.formats": {
+    "label": "فارمیٹس"
+  },
+  "settings.plugins": {
+    "label": "پلگ انز"
+  },
+  "settings.security": {
+    "label": "سیکیورٹی"
+  },
+  "settings.git": {
+    "label": "Git"
+  },
+  "capture.screenshot": {
+    "label": "اسکرین شاٹ"
+  },
+  "capture.record.silent": {
+    "label": "آڈیو کے بغیر"
+  },
+  "capture.record.microphone": {
+    "label": "ڈیسک ٹاپ + مائیکروفون آڈیو کے ساتھ"
+  },
+  "capture.record.camera": {
+    "label": "ڈیسک ٹاپ + مائیکروفون آڈیو + ویب کیم کے ساتھ"
+  },
+  "tools.emoji": {
+    "label": "ایموجی"
+  },
+  "tools.send.clipboard": {
+    "label": "کلپ بورڈ"
+  },
+  "tools.send.file": {
+    "label": "فائل"
+  },
+  "help.keys": {
+    "label": "کلید شارٹ کٹ"
+  },
+  "help.about": {
+    "label": "بارے میں"
+  },
+  "leave.lock": {
+    "label": "لاک کریں"
+  },
+  "leave.hibernate": {
+    "label": "ہائبرنیٹ"
+  },
+  "leave.screensaver": {
+    "label": "اسکرین سیور"
+  }
+}

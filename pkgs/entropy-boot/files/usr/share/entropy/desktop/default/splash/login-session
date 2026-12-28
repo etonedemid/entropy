@@ -1,0 +1,33 @@
+#!/bin/bash
+# The desktop session, for the login prompt and for logging in by itself: Hyprland under uwsm.
+# The start-up log carries on over the console until the desktop takes the screen; what the session itself has to
+# say goes to the journal, not over the log.
+# The power went in the middle of an update and parts of the desktop are missing: a plain prompt, and what brings them.
+own=/usr/share/entropy/desktop
+for part in "$own"/{default/hypr/autostart.lua,shell/shell.qml} /usr/bin/entropy-system-sleep-monitor; do
+  [[ ! -e $part ]] || continue
+  /usr/lib/entropy/boot/entropy-console text
+  printf '\n  An update was cut off and parts of the desktop are missing.\n\n    entropy update    gets them\n    systemctl reboot  afterwards\n\n'
+  export ENTROPY_PATH="$own" OMARCHY_PATH="$own"; exec bash -l
+done
+/usr/lib/entropy/boot/entropy-console follow &
+# greetd clears the session class after PAM, so it is set again for the session's start to export.
+export XDG_SESSION_CLASS=user
+# A home from before Entropy had its own names moves to them, once.
+move=/usr/lib/entropy/entropy-move-home
+if timeout 5 "$move" --wanted 2>/dev/null; then
+  timeout -k 2 25 systemd-cat --identifier=entropy-move-home "$move"
+fi
+# Where the desktop's settings kept their old names, because that did not come to its end or may not change them, they load by those.
+{ own=$(<~/.config/hypr/hyprland.lua); } 2>/dev/null
+[[ ! $'\n'$own =~ $'\n'[^-$'\n']*OMARCHY_PATH ]] || export OMARCHY_PATH=/usr/lib/entropy/old-names
+# entropy-start has taken over two of uwsm's steps (docs/start.md). Where it does not start, or where the last login came to no desktop
+# (autostart.lua removes the mark), uwsm does them itself.
+mark=~/.local/state/entropy/starting units=$XDG_RUNTIME_DIR/systemd/user off= changed=
+if [[ -e $mark || -z $(/usr/bin/entropy-start --help 2>/dev/null) ]]; then off=1; else { : >"$mark"; } 2>/dev/null; fi
+for own in "$units"/{wayland-wm@hyprland.desktop,wayland-session-waitenv}.service.d/90-entropy.conf; do
+  if [[ -n $off && ! -L $own ]]; then mkdir -p "${own%/*}"; ln -sfn /dev/null "$own"; changed=1
+  elif [[ -z $off && -L $own ]]; then rm -f "$own"; changed=1; fi
+done
+[[ -z $changed ]] || systemctl --user daemon-reload
+exec systemd-cat --identifier=entropy-session uwsm start -g -1 -e -D Hyprland hyprland.desktop

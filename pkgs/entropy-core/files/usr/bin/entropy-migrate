@@ -1,0 +1,31 @@
+#!/bin/bash
+
+# entropy:summary=Run the steps an update left for this home
+# entropy:args=[--pending]
+
+# A step is /usr/share/entropy/steps/NAME.sh of one of our packages. It runs once for each home, as the person, in the order of the
+# names, when `entropy update` or ./forge here has put the packages in. A step that ends with 75 waits for something: it and those
+# after it run the next time. A new home has them all behind it (/usr/lib/entropy/install/new-home).
+set -euo pipefail
+steps=/usr/share/entropy/steps done=~/.local/state/entropy/steps
+[[ ${1:-} == @(|--pending) && $# -le 1 ]] || { echo "Usage: entropy-migrate [--pending]" >&2; exit 2; }
+
+# A home that has the names of before moves at the next sign-in, and what is done in it moves along.
+if /usr/lib/entropy/entropy-move-home --wanted 2>/dev/null; then [[ ${1:-} != --pending ]] || exit 1; exit 0; fi
+
+shopt -s nullglob
+waiting=()
+for f in "$steps"/*.sh; do [[ -e $done/${f##*/} ]] || waiting+=("$f"); done
+if [[ ${1:-} == --pending ]]; then
+  (( ${#waiting[@]} )) || exit 1
+  printf '%s\n' "${waiting[@]##*/}"
+  exit 0
+fi
+for f in "${waiting[@]}"; do
+  name=${f##*/}
+  echo "${name%.sh}"
+  code=0; bash -euo pipefail "$f" </dev/null || code=$?
+  (( code != 75 )) || { echo "${name%.sh} waits, and runs with the next update"; exit 0; }
+  (( ! code )) || exit "$code"
+  mkdir -p "$done"; : >"$done/$name"
+done

@@ -1,0 +1,14 @@
+# Author: etonedemid
+# Steam in Entropy's look: a launcher and a small helper that puts our style sheet into its windows while it runs.
+pkgname=entropy-steam
+pkgver=1.0
+pkgrel=4
+pkgdesc="Entropy look for Steam, put into the running client from outside"
+arch=(any)
+license=(MIT OFL-1.1)
+depends=(entropy-core entropy-type entropy-hud python)
+optdepends=('steam: the program this dresses')
+package() {
+  cp -a --no-preserve=ownership "$startdir/files/." "$pkgdir/"
+  install -Dm644 /usr/share/licenses/terminus-font/LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE.terminus-font"      # client.woff, web.woff
+}

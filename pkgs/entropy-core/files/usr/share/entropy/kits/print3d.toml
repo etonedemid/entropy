@@ -1,0 +1,8 @@
+title = "3D printing"
+about = "from a drawing to a file for the printer"
+packages = ["prusa-slicer", "openscad", "freecad", "blender", "f3d"]
+aur = ["orca-slicer-bin"]
+services = []
+groups = ["uucp"]
+notes = """
+A printer on USB answers after the next login, when your account is in the uucp group."""

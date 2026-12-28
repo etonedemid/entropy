@@ -1,0 +1,6 @@
+// Entropy's own XKB option. libxkbcommon reads /etc/xkb before the system
+// rules, which supply everything else.
+! include %S/evdev
+
+! option = symbols
+  entropy:shift_caps_compose = +entropy(shift_caps_compose)

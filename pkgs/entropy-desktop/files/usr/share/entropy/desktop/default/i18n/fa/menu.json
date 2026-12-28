@@ -1,0 +1,167 @@
+{
+  "root": {
+    "label": "برو"
+  },
+  "look": {
+    "label": "ظاهر"
+  },
+  "look.theme": {
+    "label": "تم"
+  },
+  "look.wallpaper": {
+    "label": "پس‌زمینه"
+  },
+  "look.font": {
+    "label": "قلم"
+  },
+  "look.icons": {
+    "label": "آیکون‌ها"
+  },
+  "look.bar.clock": {
+    "label": "ساعت"
+  },
+  "look.bar.clock.sunday-24h": {
+    "label": "یک‌شنبه 14:30"
+  },
+  "look.bar.clock.sunday-12h": {
+    "label": "یک‌شنبه 2:30 PM"
+  },
+  "look.bar.clock.sunday-seconds-24h": {
+    "label": "یک‌شنبه 14:30:05"
+  },
+  "look.bar.clock.sunday-seconds-12h": {
+    "label": "یک‌شنبه 2:30:05 PM"
+  },
+  "look.bar.clock.time-24h": {
+    "label": "14:30"
+  },
+  "look.bar.clock.time-12h": {
+    "label": "2:30 PM"
+  },
+  "look.bar.clock.date-24h": {
+    "label": "یک‌شنبه 3 مه 14:30"
+  },
+  "look.bar.clock.date-12h": {
+    "label": "یک‌شنبه 3 مه 2:30 PM"
+  },
+  "look.bar.clock.week": {
+    "label": "3 مه W18 2026"
+  },
+  "look.bar.clock.iso": {
+    "label": "2026-05-03 14:30"
+  },
+  "look.bar.clock.stacked-24h": {
+    "label": "14 — 30"
+  },
+  "look.bar.clock.stacked-12h": {
+    "label": "2 — 30 PM"
+  },
+  "look.bar.clock.stacked-date": {
+    "label": "03 مه W18 '26"
+  },
+  "look.bar.clock.stacked-time": {
+    "label": "14 30"
+  },
+  "look.windows": {
+    "label": "پنجره‌ها"
+  },
+  "look.windows.opaque": {
+    "label": "پنجره‌های مات"
+  },
+  "look.windows.transparent": {
+    "label": "پنجره‌های شفاف"
+  },
+  "look.windows.glassy": {
+    "label": "پنجره‌های شیشه‌ای"
+  },
+  "look.workspaces.windows": {
+    "label": "شناور"
+  },
+  "look.workspaces.tiles": {
+    "label": "کاشی‌کاری"
+  },
+  "look.workspaces.columns": {
+    "label": "پیمایش"
+  },
+  "programs.browsers": {
+    "label": "مرورگر"
+  },
+  "programs.editors": {
+    "label": "ویرایشگر"
+  },
+  "programs.terminals": {
+    "label": "ترمینال"
+  },
+  "programs.games": {
+    "label": "بازی"
+  },
+  "programs.services": {
+    "label": "سرویس"
+  },
+  "programs.fonts": {
+    "label": "قلم"
+  },
+  "settings.network": {
+    "label": "شبکه"
+  },
+  "settings.network.name": {
+    "label": "نام میزبان"
+  },
+  "settings.input-methods": {
+    "label": "روش‌های ورودی"
+  },
+  "settings.language": {
+    "label": "زبان"
+  },
+  "settings.region.timezone": {
+    "label": "منطقه زمانی"
+  },
+  "settings.region.formats": {
+    "label": "قالب‌ها"
+  },
+  "settings.plugins": {
+    "label": "افزونه‌ها"
+  },
+  "settings.security": {
+    "label": "امنیت"
+  },
+  "settings.git": {
+    "label": "Git"
+  },
+  "capture.screenshot": {
+    "label": "عکس صفحه"
+  },
+  "capture.record.silent": {
+    "label": "بدون صدا"
+  },
+  "capture.record.microphone": {
+    "label": "با صدای دسکتاپ + میکروفون"
+  },
+  "capture.record.camera": {
+    "label": "با صدای دسکتاپ + میکروفون + وب‌کم"
+  },
+  "tools.emoji": {
+    "label": "ایموجی"
+  },
+  "tools.send.clipboard": {
+    "label": "کلیپ‌بورد"
+  },
+  "tools.send.file": {
+    "label": "فایل"
+  },
+  "help.keys": {
+    "label": "میانبرها"
+  },
+  "help.about": {
+    "label": "درباره"
+  },
+  "leave.lock": {
+    "label": "قفل"
+  },
+  "leave.hibernate": {
+    "label": "خواب زمستانی"
+  },
+  "leave.screensaver": {
+    "label": "محافظ صفحه"
+  }
+}

@@ -1,0 +1,7 @@
+# What the screen says when the computer goes off: one of these, never the same twice in a row, always on one line.
+# A "restart:" line is for restarts. Your own list goes into ~/.config/entropy/goodbye.txt and takes this one's place.
+Goodbye.
+See you next time.
+Shutting down.
+Falling out.
+restart: Be right back.

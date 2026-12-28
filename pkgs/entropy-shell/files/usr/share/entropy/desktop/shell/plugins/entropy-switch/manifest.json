@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "entropy.switch",
+  "name": "Window switcher",
+  "version": "1.0.0",
+  "author": "Entropy",
+  "description": "Alt + Tab and the menu of a window",
+  "kinds": ["panel"],
+  "keepLoaded": true,
+  "entryPoints": { "panel": "Switch.qml" }
+}

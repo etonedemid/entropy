@@ -1,0 +1,33 @@
+
+/* Discord's text and code fonts become the console's. look.so draws it at 16 px and big titles at 32. */
+@font-face { font-family: "gg sans"; src: local("Entropy Mono"); }
+@font-face { font-family: "gg sans mono"; src: local("Entropy Mono"); }
+
+/* The window's own bar already names the program, and each column names itself. */
+#title-bar #app-title { display: none; }
+#rail-list::box { background: var(--e-mark); }
+
+/* A section begins with "$ ", what one types with "> ". In the channel list see also look.so. */
+#dm-list #dm-header::before, #member-list #mh*::before { content: "$ "; }
+#composer-field { padding-left: 16px; }
+#composer-field::before { content: ">"; color: var(--e-pale); position: absolute; left: 0; top: 19px; }
+#rich-text-caret, #rich-text-caret #mana-leaf { width: 8px; }
+
+/* Lists have no lines between their rows: the divider is the first part of each. */
+#friends-list-rows #*-leaf > div > div:nth-child(2) > div:nth-child(1) { display: none; }
+
+#channel-list-box #el > #el::before { content: "$"; color: var(--e-section); position: absolute; left: 3px; top: 0; }
+
+/* What floats over the rest (menus, popouts, dialogs) has the broken line along its edges. */
+Floating #el > #el { border: 2px solid var(--e-dash); }
+Floating #el > #el > #el { border-width: 0; }
+#profile-popout { border: 2px solid var(--e-dash); }
+/* A tile of a call is a flat box with the broken line, not a slab of the person's color. */
+#tile, #tile::box { background: var(--e-none); border: 2px solid var(--e-dash); }
+
+/* Names of places: a red box with black letters. */
+#guild-header > div > div:last-child, #channel-header-title { background: var(--e-hot); padding: 0 8px; }
+
+/* A message: its writer as a red tag. */
+/* The holder of the buttons over one's own picture fits this too: --e-tag is an order, look.so paints it one line high at most. */
+#msg > * > * > * > #el > #el > div:not([id]) { background: var(--e-tag); padding: 0 6px; margin-right: 8px; }

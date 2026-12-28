@@ -1,0 +1,8 @@
+#!/usr/bin/entropy-facts
+# entropy:summary=Succeed when Docker needs sudo, fail when it can be used directly
+# entropy:args=[--configured]
+# entropy:examples=entropy-sudo-docker && echo "needs sudo" | entropy-sudo-docker --configured
+# entropy:hidden=true
+
+# Entropy's own program does this (docs/facts.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-facts "$0" "$@"

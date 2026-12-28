@@ -1,0 +1,46 @@
+#!/bin/bash
+# Entropy's look of Telegram:  telegram on|off|status  (entropy-clients telegram ...), and for the launcher:  telegram why
+# "why" prints why the plain program has to start, or nothing when ours may.
+ours=/usr/lib/entropy/telegram/Telegram
+built=$(cat /usr/lib/entropy/telegram/version 2>/dev/null)
+state=${XDG_STATE_HOME:-$HOME/.local/state}/entropy/clients
+off=$state/telegram.off
+note=$state/telegram.starting
+
+running() { pgrep -x -U "$(id -u)" Telegram >/dev/null; }
+
+installed() {  # the version of telegram-desktop, without the packaging number
+  local d v
+  for d in /var/lib/pacman/local/telegram-desktop-[0-9]*/; do
+    [[ -d $d ]] || continue
+    v=${d%/}; v=${v##*/telegram-desktop-}
+    echo "${v%-*}"
+    return
+  done
+}
+
+why() {
+  local plain=${ENTROPY_PLAIN_CLIENTS:-0} now
+  [[ $plain == 0 || -z $plain ]] || { echo "ENTROPY_PLAIN_CLIENTS is set"; return; }
+  [[ -e $off ]] && { echo "switched off"; return; }
+  [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]] || { echo "this is not the Entropy session"; return; }
+  [[ -x $ours ]] || { echo "our build is not installed (docs/telegram.md says how to make it)"; return; }
+  now=$(installed)
+  [[ $now == "$built" ]] || { echo "telegram-desktop is ${now:-not installed}, our build is $built: entropy-telegram has to be built again"; return; }
+  if [[ -e $note ]] && [[ $(cat "$note") == "$built" ]] && ! running; then
+    echo "our build did not come up last time (entropy-clients telegram on tries again)"; return
+  fi
+  ENTROPY_TELEGRAM_PROBE=1 LD_BIND_NOW=1 timeout 20 "$ours" >/dev/null 2>&1 \
+    || echo "our build no longer loads with this system's libraries: entropy-telegram has to be built again"
+}
+
+case ${1:-status} in
+  why) why ;;
+  on) rm -f "$off" "$note"
+      echo "telegram: the Entropy look, from the next start$(running && echo ' (quit Telegram first)')" ;;
+  off) mkdir -p "$state" && : > "$off"
+       echo "telegram: the plain program, from the next start$(running && echo ' (quit Telegram first)')" ;;
+  status) reason=$(why)
+          if [[ -z $reason ]]; then echo "telegram: the Entropy look"; else echo "telegram: plain ($reason)"; fi ;;
+  *) echo "usage: entropy-clients telegram on|off|status" >&2; exit 2 ;;
+esac

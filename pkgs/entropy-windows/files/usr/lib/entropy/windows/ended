@@ -1,0 +1,10 @@
+#!/bin/sh
+# After a logout: forgets the desktops that stopped early (21-titlebars.lua), when the one that ended now is the last of them.
+# Hyprland says "shutdown" to its settings only when it ends itself, not when systemd ends it at a logout.
+# After a crash Hyprland comes back in its safe mode, and leaving that is a good end too; but then the newest desktop is not
+# the one in the list, and the list stays. SERVICE_RESULT is from systemd.
+list=${XDG_STATE_HOME:-$HOME/.local/state}/entropy/titlebars
+[ "${SERVICE_RESULT:-}" = success ] && [ -f "$list" ] || exit 0
+last=$(tail -n 1 "$list" | cut -d' ' -f1)
+newest=$(ls -t "$XDG_RUNTIME_DIR/hypr" 2>/dev/null | head -n 1)
+[ -z "$last" ] || [ "$last" != "$newest" ] || rm -f -- "$list"

@@ -1,0 +1,12 @@
+{
+  "menu.newWindow": "New window",
+  "menu.open": "Open",
+  "menu.pin": "Pin to the bar",
+  "menu.unpin": "Unpin from the bar",
+  "menu.close": "Close window",
+  "menu.closeAll": "Close all windows",
+  "menu.windowMenu": "Window",
+  "menu.more": "%1 more windows",
+  "workspace.scratchpad": "scratchpad",
+  "workspace.minimized": "minimized"
+}

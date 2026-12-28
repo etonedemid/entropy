@@ -1,0 +1,7 @@
+#!/usr/bin/entropy-theme
+# entropy:summary=Apply an Entropy theme
+# entropy:args=<theme-name>
+# entropy:examples=entropy theme list | entropy theme set "Tokyo Night"
+
+# Entropy's own program does this (docs/theme.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-theme "$0" "$@"

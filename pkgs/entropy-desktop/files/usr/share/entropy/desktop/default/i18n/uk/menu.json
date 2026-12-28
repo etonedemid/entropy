@@ -1,0 +1,167 @@
+{
+  "root": {
+    "label": "Перейти"
+  },
+  "look": {
+    "label": "Вигляд"
+  },
+  "look.theme": {
+    "label": "Тема"
+  },
+  "look.wallpaper": {
+    "label": "Фон"
+  },
+  "look.font": {
+    "label": "Шрифт"
+  },
+  "look.icons": {
+    "label": "Іконки"
+  },
+  "look.bar.clock": {
+    "label": "Годинник"
+  },
+  "look.bar.clock.sunday-24h": {
+    "label": "Неділя 14:30"
+  },
+  "look.bar.clock.sunday-12h": {
+    "label": "Неділя 2:30 PM"
+  },
+  "look.bar.clock.sunday-seconds-24h": {
+    "label": "Неділя 14:30:05"
+  },
+  "look.bar.clock.sunday-seconds-12h": {
+    "label": "Неділя 2:30:05 PM"
+  },
+  "look.bar.clock.time-24h": {
+    "label": "14:30"
+  },
+  "look.bar.clock.time-12h": {
+    "label": "2:30 PM"
+  },
+  "look.bar.clock.date-24h": {
+    "label": "Нд 3 тра 14:30"
+  },
+  "look.bar.clock.date-12h": {
+    "label": "Нд 3 тра 2:30 PM"
+  },
+  "look.bar.clock.week": {
+    "label": "3 тра W18 2026"
+  },
+  "look.bar.clock.iso": {
+    "label": "2026-05-03 14:30"
+  },
+  "look.bar.clock.stacked-24h": {
+    "label": "14 — 30"
+  },
+  "look.bar.clock.stacked-12h": {
+    "label": "2 — 30 PM"
+  },
+  "look.bar.clock.stacked-date": {
+    "label": "03 тра W18 '26"
+  },
+  "look.bar.clock.stacked-time": {
+    "label": "14 30"
+  },
+  "look.windows": {
+    "label": "Вікна"
+  },
+  "look.windows.opaque": {
+    "label": "Непрозорі вікна"
+  },
+  "look.windows.transparent": {
+    "label": "Прозорі вікна"
+  },
+  "look.windows.glassy": {
+    "label": "Скляні вікна"
+  },
+  "look.workspaces.windows": {
+    "label": "Плаваючі"
+  },
+  "look.workspaces.tiles": {
+    "label": "Мозаїка"
+  },
+  "look.workspaces.columns": {
+    "label": "Прокручування"
+  },
+  "programs.browsers": {
+    "label": "Браузер"
+  },
+  "programs.editors": {
+    "label": "Редактор"
+  },
+  "programs.terminals": {
+    "label": "Термінал"
+  },
+  "programs.games": {
+    "label": "Ігри"
+  },
+  "programs.services": {
+    "label": "Служба"
+  },
+  "programs.fonts": {
+    "label": "Шрифт"
+  },
+  "settings.network": {
+    "label": "Мережа"
+  },
+  "settings.network.name": {
+    "label": "Ім'я хоста"
+  },
+  "settings.input-methods": {
+    "label": "Методи введення"
+  },
+  "settings.language": {
+    "label": "Мова"
+  },
+  "settings.region.timezone": {
+    "label": "Часовий пояс"
+  },
+  "settings.region.formats": {
+    "label": "Формати"
+  },
+  "settings.plugins": {
+    "label": "Плагіни"
+  },
+  "settings.security": {
+    "label": "Безпека"
+  },
+  "settings.git": {
+    "label": "Git"
+  },
+  "capture.screenshot": {
+    "label": "Знімок екрана"
+  },
+  "capture.record.silent": {
+    "label": "Без звуку"
+  },
+  "capture.record.microphone": {
+    "label": "Зі звуком столу й мікрофона"
+  },
+  "capture.record.camera": {
+    "label": "Зі звуком столу, мікрофона й вебкамери"
+  },
+  "tools.emoji": {
+    "label": "Емоджі"
+  },
+  "tools.send.clipboard": {
+    "label": "Буфер обміну"
+  },
+  "tools.send.file": {
+    "label": "Файл"
+  },
+  "help.keys": {
+    "label": "Сполучення клавіш"
+  },
+  "help.about": {
+    "label": "Про програму"
+  },
+  "leave.lock": {
+    "label": "Заблокувати"
+  },
+  "leave.hibernate": {
+    "label": "Гібернація"
+  },
+  "leave.screensaver": {
+    "label": "Заставка"
+  }
+}

@@ -1,0 +1,6 @@
+build/
+*.iso
+*.pkg.tar.zst
+__pycache__/
+/docs/
+/tests/

@@ -1,0 +1,13 @@
+#!/bin/bash
+
+# entropy:summary=Refresh the ~/.config/chromium-flags.conf file from the Entropy defaults.
+
+# Refresh the Chromium configuration
+entropy-refresh-config chromium-flags.conf
+
+# Install/refresh the native messaging hosts used by the bundled extensions
+entropy-install-chromium-copy-url
+entropy-install-chromium-ytdlp
+
+# Put the Snapdragon camera settings back. Last, so its failure is the command's result.
+entropy-install-camera

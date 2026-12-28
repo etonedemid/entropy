@@ -1,0 +1,35 @@
+# Your own shell settings: they win over every theme, and a change shows at once.
+# The desktop is drawn on a grid of letters, 10 by 20 pixels. Letters are sharp at 20 and at whole multiples of it.
+
+[font]
+base-size = 20
+whole     = true
+
+[spacing]
+scale           = 0.84
+scale-with-font = true
+control-height    = 28
+popup-row-height  = 28
+control-padding-x = 10
+control-padding-y = 4
+input-padding-y   = 4
+row-padding-x     = 10
+row-gap           = 4
+label-gap         = 2
+panel-gap         = 14
+panel-padding     = 14
+popup-padding     = 14
+
+[bar]
+scale-with-font  = false
+size-horizontal  = 44
+size-vertical    = 48
+icon-slot        = 34
+icon-canvas      = 20
+icon-font        = 20
+icon-size        = 20
+status-slot      = 30
+
+# Panels and boxes slip for an instant now and then. To keep only the short tear when something opens:
+# [hud]
+# calm = true

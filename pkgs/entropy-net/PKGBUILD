@@ -1,0 +1,29 @@
+# Author: etonedemid
+# Network and Bluetooth, in one program in place of eighteen scripts, three of them Python (docs/net.md).
+pkgname=entropy-net
+pkgver=1.0
+pkgrel=6
+pkgdesc="Entropy network and Bluetooth: status, Wi-Fi, passwords and devices, spoken to NetworkManager, BlueZ and the kernel, and a speed test"
+arch=(x86_64)
+license=(MIT)
+# qrencode draws the code of a network, ping is asked where the kernel gives no socket for it.
+depends=(glibc systemd-libs bash networkmanager entropy-theme qrencode iputils curl util-linux coreutils)
+optdepends=('bluez: Bluetooth')
+options=(!debug)
+# The speed test client of another system, which src/speed took the place of.
+replaces=(omarchy-speedtest)
+conflicts=(omarchy-speedtest)
+build() {
+  # As in entropy-core: for any computer with this kind of processor, and hardened.
+  CXXFLAGS="${CXXFLAGS//-march=native/-march=x86-64-v3} -O2 -fhardened -Wno-hardened"
+  cd "$startdir/src"
+  local lib=/src/pkgs/lib; [[ -d $lib ]] || lib=$startdir/../lib
+  g++ $CXXFLAGS -std=c++23 -Wall -Wextra -Wconversion -Wshadow -Wnon-virtual-dtor -Werror -I"$lib" -static-libstdc++ -static-libgcc -o entropy-net *.cpp $LDFLAGS -lsystemd
+  # The speed test is a program of its own: libcurl and what it brings stay out of the others' start.
+  g++ $CXXFLAGS -std=c++23 -Wall -Wextra -Wconversion -Wshadow -Wnon-virtual-dtor -Werror -I"$lib" -static-libstdc++ -static-libgcc -o entropy-speedtest speed/main.cpp $LDFLAGS -lcurl
+}
+package() {
+  cp -a --no-preserve=ownership "$startdir/files/." "$pkgdir/"
+  install -Dm755 -t "$pkgdir/usr/lib/entropy" "$startdir/src/entropy-net" "$startdir/src/entropy-speedtest"
+  install -d "$pkgdir/usr/bin"; ln -s ../lib/entropy/entropy-net "$pkgdir/usr/bin/entropy-net"
+}

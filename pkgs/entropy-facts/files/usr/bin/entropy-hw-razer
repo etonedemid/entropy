@@ -1,0 +1,5 @@
+#!/usr/bin/entropy-facts
+# entropy:summary=Detect whether the computer is a Razer laptop.
+
+# Entropy's own program does this (docs/facts.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-facts "$0" "$@"

@@ -1,0 +1,37 @@
+#!/bin/bash
+# The source of Entropy's releases in pacman's settings.   updates-source on|renew|off [FILE]
+# The settings include a copy under /etc that belongs to no package: pacman does not even start when a file it includes is gone.
+set -euo pipefail
+root=${ENTROPY_UPDATES_ROOT:-}; conf=$(realpath -- "${2:-$root/etc/pacman.conf}"); from=$root/usr/share/entropy/updates.conf copy=$root/etc/pacman.d/entropy-updates
+put() {     # its words on stdin
+  tmp=$(mktemp "$1.XXXXXX"); trap 'rm -f "$tmp"' EXIT
+  if [[ -e $1 ]]; then chmod --reference="$1" "$tmp"; ! ((EUID == 0)) || chown --reference="$1" "$tmp"; else chmod 644 "$tmp"; fi
+  cat >"$tmp"; mv "$tmp" "$1"
+}
+line="# The releases of Entropy. Everything in it is signed."
+case ${1:-} in
+  renew) [[ ! -e $copy ]] || cmp -s "$from" "$copy" || put "$copy" <"$from"; exit 0 ;;      # who took the source out does not get it back
+  on)
+    cmp -s "$from" "$copy" || put "$copy" <"$from"
+    ! grep -q '^[[:space:]]*\[entropy-updates\]' "$conf" || exit 0
+    # After this computer's own source, which is asked first; without one, before all others.
+    new=$(awk -v block="$line"$'\n[entropy-updates]\nInclude = '"$copy" -v later="$(grep -c '^[[:space:]]*\[entropy\]' "$conf" || true)" '
+      function put() { print block end; print end; done = 1 }
+      NR == 1 && /\r$/ { end = "\r"; gsub(/\n/, "\r\n", block) }
+      { name = $1; sub(/\r$/, "", name) }
+      /^[[:space:]]*\[/ && !done { if (own) put(); else if (name == "[entropy]") own = 1; else if (name != "[options]" && !later) put() }
+      { print } END { if (!done) { print end; print block end } }' "$conf") ;;
+  off)
+    # Its section goes with what is set there. What somebody wrote beside it stays.
+    new=$(awk -v line="$line" '
+      { text = $0; sub(/\r$/, "", text); name = $1; sub(/\r$/, "", name) }
+      text == line { next }
+      name ~ /^\[/ { ours = name == "[entropy-updates]"; if (ours) { gone = 1; next } }
+      ours && text !~ /^[[:space:]]*(#|$)/ { next }
+      ours && gone && text ~ /^[[:space:]]*$/ { gone = 0; next }
+      { print }' "$conf") ;;
+  *) echo "updates-source on|renew|off [FILE]" >&2; exit 2 ;;
+esac
+[[ $new == *'[options]'* ]] || { echo "updates-source: $conf looks odd and stays as it is" >&2; exit 1; }
+printf '%s\n' "$new" | put "$conf"
+[[ $1 == on ]] || rm -f "$copy"

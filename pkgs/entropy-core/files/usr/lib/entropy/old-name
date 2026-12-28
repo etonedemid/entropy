@@ -1,0 +1,4 @@
+#!/bin/sh
+# A command by the name it had before. entropy-move-home makes links to this one in ~/.local/bin, for scripts of the person's.
+name=${0##*/}
+exec "/usr/bin/entropy-${name#omarchy-}" "$@"

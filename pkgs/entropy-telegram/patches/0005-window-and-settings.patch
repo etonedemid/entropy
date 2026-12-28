@@ -1,0 +1,335 @@
+--- a/Telegram/SourceFiles/core/application.cpp
++++ b/Telegram/SourceFiles/core/application.cpp
+@@ -7,6 +7,12 @@
+ */
+ #include "core/application.h"
+ 
++#include "ui/entropy.h"
++#include "entropy/entropy_mock.h"
++#include <QtCore/QFile>
++#include <QtCore/QTimer>
++#include <QtWidgets/QApplication>
++
+ #include "data/data_abstract_structure.h"
+ #include "data/data_channel.h"
+ #include "data/data_forum.h"
+@@ -328,6 +334,12 @@
+ 	}
+ 
+ 	ValidateScale();
++	if (Entropy::Active()) {
++		// One picture pixel is one screen pixel, and nothing slides or fades. The stored settings stay as they are.
++		style::SetScale(style::kScaleDefault);
++		anim::SetDisabled(true);
++		QApplication::setFont(Entropy::Mono(20));
++	}
+ 
+ 	refreshGlobalProxy(); // Depends on app settings being read.
+ 
+@@ -458,6 +470,14 @@
+ 	DEBUG_LOG(("Application Info: showing."));
+ 	_lastActivePrimaryWindow->finishFirstShow();
+ 
++	Entropy::StartMockIfAsked();
++
++	// The launcher leaves a note before it starts us. A window that stays up takes it away again; if the note is still
++	// there at the next start, this build did not come up and the plain program starts instead.
++	if (const auto note = qEnvironmentVariable("ENTROPY_TELEGRAM_STARTING"); !note.isEmpty()) {
++		QTimer::singleShot(3000, [=] { QFile::remove(note); });
++	}
++
+ 	if (!_lastActivePrimaryWindow->locked() && cStartToSettings()) {
+ 		_lastActivePrimaryWindow->showSettings();
+ 	}
+--- a/Telegram/SourceFiles/intro/intro_qr.cpp
++++ b/Telegram/SourceFiles/intro/intro_qr.cpp
+@@ -28,6 +28,7 @@
+ #include "ui/widgets/labels.h"
+ #include "ui/wrap/vertical_layout.h"
+ #include "ui/painter.h"
++#include "ui/entropy.h"
+ 
+ #include "styles/style_intro.h"
+ 
+@@ -47,7 +48,8 @@
+ 	}
+ 	const auto qr = TelegramQrExact(data, pixel * style::DevicePixelRatio());
+ 	auto result = QImage(qr.size(), QImage::Format_ARGB32_Premultiplied);
+-	result.fill(Qt::white);
++	// Black on a light box, so that a phone reads it.
++	result.fill(Entropy::Active() ? Entropy::Colors().pale : QColor(Qt::white));
+ 	{
+ 		auto p = QPainter(&result);
+ 		p.drawImage(QRect(QPoint(), qr.size()), qr);
+@@ -56,7 +58,9 @@
+ }
+ 
+ [[nodiscard]] QColor QrActiveColor() {
+-	return QColor(0x40, 0xA7, 0xE3); // Default windowBgActive.
++	return Entropy::Active()
++		? Entropy::Colors().hot
++		: QColor(0x40, 0xA7, 0xE3); // Default windowBgActive.
+ }
+ 
+ [[nodiscard]] not_null<Ui::RpWidget*> PrepareQrWidget(
+--- a/Telegram/SourceFiles/main.cpp
++++ b/Telegram/SourceFiles/main.cpp
+@@ -11,7 +11,13 @@
+ #include <openssl/crypto.h>
+ } // extern "C"
+ 
++#include <cstdlib>
++
+ int main(int argc, char *argv[]) {
++	// EntropyOS's launcher asks first whether this program still loads with the system's libraries.
++	if (std::getenv("ENTROPY_TELEGRAM_PROBE")) {
++		return 0;
++	}
+ 	// OpenSSL's own atexit handler runs OPENSSL_cleanup() on the main thread
+ 	// and frees the library globals while detached background tasks can still
+ 	// be inside OpenSSL, so an ordinary quit can fault on a worker thread.
+--- a/Telegram/SourceFiles/settings/sections/settings_advanced.cpp
++++ b/Telegram/SourceFiles/settings/sections/settings_advanced.cpp
+@@ -7,6 +7,7 @@
+ */
+ #include "settings/sections/settings_advanced.h"
+ 
++#include "ui/entropy.h"
+ #include "api/api_global_privacy.h"
+ #include "apiwrap.h"
+ #include "base/platform/base_platform_custom_app_icon.h"
+@@ -407,7 +408,7 @@
+ 		}, showTotalUnread->lifetime());
+ 	}
+ 
+-	if (Ui::Platform::NativeWindowFrameSupported()) {
++	if (Ui::Platform::NativeWindowFrameSupported() && !Entropy::Active()) {
+ 		const auto nativeFrame = builder.addCheckbox({
+ 			.id = u"advanced/native_frame"_q,
+ 			.title = Platform::IsWayland()
+@@ -1651,7 +1652,7 @@
+ 		}, showTotalUnread->lifetime());
+ 	}
+ 
+-	if (Ui::Platform::NativeWindowFrameSupported()) {
++	if (Ui::Platform::NativeWindowFrameSupported() && !Entropy::Active()) {
+ 		const auto nativeFrame = addCheckbox(
+ 			Platform::IsWayland()
+ 				? tr::lng_settings_qt_frame()
+--- a/Telegram/SourceFiles/settings/sections/settings_chat.cpp
++++ b/Telegram/SourceFiles/settings/sections/settings_chat.cpp
+@@ -7,6 +7,7 @@
+ */
+ #include "settings/sections/settings_chat.h"
+ 
++#include "ui/entropy.h"
+ #include "base/platform/base_platform_info.h"
+ #include "base/timer_rpl.h"
+ #include "boxes/peers/edit_peer_color_box.h"
+@@ -1125,10 +1126,13 @@
+ }
+ 
+ void BuildChatSectionContent(SectionBuilder &builder) {
+-	BuildThemeOptionsSection(builder);
+-	BuildThemeSettingsSection(builder);
+-	BuildCloudThemesSection(builder);
+-	BuildChatBackgroundSection(builder);
++	// Colors, font and background come from the desktop's theme; only the plain program lets one pick them here.
++	if (!Entropy::Active()) {
++		BuildThemeOptionsSection(builder);
++		BuildThemeSettingsSection(builder);
++		BuildCloudThemesSection(builder);
++		BuildChatBackgroundSection(builder);
++	}
+ 	BuildChatListQuickActionSection(builder);
+ 	BuildMessagesSection(builder);
+ 	builder.addSectionButton({
+--- a/Telegram/SourceFiles/settings/sections/settings_main.cpp
++++ b/Telegram/SourceFiles/settings/sections/settings_main.cpp
+@@ -7,6 +7,7 @@
+ */
+ #include "settings/sections/settings_main.h"
+ 
++#include "ui/entropy.h"
+ #include "api/api_cloud_password.h"
+ #include "api/api_credits.h"
+ #include "api/api_global_privacy.h"
+@@ -170,6 +171,9 @@
+ , _username(this, st::infoProfileMegagroupCover.status) {
+ 	_user->updateFull();
+ 
++	if (Entropy::Active()) { // names are pale, as in the chat list
++		_name->setTextColorOverride(st::windowActiveTextFg->c);
++	}
+ 	_name->setSelectable(true);
+ 	_name->setContextCopyText(tr::lng_profile_copy_fullname(tr::now));
+ 
+@@ -1048,7 +1052,7 @@
+ }
+ 
+ bool HasInterfaceScale() {
+-	return true;
++	return !Entropy::Active(); // the pixel letters only come whole
+ }
+ 
+ void SetupInterfaceScale(
+--- a/Telegram/SourceFiles/window/main_window.cpp
++++ b/Telegram/SourceFiles/window/main_window.cpp
+@@ -7,6 +7,7 @@
+ */
+ #include "window/main_window.h"
+ 
++#include "ui/entropy.h"
+ #include "api/api_updates.h"
+ #include "apiwrap.h"
+ #include "base/crc32hash.h"
+@@ -77,8 +78,9 @@
+ }
+ 
+ [[nodiscard]] bool NativeFrameEnabled() {
++	// EntropyOS: the title bar is the desktop's.
+ 	return Ui::Platform::NativeWindowFrameSupported()
+-		&& Core::App().settings().nativeWindowFrame();
++		&& (Entropy::Active() || Core::App().settings().nativeWindowFrame());
+ }
+ 
+ [[nodiscard]] QPoint ChildSkip() {
+@@ -722,7 +724,7 @@
+ void MainWindow::refreshTitleWidget() {
+ 	if (NativeFrameEnabled()) {
+ 		setNativeFrame(true);
+-		if (Platform::NativeTitleRequiresShadow()) {
++		if (Platform::NativeTitleRequiresShadow() && !Entropy::Active()) {
+ 			_titleShadow.create(this);
+ 			_titleShadow->show();
+ 		}
+--- a/Telegram/SourceFiles/window/window_controller.cpp
++++ b/Telegram/SourceFiles/window/window_controller.cpp
+@@ -7,6 +7,7 @@
+ */
+ #include "window/window_controller.h"
+ 
++#include "ui/entropy.h"
+ #include "api/api_updates.h"
+ #include "apiwrap.h" // ApiWrap::acceptTerms.
+ #include "chat_helpers/emoji_sets_manager.h"
+@@ -437,7 +438,8 @@
+ }
+ 
+ int Controller::verticalShadowTop() const {
+-	return (Platform::NativeTitleRequiresShadow()
++	return (!Entropy::Active()
++		&& Platform::NativeTitleRequiresShadow()
+ 		&& Ui::Platform::NativeWindowFrameSupported()
+ 		&& Core::App().settings().nativeWindowFrame())
+ 		? st::lineWidth
+--- a/Telegram/SourceFiles/window/window_main_menu.cpp
++++ b/Telegram/SourceFiles/window/window_main_menu.cpp
+@@ -7,6 +7,7 @@
+ */
+ #include "window/window_main_menu.h"
+ 
++#include "ui/entropy.h"
+ #include "api/api_news_feed.h"
+ #include "apiwrap.h"
+ #include "base/event_filter.h"
+@@ -645,9 +646,11 @@
+ 		u"main-menu/emoji-status"_q,
+ 		_setEmojiStatus,
+ 		Settings::SubsectionTitleHighlight());
+-	_controller->checkHighlightControl(
+-		u"main-menu/night-mode"_q,
+-		_nightThemeToggle);
++	if (_nightThemeToggle) {
++		_controller->checkHighlightControl(
++			u"main-menu/night-mode"_q,
++			_nightThemeToggle);
++	}
+ }
+ 
+ void MainMenu::setupMenu() {
+@@ -815,44 +818,47 @@
+ 		controller->showSettings();
+ 	});
+ 
+-	_nightThemeToggle = addAction(
+-		tr::lng_menu_night_mode(),
+-		{ &st::menuIconNightMode }
+-	)->toggleOn(_nightThemeSwitches.events_starting_with(
+-		Window::Theme::IsNightMode()
+-	));
+-	_nightThemeToggle->toggledChanges(
+-	) | rpl::filter([=](bool night) {
+-		return (night != Window::Theme::IsNightMode());
+-	}) | rpl::on_next([=](bool night) {
+-		if (Window::Theme::Background()->editingTheme()) {
+-			_nightThemeSwitches.fire(!night);
+-			controller->show(Ui::MakeInformBox(
+-				tr::lng_theme_editor_cant_change_theme()));
+-			return;
+-		}
+-		const auto weak = base::make_weak(this);
+-		const auto toggle = [=] {
+-			if (!weak) {
+-				Window::Theme::ToggleNightMode();
+-				Window::Theme::KeepApplied();
+-			} else {
+-				_nightThemeSwitch.callOnce(st::mainMenu.itemToggle.duration);
++	// The colors are the desktop's theme, so there is no night mode to switch.
++	if (!Entropy::Active()) {
++		_nightThemeToggle = addAction(
++			tr::lng_menu_night_mode(),
++			{ &st::menuIconNightMode }
++		)->toggleOn(_nightThemeSwitches.events_starting_with(
++			Window::Theme::IsNightMode()
++		));
++		_nightThemeToggle->toggledChanges(
++		) | rpl::filter([=](bool night) {
++			return (night != Window::Theme::IsNightMode());
++		}) | rpl::on_next([=](bool night) {
++			if (Window::Theme::Background()->editingTheme()) {
++				_nightThemeSwitches.fire(!night);
++				controller->show(Ui::MakeInformBox(
++					tr::lng_theme_editor_cant_change_theme()));
++				return;
+ 			}
+-		};
+-		Window::Theme::ToggleNightModeWithConfirmation(
+-			&_controller->window(),
+-			toggle);
+-	}, _nightThemeToggle->lifetime());
+-
+-	Core::App().settings().systemDarkModeValue(
+-	) | rpl::on_next([=](std::optional<bool> darkMode) {
+-		const auto darkModeEnabled
+-			= Core::App().settings().systemDarkModeEnabled();
+-		if (darkModeEnabled && darkMode.has_value()) {
+-			_nightThemeSwitches.fire_copy(*darkMode);
+-		}
+-	}, _nightThemeToggle->lifetime());
++			const auto weak = base::make_weak(this);
++			const auto toggle = [=] {
++				if (!weak) {
++					Window::Theme::ToggleNightMode();
++					Window::Theme::KeepApplied();
++				} else {
++					_nightThemeSwitch.callOnce(st::mainMenu.itemToggle.duration);
++				}
++			};
++			Window::Theme::ToggleNightModeWithConfirmation(
++				&_controller->window(),
++				toggle);
++		}, _nightThemeToggle->lifetime());
++
++		Core::App().settings().systemDarkModeValue(
++		) | rpl::on_next([=](std::optional<bool> darkMode) {
++			const auto darkModeEnabled
++				= Core::App().settings().systemDarkModeEnabled();
++			if (darkModeEnabled && darkMode.has_value()) {
++				_nightThemeSwitches.fire_copy(*darkMode);
++			}
++		}, _nightThemeToggle->lifetime());
++	}
+ }
+ 
+ void MainMenu::resizeEvent(QResizeEvent *e) {

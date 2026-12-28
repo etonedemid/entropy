@@ -1,0 +1,7 @@
+#!/usr/bin/entropy-moves
+# entropy:summary=Get or set the default dictation backend
+# entropy:args=[backend]
+# entropy:examples=entropy default dictation | entropy default dictation voxtype
+
+# Entropy's own program does this (docs/moves.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-moves "$0" "$@"

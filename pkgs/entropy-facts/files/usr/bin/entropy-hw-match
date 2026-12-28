@@ -1,0 +1,6 @@
+#!/usr/bin/entropy-facts
+# entropy:summary=Match against the computer's DMI product name or product family (case-insensitive).
+# entropy:args=<pattern>
+
+# Entropy's own program does this (docs/facts.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-facts "$0" "$@"

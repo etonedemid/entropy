@@ -1,0 +1,167 @@
+{
+  "root": {
+    "label": "Siirry"
+  },
+  "look": {
+    "label": "Ulkoasu"
+  },
+  "look.theme": {
+    "label": "Teema"
+  },
+  "look.wallpaper": {
+    "label": "Tausta"
+  },
+  "look.font": {
+    "label": "Fontti"
+  },
+  "look.icons": {
+    "label": "Kuvakkeet"
+  },
+  "look.bar.clock": {
+    "label": "Kello"
+  },
+  "look.bar.clock.sunday-24h": {
+    "label": "Sunnuntai 14:30"
+  },
+  "look.bar.clock.sunday-12h": {
+    "label": "Sunnuntai 2:30 PM"
+  },
+  "look.bar.clock.sunday-seconds-24h": {
+    "label": "Sunnuntai 14:30:05"
+  },
+  "look.bar.clock.sunday-seconds-12h": {
+    "label": "Sunnuntai 2:30:05 PM"
+  },
+  "look.bar.clock.time-24h": {
+    "label": "14:30"
+  },
+  "look.bar.clock.time-12h": {
+    "label": "2:30 PM"
+  },
+  "look.bar.clock.date-24h": {
+    "label": "Su 3. toukokuuta 14:30"
+  },
+  "look.bar.clock.date-12h": {
+    "label": "Su 3. toukokuuta 2:30 PM"
+  },
+  "look.bar.clock.week": {
+    "label": "3. toukokuuta V18 2026"
+  },
+  "look.bar.clock.iso": {
+    "label": "2026-05-03 14:30"
+  },
+  "look.bar.clock.stacked-24h": {
+    "label": "14 — 30"
+  },
+  "look.bar.clock.stacked-12h": {
+    "label": "2 — 30 PM"
+  },
+  "look.bar.clock.stacked-date": {
+    "label": "03. toukokuuta V18 '26"
+  },
+  "look.bar.clock.stacked-time": {
+    "label": "14 30"
+  },
+  "look.windows": {
+    "label": "Ikkunat"
+  },
+  "look.windows.opaque": {
+    "label": "Peittävät ikkunat"
+  },
+  "look.windows.transparent": {
+    "label": "Läpinäkyvät ikkunat"
+  },
+  "look.windows.glassy": {
+    "label": "Lasiset ikkunat"
+  },
+  "look.workspaces.windows": {
+    "label": "Kelluva"
+  },
+  "look.workspaces.tiles": {
+    "label": "Laatoitus"
+  },
+  "look.workspaces.columns": {
+    "label": "Vieritys"
+  },
+  "programs.browsers": {
+    "label": "Selain"
+  },
+  "programs.editors": {
+    "label": "Editori"
+  },
+  "programs.terminals": {
+    "label": "Pääte"
+  },
+  "programs.games": {
+    "label": "Pelaaminen"
+  },
+  "programs.services": {
+    "label": "Palvelu"
+  },
+  "programs.fonts": {
+    "label": "Fontti"
+  },
+  "settings.network": {
+    "label": "Verkko"
+  },
+  "settings.network.name": {
+    "label": "Isäntänimi"
+  },
+  "settings.input-methods": {
+    "label": "Syöttömenetelmät"
+  },
+  "settings.language": {
+    "label": "Kieli"
+  },
+  "settings.region.timezone": {
+    "label": "Aikavyöhyke"
+  },
+  "settings.region.formats": {
+    "label": "Muotoilut"
+  },
+  "settings.plugins": {
+    "label": "Lisäosat"
+  },
+  "settings.security": {
+    "label": "Turvallisuus"
+  },
+  "settings.git": {
+    "label": "Git"
+  },
+  "capture.screenshot": {
+    "label": "Kuvakaappaus"
+  },
+  "capture.record.silent": {
+    "label": "Ilman ääntä"
+  },
+  "capture.record.microphone": {
+    "label": "Työpöytä- + mikrofoniäänellä"
+  },
+  "capture.record.camera": {
+    "label": "Työpöytä- + mikrofoniäänellä + verkkokameralla"
+  },
+  "tools.emoji": {
+    "label": "Emoji"
+  },
+  "tools.send.clipboard": {
+    "label": "Leikepöytä"
+  },
+  "tools.send.file": {
+    "label": "Tiedosto"
+  },
+  "help.keys": {
+    "label": "Pikanäppäimet"
+  },
+  "help.about": {
+    "label": "Tietoja"
+  },
+  "leave.lock": {
+    "label": "Lukitse"
+  },
+  "leave.hibernate": {
+    "label": "Horrostila"
+  },
+  "leave.screensaver": {
+    "label": "Näytönsäästäjä"
+  }
+}

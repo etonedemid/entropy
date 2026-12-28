@@ -1,0 +1,16 @@
+{
+  "password": "password",
+  "fingerprint": "fingerprint",
+  "runs": "a program wants to run this as %1",
+  "agentRuns": "%1 wants to run this as %2",
+  "user": "user",
+  "checking": "checking",
+  "wrong": { "one": "wrong password, %1 try", "other": "wrong password, %1 tries" },
+  "touch": "touch the fingerprint reader",
+  "capsLock": "caps lock",
+  "allow": "allow",
+  "refuse": "refuse",
+  "unlockDrive": "unlock %1",
+  "unlock": "unlock",
+  "cancel": "cancel"
+}

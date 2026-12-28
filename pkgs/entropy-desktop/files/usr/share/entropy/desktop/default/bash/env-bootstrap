@@ -1,0 +1,79 @@
+# Single source of truth for ENTROPY_PATH + PATH adjustments. Sourced by:
+#   /etc/profile.d/entropy.sh                 (system login shells)
+#   /etc/skel/.bashrc                         (interactive shells)
+#   /usr/share/uwsm/env.d/10-entropy          (Hyprland session via uwsm)
+#   /usr/share/entropy/desktop/default/bash/envs      (bash rc chain; SSH/non-login)
+
+# /etc/entropy.conf can name another folder. When absent, force the packaged default instead of
+# preserving a stale inherited value.
+if [ -f /etc/entropy.conf ]; then
+  . /etc/entropy.conf
+  : "${ENTROPY_PATH:=/usr/share/entropy/desktop}"
+else
+  ENTROPY_PATH=/usr/share/entropy/desktop
+fi
+export ENTROPY_PATH
+
+# Only for another folder: ours has its programs in /usr/bin.
+if [ "$ENTROPY_PATH" != /usr/share/entropy/desktop ]; then
+  case ":$PATH:" in
+    *":${ENTROPY_PATH%/}/bin:"*) ;;
+    *) PATH="${ENTROPY_PATH%/}/bin${PATH:+:$PATH}" ;;
+  esac
+fi
+
+# The subscription account dispatchers for claude, codex and grok must precede
+# real tool directories inherited from a parent shell, so scripts follow account
+# switches without Bash functions. mise's command wrappers did this once; that
+# directory is dropped wherever an older session left it. mise's shims go just
+# ahead of the system directories, as in the uwsm session, so a version pinned
+# with mise wins in login shells too while anything a parent put first stays first.
+# ~/.local/bin follows the shims, so what a user installs for themselves wins over
+# the machine's copy in /usr/local/bin or /usr/bin. Keep this order in sync with the
+# PAM PATH line from setup/system/ssh-command-path.sh, which covers SSH commands
+# that run no shell setup at all.
+entropy_wrapper_dir="$HOME/.local/state/entropy/agent-accounts/bin"
+entropy_old_wrapper_dir="${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}/command-wrappers/bin"
+entropy_shims_dir="$HOME/.local/share/mise/shims"
+entropy_local_dir="$HOME/.local/bin"
+entropy_wrapper_path=$entropy_wrapper_dir
+entropy_shims_placed=0
+if [ -n "${PATH:-}" ]; then
+  entropy_remaining_path=$PATH
+  while :; do
+    entropy_path_entry=${entropy_remaining_path%%:*}
+    case "$entropy_path_entry" in
+      "$entropy_wrapper_dir" | "$entropy_old_wrapper_dir" | "$entropy_shims_dir" | "$entropy_local_dir") ;;
+      /usr/local/sbin | /usr/local/bin | /usr/sbin | /usr/bin | /sbin | /bin)
+        if [ "$entropy_shims_placed" = 0 ]; then
+          entropy_wrapper_path="$entropy_wrapper_path:$entropy_shims_dir:$entropy_local_dir"
+          entropy_shims_placed=1
+        fi
+        entropy_wrapper_path="$entropy_wrapper_path:$entropy_path_entry"
+        ;;
+      *) entropy_wrapper_path="$entropy_wrapper_path:$entropy_path_entry" ;;
+    esac
+    case "$entropy_remaining_path" in
+      *:*) entropy_remaining_path=${entropy_remaining_path#*:} ;;
+      *) break ;;
+    esac
+  done
+fi
+if [ "$entropy_shims_placed" = 0 ]; then
+  entropy_wrapper_path="$entropy_wrapper_path:$entropy_shims_dir:$entropy_local_dir"
+fi
+PATH=$entropy_wrapper_path
+unset entropy_wrapper_dir entropy_old_wrapper_dir entropy_shims_dir entropy_local_dir entropy_wrapper_path entropy_shims_placed entropy_remaining_path entropy_path_entry
+
+# Arch's ROCm packages keep their commands in /opt/rocm/bin, which rocm-core's
+# /etc/profile.d/rocm.sh adds only for login shells.
+if [ -d /opt/rocm/bin ]; then
+  export ROCM_PATH="${ROCM_PATH:-/opt/rocm}"
+  case ":$PATH:" in
+    *":/opt/rocm/bin:"*) ;;
+    *) PATH="${PATH:+$PATH:}/opt/rocm/bin" ;;
+  esac
+fi
+
+export PATH
+_ENTROPY_ENV_BOOTSTRAPPED=1

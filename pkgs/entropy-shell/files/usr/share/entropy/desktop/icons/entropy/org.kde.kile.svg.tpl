@@ -1,0 +1,1 @@
+ONLYOFFICE.svg.tpl

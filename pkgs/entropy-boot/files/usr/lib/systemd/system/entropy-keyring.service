@@ -1,0 +1,17 @@
+[Unit]
+Description=Keys that check package signatures, made on this machine
+# Again after a first start that was cut off: trustdb.gpg is there long before the keys are.
+ConditionPathExists=|!/etc/pacman.d/gnupg/trustdb.gpg
+ConditionPathExists=|/etc/pacman.d/entropy-keys-unfinished
+After=time-set.target
+
+[Service]
+Type=oneshot
+Nice=15
+IOSchedulingClass=idle
+ExecStartPre=/usr/bin/touch /etc/pacman.d/entropy-keys-unfinished
+ExecStart=/usr/bin/pacman-key --init
+ExecStart=/usr/bin/pacman-key --populate
+ExecStartPost=/usr/bin/rm -f /etc/pacman.d/entropy-keys-unfinished
+# pacman-key leaves its agent behind; it goes with the service.
+KillMode=control-group

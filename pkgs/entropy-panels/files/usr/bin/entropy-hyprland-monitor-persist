@@ -1,0 +1,7 @@
+#!/usr/bin/entropy-panels
+# entropy:summary=Save a monitor's scale, and optionally its mode, position and rotation, for that monitor
+# entropy:args=OUTPUT SCALE [MODE] [POSITION] [TRANSFORM]
+# entropy:hidden=true
+
+# Entropy's own program does this (docs/panels.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-panels "$0" "$@"

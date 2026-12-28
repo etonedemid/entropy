@@ -1,0 +1,8 @@
+#!/usr/bin/entropy-keys
+# entropy:summary=Print the sink whose volume and mute a given output really uses
+# entropy:args=[sink-name]
+# entropy:group=audio
+# entropy:examples=entropy audio output sink | entropy audio output sink entropy_speaker_tuning
+
+# Entropy's own program does this (docs/keys.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-keys "$0" "$@"

@@ -1,0 +1,101 @@
+#!/bin/bash
+
+# entropy:summary=Install a coding agent's CLI
+# entropy:args=[--check|--package] <agent>
+# entropy:examples=entropy install ai cli claude | entropy install ai cli --check codex
+# entropy:requires-sudo=true
+
+# The coding agents are packages, so `entropy update` keeps them current: most
+# come signed, a few from the AUR. They are installed from Programs > AI in the
+# terminal, or by picking one in the agents panel. --check answers whether the
+# agent is installed, and --package names its package. Those without one work as
+# well, once they were installed the way their makers say.
+
+mode=install
+if [[ ${1:-} == "--check" || ${1:-} == "--package" ]]; then
+  mode=${1#--}
+  shift
+fi
+
+agent=${1:-}
+case "$agent" in
+claude) package=claude-code ;;
+codex) package=openai-codex ;;
+opencode) package=opencode ;;
+copilot) package=github-copilot-cli ;;
+crush) package=crush-bin ;;
+cursor-agent) package=cursor-cli ;;
+agy) package=antigravity-cli ;;
+omp) package=oh-my-pi ;;
+kimi) package=kimi-code ;;
+qwen) package=qwen-code ;;
+mcode) package=minimax-code ;;
+amp | devin | dsh | freebuff | grok | hermes | kilo | muse | openclaw | ori | pi) package= ;;
+*)
+  echo "Usage: entropy-install-ai-cli [--check|--package] <agent>" >&2
+  exit 1
+  ;;
+esac
+
+if [[ $mode == "package" ]]; then
+  [[ -n $package ]] || exit 1
+  echo "$package"
+  exit 0
+fi
+
+# A CLI that needs extra setup of its own (defaults, post-install config) lives
+# in entropy-install-ai-cli-<agent> and calls back here with
+# ENTROPY_INSTALL_AI_CLI_BASE=1 for the package and shared agent setup.
+if [[ $mode == "install" && -z ${ENTROPY_INSTALL_AI_CLI_BASE:-} ]]; then
+  installer="$ENTROPY_PATH/bin/entropy-install-ai-cli-$agent"
+  if [[ -x $installer ]]; then
+    exec "$installer"
+  fi
+fi
+
+# Installed is the command on PATH: Entropy's package, or an install of the
+# user's own, such as the link Cursor's installer leaves in ~/.local/bin or an
+# agent the user's own mise config asks for. An account dispatcher isn't the CLI
+# itself, this home's or not.
+installed() {
+  type -aP "$agent" | grep -vFm1 /entropy/agent-accounts/bin/
+}
+
+if location=$(installed); then
+  if [[ $location == "/usr/bin/$agent" || $location == "/bin/$agent" ]]; then
+    if [[ $mode == "check" ]]; then
+      entropy-agent-cpu-supported "$agent" 2>/dev/null || exit 1
+    else
+      entropy-agent-cpu-supported "$agent" || exit 1
+    fi
+  fi
+  # The menu offers the package whenever it's missing, so a copy of the user's
+  # own explains why nothing happens.
+  if [[ $mode == "install" && -n $package ]] && ! entropy-pkg-present "$package"; then
+    echo "$agent is already installed at $location, so the $package package isn't needed"
+  fi
+  [[ $mode == "install" ]] && entropy-agent-account-dispatch "$agent"
+  exit 0
+elif [[ $mode == "check" ]]; then
+  exit 1
+fi
+
+entropy-agent-cpu-supported "$agent" || exit 1
+
+if [[ -z $package ]]; then
+  echo "There is no package of $agent. Install it the way its maker says, and it works here." >&2
+  exit 1
+fi
+
+# One that comes signed asks for no password at the machine. pkexec's 126, a
+# prompt dismissed where one is shown, is passed on as is.
+entropy-pkg-add-curated "$package" || exit
+installed >/dev/null || exit 1
+
+# An installed agent gets its account dispatcher, herdr's hooks, a launcher of
+# its own beside Agent, and the shared ~/.agents/AGENTS.md from its first
+# session.
+entropy-agent-account-dispatch "$agent"
+entropy-agent-integrate-herdr "$agent"
+entropy-agent-launcher "$agent" || true
+entropy-agent-instructions "$agent" >/dev/null || true

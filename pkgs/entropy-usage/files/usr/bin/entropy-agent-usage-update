@@ -1,0 +1,7 @@
+#!/usr/bin/entropy-usage
+# entropy:summary=Regenerate the AI agent usage data files
+# entropy:args=[--force] [--limits-only] [--except <agent>] [agent...]
+# entropy:examples=entropy agent usage-update | entropy agent usage-update claude | entropy agent usage-update --except codex
+
+# Entropy's own program does this (docs/usage.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-usage "$0" "$@"

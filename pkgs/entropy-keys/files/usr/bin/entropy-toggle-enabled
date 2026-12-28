@@ -1,0 +1,6 @@
+#!/usr/bin/entropy-keys
+# entropy:summary=Check if a toggle is enabled (flag file exists)
+# entropy:args=<flag-name>
+
+# Entropy's own program does this (docs/keys.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-keys "$0" "$@"

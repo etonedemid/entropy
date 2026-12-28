@@ -1,0 +1,7 @@
+#!/usr/bin/entropy-panels
+# entropy:summary=Show or set a Hyprland monitor's resolution (the focused one by default)
+# entropy:args=[--monitor NAME] [WIDTHxHEIGHT[@RATE]]
+# entropy:examples=entropy hyprland monitor resolution | entropy hyprland monitor resolution 3840x2160 | entropy hyprland monitor resolution --monitor DP-2 2560x1440@144
+
+# Entropy's own program does this (docs/panels.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-panels "$0" "$@"

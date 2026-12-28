@@ -1,0 +1,14 @@
+#!/bin/bash
+
+# entropy:summary=Overwrite all the user Hyprland Lua configs in ~/.config/hypr with the Entropy defaults.
+
+entropy-refresh-config hypr/.luarc.json
+entropy-refresh-config hypr/autostart.lua
+entropy-refresh-config hypr/bindings.lua
+entropy-refresh-config hypr/input.lua
+entropy-refresh-config hypr/looknfeel.lua
+entropy-refresh-config hypr/hyprland.lua
+entropy-refresh-config hypr/monitors.lua
+
+mkdir -p ~/.local/state/entropy/toggles/hypr
+cp "$ENTROPY_PATH/default/hypr/toggles/flags.lua" ~/.local/state/entropy/toggles/hypr/

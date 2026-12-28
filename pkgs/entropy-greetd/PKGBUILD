@@ -1,0 +1,47 @@
+# Author: etonedemid
+# greetd, which asks for the password and starts the desktop, with agreety, its plain text prompt. From its own source, with a switch that
+# keeps the start-up picture until the desktop shows (text_mode) and settings that survive an update that was cut short.
+pkgname=entropy-greetd
+pkgver=0.10.3
+pkgrel=3
+pkgdesc="greetd, the login daemon, made for Entropy's start-up"
+arch=(x86_64)
+url="https://git.sr.ht/~kennylevinsen/greetd"
+license=(GPL-3.0-only)
+depends=(glibc libgcc pam systemd)
+makedepends=(rust scdoc)
+provides=("greetd=$pkgver" "greetd-agreety=$pkgver" greetd-greeter)
+conflicts=(greetd greetd-agreety)
+replaces=(greetd greetd-agreety)
+backup=(etc/pam.d/greetd)
+install=entropy-greetd.install
+options=(!debug !lto)
+source=("$url/archive/$pkgver.tar.gz")
+sha256sums=(ee5cb70e0add4ca9c9fe57e47581ab0002d44c07743fb5492469f3b570db640b)
+prepare() {
+  cd "greetd-$pkgver"
+  local p; for p in "$startdir"/patches/*.patch; do patch -Np1 --fuzz=0 -i "$p"; done
+  sed -i '/feature.doc_cfg/d' greetd_ipc/src/lib.rs          # unknown to today's compiler
+  export CARGO_HOME=${CARGO_HOME:-$SRCDEST/cargo}
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+build() {
+  cd "greetd-$pkgver"
+  export CARGO_HOME=${CARGO_HOME:-$SRCDEST/cargo} RUSTFLAGS="-C target-cpu=x86-64-v3 -C link-arg=-Wl,-z,relro,-z,now"
+  cargo build --frozen --release -p greetd -p agreety
+  make -C man all
+}
+check() {
+  cd "greetd-$pkgver"
+  export CARGO_HOME=${CARGO_HOME:-$SRCDEST/cargo}
+  cargo test --frozen -p greetd -p greetd_ipc -p inish
+}
+package() {
+  cp -a --no-preserve=ownership "$startdir/files/." "$pkgdir/"
+  cd "greetd-$pkgver"
+  install -Dm755 -t "$pkgdir/usr/bin" target/release/{greetd,agreety}
+  install -Dm644 -t "$pkgdir/usr/lib/systemd/system" greetd.service
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE.greetd"
+  install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgname" "$startdir"/patches/LICENSE.*
+  make -C man DESTDIR="$pkgdir" PREFIX=/usr install
+}

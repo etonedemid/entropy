@@ -1,0 +1,6 @@
+#!/usr/bin/entropy-theme
+# entropy:summary=Apply the current theme's icon theme to Qt apps
+# entropy:hidden=true
+
+# Entropy's own program does this (docs/theme.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-theme "$0" "$@"

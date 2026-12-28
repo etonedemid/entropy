@@ -1,0 +1,20 @@
+# Author: etonedemid
+# Adds and removes the programs the menu offers, from one table.
+pkgname=entropy-programs
+pkgver=1.0
+pkgrel=2
+pkgdesc="Entropy programs: add and remove what the menu offers"
+arch=(x86_64)
+license=(MIT)
+depends=(glibc bash pacman sudo)
+options=(!debug)
+build() {
+  CXXFLAGS="${CXXFLAGS//-march=native/-march=x86-64-v3} -O2 -fhardened -Wno-hardened"
+  cd "$startdir/src"
+  local lib=/src/pkgs/lib; [[ -d $lib ]] || lib=$startdir/../lib
+  g++ $CXXFLAGS -std=c++23 -Wall -Wextra -Wconversion -Wshadow -Wnon-virtual-dtor -Werror -I"$lib" -o entropy-programs main.cpp $LDFLAGS
+}
+package() {
+  cp -a --no-preserve=ownership "$startdir/files/." "$pkgdir/"
+  install -Dm755 -t "$pkgdir/usr/lib/entropy" "$startdir/src/entropy-programs"
+}

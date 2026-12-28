@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "entropy.desktop",
+  "name": "Desktop icons",
+  "version": "1.0.0",
+  "author": "Entropy",
+  "description": "What is in the desktop folder, as icons over the wallpaper",
+  "kinds": ["service"],
+  "entryPoints": { "service": "Desktop.qml" }
+}

@@ -1,0 +1,636 @@
+--- a/Telegram/SourceFiles/info/info_layer_widget.cpp
++++ b/Telegram/SourceFiles/info/info_layer_widget.cpp
+@@ -7,6 +7,8 @@
+ */
+ #include "info/info_layer_widget.h"
+ 
++#include "ui/entropy.h"
++#include "styles/palette.h"
+ #include "core/application.h"
+ #include "info/info_content_widget.h"
+ #include "info/info_memento.h"
+@@ -33,6 +35,7 @@
+ 	controller->registerActiveLayerSection(_contentWrap.data());
+ 	setupHeightConsumers();
+ 	controller->window().replaceFloatPlayerDelegate(floatPlayerDelegate());
++	setupEntropyEdges();
+ }
+ 
+ LayerWidget::LayerWidget(
+@@ -43,6 +46,27 @@
+ 	controller->registerActiveLayerSection(_contentWrap.data());
+ 	setupHeightConsumers();
+ 	controller->window().replaceFloatPlayerDelegate(floatPlayerDelegate());
++	setupEntropyEdges();
++}
++
++// EntropyOS: a screen that floats over the chats gets the broken line above and below, like every other box.
++void LayerWidget::setupEntropyEdges() {
++	if (!Entropy::Active()) {
++		return;
++	}
++	const auto edges = Ui::CreateChild<Ui::RpWidget>(this);
++	edges->setAttribute(Qt::WA_TransparentForMouseEvents);
++	edges->paintRequest() | rpl::on_next([=] {
++		auto p = QPainter(edges);
++		const auto &colors = Entropy::Colors();
++		Entropy::PaintDashes(p, 0, 0, edges->width(), colors.dim, 1);
++		Entropy::PaintDashes(p, 0, edges->height() - 2, edges->width(), colors.dim, 2);
++	}, edges->lifetime());
++	sizeValue() | rpl::on_next([=](QSize size) {
++		edges->setGeometry(QRect(QPoint(), size));
++		edges->raise();
++	}, edges->lifetime());
++	edges->show();
+ }
+ 
+ auto LayerWidget::floatPlayerDelegate()
+--- a/Telegram/SourceFiles/info/info_layer_widget.h
++++ b/Telegram/SourceFiles/info/info_layer_widget.h
+@@ -71,6 +71,7 @@
+ 		not_null<const HistoryItem*> item) override;
+ 
+ 	void setupHeightConsumers();
++	void setupEntropyEdges();
+ 	void setContentHeight(int height);
+ 	void unregisterActiveLayerSection();
+ 	[[nodiscard]] QRect countGeometry(int newWidth);
+--- a/Telegram/SourceFiles/info/info_top_bar.cpp
++++ b/Telegram/SourceFiles/info/info_top_bar.cpp
+@@ -7,6 +7,7 @@
+ */
+ #include "info/info_top_bar.h"
+ 
++#include "ui/entropy.h"
+ #include "boxes/delete_messages_box.h"
+ #include "dialogs/ui/dialogs_stories_list.h"
+ #include "info/profile/info_profile_values.h"
+@@ -105,6 +106,10 @@
+ 			std::move(descriptor.title),
+ 			withSubtitle ? _st.titleWithSubtitle : _st.title),
+ 		st::infoTopBarScale);
++	if (Entropy::Active()) {
++		_title->entity()->setTextColorOverride(Entropy::Colors().hotText);
++		_title->shownValue() | rpl::on_next([=] { update(); }, _title->lifetime());
++	}
+ 	_title->setDuration(st::infoTopBarDuration);
+ 	_title->toggle(
+ 		!selectionMode() && !storiesTitle(),
+@@ -514,6 +519,14 @@
+ 			rect(),
+ 			RectPart::TopLeft | RectPart::TopRight);
+ 	}
++	if (Entropy::Active() && _title && !_title->isHidden()) {
++		// The name of the screen: black letters on a red box.
++		const auto label = _title->entity();
++		const auto width = std::min(label->textMaxWidth(), label->width());
++		p.fillRect(
++			QRect(_title->x(), _title->y(), width, _title->height()).marginsAdded({ 10, 2, 10, 2 }),
++			Entropy::Colors().hot);
++	}
+ }
+ 
+ void TopBar::updateControlsVisibility(anim::type animated) {
+--- a/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
++++ b/Telegram/SourceFiles/info/profile/info_profile_top_bar.cpp
+@@ -7,6 +7,8 @@
+ */
+ #include "info/profile/info_profile_top_bar.h"
+ 
++#include "ui/entropy.h"
++#include "styles/palette.h"
+ #include "api/api_news_feed.h"
+ #include "api/api_peer_colors.h"
+ #include "api/api_peer_photo.h"
+@@ -699,6 +701,8 @@
+ 		? collectible->textColor
+ 		: shouldOverrideTitle
+ 		? std::optional<QColor>(st::groupCallMembersFg->c)
++		: Entropy::Active() // names are pale, as in the chat list
++		? std::optional<QColor>(st::windowActiveTextFg->c)
+ 		: std::nullopt);
+ 	_tabSubtitleOverride = collectible
+ 		? collectible->textColor
+--- a/Telegram/SourceFiles/ui/power_saving.cpp
++++ b/Telegram/SourceFiles/ui/power_saving.cpp
+@@ -6,6 +6,7 @@
+ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
+ */
+ #include "ui/power_saving.h"
++#include "ui/entropy.h"
+ 
+ namespace PowerSaving {
+ namespace {
+@@ -21,7 +22,7 @@
+ 		Data = flags;
+ 		if (!AllForced) {
+ 			if (diff & kAnimations) {
+-				anim::SetDisabled(On(kAnimations));
++				anim::SetDisabled(Entropy::Active() || On(kAnimations));
+ 			}
+ 			Events.fire({});
+ 		}
+@@ -39,7 +40,7 @@
+ 	AllForced = force;
+ 	if (const auto diff = Data ^ kAll) {
+ 		if (diff & kAnimations) {
+-			anim::SetDisabled(On(kAnimations));
++			anim::SetDisabled(Entropy::Active() || On(kAnimations));
+ 		}
+ 		Events.fire({});
+ 	}
+--- a/Telegram/SourceFiles/ui/vertical_list.cpp
++++ b/Telegram/SourceFiles/ui/vertical_list.cpp
+@@ -8,6 +8,7 @@
+ #include "ui/vertical_list.h"
+ 
+ #include "lang/lang_text_entity.h"
++#include "ui/entropy.h"
+ #include "ui/widgets/box_content_divider.h"
+ #include "ui/widgets/labels.h"
+ #include "ui/wrap/padding_wrap.h"
+@@ -73,6 +74,12 @@
+ 		rpl::producer<QString> text,
+ 		style::margins addPadding,
+ 		const style::FlatLabel *st) {
++	if (Entropy::Active()) {
++		// "$ " before the name of a section, as a shell shows where a part begins.
++		text = std::move(text) | rpl::map([](const QString &name) {
++			return name.isEmpty() ? name : (u"$ "_q + name);
++		});
++	}
+ 	return container->add(
+ 		object_ptr<Ui::FlatLabel>(
+ 			container,
+--- a/Telegram/SourceFiles/ui/widgets/continuous_sliders.cpp
++++ b/Telegram/SourceFiles/ui/widgets/continuous_sliders.cpp
+@@ -7,6 +7,7 @@
+ */
+ #include "ui/widgets/continuous_sliders.h"
+ 
++#include "ui/entropy.h"
+ #include "base/platform/base_platform_info.h"
+ #include "base/timer.h"
+ #include "base/weak_qptr.h"
+@@ -342,6 +343,30 @@
+ 		return;
+ 	}
+ 	auto p = QPainter(this);
++	if (Entropy::Active()) {
++		// How far a sound or a video got is a meter; a volume standing upright is a square bar.
++		const auto &colors = Entropy::Colors();
++		p.setOpacity(fadeOpacity());
++		const auto full = isDisabled()
++			? colors.dim
++			: (getCurrentOverFactor() > 0.5)
++			? colors.pale
++			: colors.text;
++		if (isHorizontal() && width() >= 60 && height() >= 12) {
++			Entropy::PaintMeter(p, rect(), getCurrentValue(), full, colors.dim);
++		} else if (isHorizontal()) {
++			const auto till = int(base::SafeRound(getCurrentValue() * width()));
++			const auto y = height() / 2 - 1;
++			p.fillRect(0, y, width(), 2, colors.faint);
++			p.fillRect(0, y, till, 2, full);
++		} else {
++			const auto till = int(base::SafeRound(getCurrentValue() * height()));
++			const auto x = width() / 2 - 2;
++			p.fillRect(x, 0, 4, height(), colors.faint);
++			p.fillRect(x, height() - till, 4, till, full);
++		}
++		return;
++	}
+ 	auto hq = PainterHighQualityEnabler(p);
+ 
+ 	p.setPen(Qt::NoPen);
+--- a/Telegram/lib_ui/ui/effects/animation_value.cpp
++++ b/Telegram/lib_ui/ui/effects/animation_value.cpp
+@@ -6,6 +6,9 @@
+ //
+ #include "ui/effects/animation_value.h"
+ 
++#include "ui/entropy.h"
++#include <QtGui/QPainter>
++
+ #include "ui/painter.h"
+ 
+ #include <QtCore/QtMath> // M_PI
+@@ -156,6 +159,17 @@
+ 		float64 stroke,
+ 		QPen pen,
+ 		QBrush brush) {
++	if (Entropy::Active()) {
++		const auto area = rect.toAlignedRect();
++		Entropy::PaintLetters(
++			p,
++			area.x() + area.width() / 2 - 8,
++			area.y() + (area.height() - 16) / 2,
++			QString::fromLatin1("**"),
++			pen.color(),
++			16);
++		return;
++	}
+ 	PainterHighQualityEnabler hq(p);
+ 
+ 	p.setBrush(brush);
+--- a/Telegram/lib_ui/ui/effects/radial_animation.cpp
++++ b/Telegram/lib_ui/ui/effects/radial_animation.cpp
+@@ -8,6 +8,8 @@
+ 
+ #include "ui/arc_angles.h"
+ #include "ui/painter.h"
++#include "ui/entropy.h"
++#include "styles/palette.h"
+ #include "styles/style_widgets.h"
+ 
+ namespace Ui {
+@@ -83,6 +85,19 @@
+ 		style::color color) const {
+ 	const auto state = computeState();
+ 
++	if (Entropy::Active()) {
++		// Loading is a meter: how long the arc is says how far it got.
++		if (state.shown > 0.) {
++			Entropy::PaintMeter(
++				p,
++				inner.toAlignedRect(),
++				double(state.arcLength) / arc::kFullLength,
++				color->c,
++				Entropy::Colors().dim);
++		}
++		return;
++	}
++
+ 	auto o = p.opacity();
+ 	p.setOpacity(o * state.shown);
+ 
+@@ -218,7 +233,13 @@
+ 		outerWidth);
+ 	const auto was = p.pen();
+ 	const auto brush = p.brush();
+-	if (anim::Disabled()) {
++	if (Entropy::Active()) {
++		if (state.shown > 0.) {
++			const auto x = rect.x() + rect.width() / 2 - 8;
++			const auto y = rect.y() + (rect.height() - 16) / 2;
++			Entropy::PaintLetters(p, x, y, u"**"_q, pen.color(), 16);
++		}
++	} else if (anim::Disabled()) {
+ 		anim::DrawStaticLoading(p, rect, thickness, pen);
+ 	} else {
+ 		pen.setWidth(thickness);
+--- a/Telegram/lib_ui/ui/effects/ripple_animation.cpp
++++ b/Telegram/lib_ui/ui/effects/ripple_animation.cpp
+@@ -8,6 +8,7 @@
+ 
+ #include "ui/effects/animations.h"
+ #include "ui/painter.h"
++#include "ui/entropy.h"
+ #include "ui/ui_utility.h"
+ #include "ui/image/image_prepare.h"
+ #include "styles/style_widgets.h"
+@@ -187,12 +188,18 @@
+ 
+ 
+ void RippleAnimation::add(QPoint origin, int startRadius) {
++	if (Entropy::Active()) {
++		return; // nothing grows or fades here
++	}
+ 	lastStop();
+ 	_ripples.push_back(
+ 		std::make_unique<Ripple>(_st, origin, startRadius, _mask, _update));
+ }
+ 
+ void RippleAnimation::addFading() {
++	if (Entropy::Active()) {
++		return;
++	}
+ 	lastStop();
+ 	_ripples.push_back(std::make_unique<Ripple>(_st, _mask, _update));
+ }
+--- a/Telegram/lib_ui/ui/layers/box_layer_widget.cpp
++++ b/Telegram/lib_ui/ui/layers/box_layer_widget.cpp
+@@ -6,6 +6,7 @@
+ //
+ #include "ui/layers/box_layer_widget.h"
+ 
++#include "ui/entropy.h"
+ #include "ui/effects/radial_animation.h"
+ #include "ui/widgets/buttons.h"
+ #include "ui/widgets/labels.h"
+@@ -160,6 +161,15 @@
+ 			p.fillRect(rect, st().bg);
+ 		}
+ 	}
++	if (Entropy::Active()) {
++		// The name of the screen is black on a red box; a broken line closes the box above and below.
++		const auto &colors = Entropy::Colors();
++		if (_title && _title->width() > 0) {
++			p.fillRect(_title->geometry().marginsAdded({ 10, 2, 10, 2 }), colors.hot);
++		}
++		Entropy::PaintDashes(p, 0, 0, width(), colors.dim, 1);
++		Entropy::PaintDashes(p, 0, height() - 2, width(), colors.dim, 2);
++	}
+ 	if (!_additionalTitle.current().isEmpty()
+ 		&& clip.intersects(QRect(0, 0, width(), titleHeight()))) {
+ 		paintAdditionalTitle(p);
+@@ -181,6 +191,7 @@
+ 		p,
+ 		_titleLeft
+ 			+ (_title ? _title->width() : 0)
++			+ (Entropy::Active() ? 10 : 0)
+ 			+ st::boxTitleAdditionalSkip,
+ 		_titleTop
+ 			+ st::boxTitleFont->ascent
+@@ -232,6 +243,9 @@
+ 			st().title,
+ 			st::defaultPopupMenu,
+ 			context);
++		if (Entropy::Active()) {
++			_title->setTextColorOverride(Entropy::Colors().hotText);
++		}
+ 		_title->show();
+ 		std::move(
+ 			title
+--- a/Telegram/lib_ui/ui/widgets/buttons.cpp
++++ b/Telegram/lib_ui/ui/widgets/buttons.cpp
+@@ -13,6 +13,8 @@
+ #include "ui/text/text_utilities.h"
+ #include "ui/widgets/checkbox.h"
+ #include "ui/painter.h"
++#include "ui/entropy.h"
++#include "styles/palette.h"
+ #include "ui/rect.h"
+ #include "ui/qt_object_factory.h"
+ #include "ui/round_rect.h"
+@@ -512,14 +514,35 @@
+ 			rect.paint(p, fill);
+ 		}
+ 	};
++	const auto flat = Entropy::Active();
+ 	if (_penOverride && !_rippleOverride) {
+ 		paintRipple(p, rounded.topLeft());
+ 	}
+-	drawRect(_roundRect);
++	if (!flat) {
++		drawRect(_roundRect);
++	}
+ 
+ 	auto over = isOver();
+ 	auto down = isDown();
+-	if (!_brushOverride && (over || down)) {
++	if (flat) {
++		// A box: filled where it is the answer Enter would give, an outline otherwise. Under the pointer the outline
++		// turns pale, and red on a box that is pale already.
++		const auto fill = myrtlrect(rounded);
++		const auto &colors = Entropy::Colors();
++		const auto brush = _brushOverride
++			? *_brushOverride
++			: (over || down)
++			? _roundRectOver.color()->b
++			: _roundRect.color()->b;
++		p.fillRect(fill, brush);
++		const auto filled = (brush.color().alpha() > 127)
++			&& (brush.color().lightness() > 60);
++		if (over || down) {
++			Entropy::PaintOutline(p, fill, filled ? colors.hot : colors.pale, 2);
++		} else if (!filled) {
++			Entropy::PaintOutline(p, fill, colors.faint);
++		}
++	} else if (!_brushOverride && (over || down)) {
+ 		drawRect(_roundRectOver);
+ 	}
+ 
+@@ -1010,6 +1033,9 @@
+ 		const QRect &rect,
+ 		bool over) const {
+ 	p.fillRect(rect, over ? _st.textBgOver : _st.textBg);
++	if (over && Entropy::Active()) {
++		Entropy::PaintOutline(p, this->rect(), Entropy::Colors().pale);
++	}
+ }
+ 
+ void SettingsButton::paintText(QPainter &p, bool over, int outerw) const {
+--- a/Telegram/lib_ui/ui/widgets/checkbox.cpp
++++ b/Telegram/lib_ui/ui/widgets/checkbox.cpp
+@@ -11,12 +11,27 @@
+ #include "ui/basic_click_handlers.h"
+ #include "ui/ui_utility.h"
+ #include "ui/painter.h"
++#include "ui/entropy.h"
+ #include "styles/palette.h"
+ 
+ #include <QtGui/QtEvents>
+ #include <QtCore/QtMath>
+ 
+ namespace Ui {
++namespace {
++
++// EntropyOS: a switch is [x], a choice of one is (*). On its own black, so that it reads on any row.
++constexpr auto kMarkWidth = 30;
++constexpr auto kMarkHeight = 20;
++
++void PaintMark(QPainter &p, int left, int top, int outerWidth, const QString &mark, bool on) {
++	const auto &colors = Entropy::Colors();
++	const auto rect = style::rtlrect(left, top, kMarkWidth, kMarkHeight, outerWidth);
++	p.fillRect(rect, colors.box);
++	Entropy::PaintLetters(p, rect.x(), rect.y(), mark, on ? colors.pale : colors.dim);
++}
++
++} // namespace
+ 
+ AbstractCheckView::AbstractCheckView(int duration, bool checked, Fn<void()> updateCallback)
+ : _duration(duration)
+@@ -76,6 +91,9 @@
+ }
+ 
+ QSize ToggleView::getSize() const {
++	if (Entropy::Active()) {
++		return QSize(kMarkWidth, kMarkHeight);
++	}
+ 	return QSize(2 * _st->border + _st->diameter + _st->width, 2 * _st->border + _st->diameter);
+ }
+ 
+@@ -84,6 +102,11 @@
+ }
+ 
+ void ToggleView::paint(QPainter &p, int left, int top, int outerWidth) {
++	if (Entropy::Active()) {
++		const auto on = checked();
++		PaintMark(p, left, top, outerWidth, _locked ? u"[-]"_q : on ? u"[x]"_q : u"[ ]"_q, on);
++		return;
++	}
+ 	left += _st->border;
+ 	top += _st->border;
+ 
+@@ -226,6 +249,9 @@
+ }
+ 
+ QSize CheckView::getSize() const {
++	if (Entropy::Active()) {
++		return QSize(kMarkWidth, kMarkHeight);
++	}
+ 	return QSize(_st->diameter, _st->diameter);
+ }
+ 
+@@ -234,6 +260,11 @@
+ }
+ 
+ void CheckView::paint(QPainter &p, int left, int top, int outerWidth) {
++	if (Entropy::Active()) {
++		const auto on = checked();
++		PaintMark(p, left, top, outerWidth, on ? u"[x]"_q : u"[ ]"_q, on);
++		return;
++	}
+ 	auto toggled = currentAnimationValue();
+ 	auto pen = _untoggledOverride
+ 		? anim::pen(*_untoggledOverride, _st->toggledFg, toggled)
+@@ -387,6 +418,9 @@
+ }
+ 
+ QSize RadioView::getSize() const {
++	if (Entropy::Active()) {
++		return QSize(kMarkWidth, kMarkHeight);
++	}
+ 	return QSize(_st->diameter, _st->diameter);
+ }
+ 
+@@ -395,6 +429,11 @@
+ }
+ 
+ void RadioView::paint(QPainter &p, int left, int top, int outerWidth) {
++	if (Entropy::Active()) {
++		const auto on = checked();
++		PaintMark(p, left, top, outerWidth, on ? u"(*)"_q : u"( )"_q, on);
++		return;
++	}
+ 	PainterHighQualityEnabler hq(p);
+ 
+ 	auto toggled = currentAnimationValue();
+--- a/Telegram/lib_ui/ui/widgets/menu/menu_action.cpp
++++ b/Telegram/lib_ui/ui/widgets/menu/menu_action.cpp
+@@ -9,6 +9,7 @@
+ #include "base/invoke_queued.h"
+ #include "ui/effects/ripple_animation.h"
+ #include "ui/painter.h"
++#include "ui/entropy.h"
+ 
+ #include <QAction>
+ #include <QtGui/QtEvents>
+@@ -130,6 +131,31 @@
+ void Action::paint(QPainter &p) {
+ 	const auto enabled = isEnabled();
+ 	const auto selected = isSelected();
++	if (Entropy::Active() && selected && enabled) {
++		// The chosen row is a pale box, everything on it black.
++		const auto &colors = Entropy::Colors();
++		const auto black = colors.focusText;
++		p.fillRect(0, 0, width(), _height, colors.focus);
++		if (const auto icon = (_iconOver ? _iconOver : _icon)) {
++			icon->paint(p, _st.itemIconPosition, width(), black);
++		}
++		p.setPen(black);
++		paintText(p);
++		if (hasSubmenu()) {
++			const auto left = width() - _st.itemRightSkip - _st.arrow.width();
++			const auto top = (_height - _st.arrow.height()) / 2;
++			_st.arrow.paint(p, left, top, width(), black);
++		} else if (!_shortcut.isEmpty()) {
++			p.setPen(black);
++			Ui::DrawTextRight(
++				p,
++				_st.itemPadding.right(),
++				_st.itemPadding.top(),
++				width(),
++				_shortcut);
++		}
++		return;
++	}
+ 	paintBackground(p, selected);
+ 	if (enabled) {
+ 		RippleButton::paintRipple(p, 0, 0);
+--- a/Telegram/lib_ui/ui/widgets/menu/menu_separator.cpp
++++ b/Telegram/lib_ui/ui/widgets/menu/menu_separator.cpp
+@@ -6,6 +6,8 @@
+ //
+ #include "ui/widgets/menu/menu_separator.h"
+ 
++#include "ui/entropy.h"
++
+ #include "styles/style_widgets.h"
+ 
+ #include <QtGui/QPainter>
+@@ -29,6 +31,17 @@
+ 		auto p = QPainter(this);
+ 
+ 		p.fillRect(0, 0, width(), _height, _bg);
++		if (Entropy::Active()) {
++			// The broken line, as between sections everywhere.
++			Entropy::PaintDashes(
++				p,
++				0,
++				(_height - 2) / 2,
++				width(),
++				Entropy::Colors().faint,
++				7);
++			return;
++		}
+ 		p.fillRect(
+ 			_padding.left(),
+ 			_padding.top(),
+--- a/Telegram/lib_ui/ui/widgets/popup_menu.cpp
++++ b/Telegram/lib_ui/ui/widgets/popup_menu.cpp
+@@ -10,6 +10,7 @@
+ #include "base/invoke_queued.h"
+ #include "base/weak_qptr.h"
+ #include "ui/image/image_prepare.h"
++#include "ui/entropy.h"
+ #include "ui/platform/ui_platform_utility.h"
+ #include "ui/widgets/shadow.h"
+ #include "ui/widgets/scroll_area.h"
+@@ -414,6 +415,15 @@
+ 		});
+ 	} else {
+ 		paintBg(p);
++		if (Entropy::Active()) {
++			// No shadow and no frame: the broken line says where the box begins and ends.
++			const auto &color = Entropy::Colors().dim;
++			// Just outside the box: its items would cover a line inside.
++			const auto above = std::max(_inner.y() - 2, 0);
++			const auto below = std::min(_inner.y() + _inner.height(), height() - 2);
++			Entropy::PaintDashes(p, _inner.x(), above, _inner.width(), color, 5);
++			Entropy::PaintDashes(p, _inner.x(), below, _inner.width(), color, 11);
++		}
+ 	}
+ }
+ 
+--- a/Telegram/lib_ui/ui/widgets/shadow.cpp
++++ b/Telegram/lib_ui/ui/widgets/shadow.cpp
+@@ -8,6 +8,7 @@
+ 
+ #include "ui/image/image_prepare.h"
+ #include "ui/painter.h"
++#include "ui/entropy.h"
+ #include "ui/ui_utility.h"
+ #include "styles/style_widgets.h"
+ #include "styles/palette.h"
+@@ -70,6 +71,9 @@
+ 
+ template <typename Shadow>
+ void ShadowPaint(QPainter &p, const QRect &box, int outerWidth, const Shadow &st, RectParts sides) {
++	if (Entropy::Active()) {
++		return; // boxes, not shadows
++	}
+ 	auto left = (sides & RectPart::Left);
+ 	auto top = (sides & RectPart::Top);
+ 	auto right = (sides & RectPart::Right);
+@@ -349,6 +353,9 @@
+ 		const QRect &box,
+ 		int cornerRadius,
+ 		float64 opacity) const {
++	if (Entropy::Active()) {
++		return;
++	}
+ 	prepare(cornerRadius);
+ 	if (_cache.isNull()) {
+ 		return;

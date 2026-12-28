@@ -1,0 +1,108 @@
+-- Made by art/theme.py.
+vim.cmd("highlight clear")
+vim.g.colors_name = "entropy"
+vim.o.termguicolors = true
+local hl = vim.api.nvim_set_hl
+hl(0, "Normal", { fg = "#ff6a60", bg = "#040202" })
+hl(0, "NormalFloat", { fg = "#ff6a60", bg = "#040202" })
+hl(0, "FloatBorder", { fg = "#5c1f22", bg = "#040202" })
+hl(0, "Comment", { fg = "#c25a56" })
+hl(0, "Constant", { fg = "#e8602c" })
+hl(0, "String", { fg = "#e0a040" })
+hl(0, "Character", { fg = "#e0a040" })
+hl(0, "Number", { fg = "#e8602c" })
+hl(0, "Boolean", { fg = "#e8602c" })
+hl(0, "Identifier", { fg = "#ff6a60" })
+hl(0, "Function", { fg = "#ffb0a0" })
+hl(0, "Statement", { fg = "#ffe8e0" })
+hl(0, "Keyword", { fg = "#ffe8e0" })
+hl(0, "Operator", { fg = "#ff6a60" })
+hl(0, "PreProc", { fg = "#4fb8b0" })
+hl(0, "Type", { fg = "#d8609a" })
+hl(0, "Special", { fg = "#e8602c" })
+hl(0, "Delimiter", { fg = "#ff6a60" })
+hl(0, "Error", { fg = "#ff4848", underline = true })
+hl(0, "Todo", { fg = "#040202", bg = "#e0a040" })
+hl(0, "Title", { fg = "#ffe8e0" })
+hl(0, "Directory", { fg = "#ffe8e0" })
+hl(0, "Cursor", { fg = "#040202", bg = "#ffe8e0" })
+hl(0, "Visual", { fg = "#040202", bg = "#ffe8e0" })
+hl(0, "Search", { fg = "#040202", bg = "#e0a040" })
+hl(0, "CurSearch", { fg = "#040202", bg = "#ffe8e0" })
+hl(0, "IncSearch", { fg = "#040202", bg = "#ffe8e0" })
+hl(0, "MatchParen", { fg = "#040202", bg = "#a83c3a" })
+hl(0, "LineNr", { fg = "#a83c3a" })
+hl(0, "CursorLineNr", { fg = "#ffe8e0" })
+hl(0, "CursorLine", { bg = "#140809" })
+hl(0, "CursorColumn", { bg = "#140809" })
+hl(0, "ColorColumn", { bg = "#140809" })
+hl(0, "SignColumn", { bg = "#040202" })
+hl(0, "Folded", { fg = "#c25a56", bg = "#140809" })
+hl(0, "FoldColumn", { fg = "#a83c3a" })
+hl(0, "StatusLine", { fg = "#040202", bg = "#e01414" })
+hl(0, "StatusLineNC", { fg = "#a83c3a", bg = "#140809" })
+hl(0, "TabLine", { fg = "#a83c3a", bg = "#040202" })
+hl(0, "TabLineSel", { fg = "#040202", bg = "#e01414" })
+hl(0, "TabLineFill", { bg = "#040202" })
+hl(0, "WinSeparator", { fg = "#5c1f22" })
+hl(0, "Pmenu", { fg = "#ff6a60", bg = "#140809" })
+hl(0, "PmenuSel", { fg = "#040202", bg = "#ffe8e0" })
+hl(0, "PmenuSbar", { bg = "#140809" })
+hl(0, "PmenuThumb", { bg = "#a83c3a" })
+hl(0, "NonText", { fg = "#5c1f22" })
+hl(0, "Whitespace", { fg = "#5c1f22" })
+hl(0, "EndOfBuffer", { fg = "#5c1f22" })
+hl(0, "Conceal", { fg = "#a83c3a" })
+hl(0, "SpecialKey", { fg = "#a83c3a" })
+hl(0, "ModeMsg", { fg = "#ffe8e0" })
+hl(0, "MoreMsg", { fg = "#ffe8e0" })
+hl(0, "Question", { fg = "#ffe8e0" })
+hl(0, "ErrorMsg", { fg = "#040202", bg = "#e01414" })
+hl(0, "WarningMsg", { fg = "#e0a040" })
+hl(0, "WildMenu", { fg = "#040202", bg = "#ffe8e0" })
+hl(0, "QuickFixLine", { bg = "#5c1f22" })
+hl(0, "DiffAdd", { bg = "#202514" })
+hl(0, "DiffChange", { bg = "#251a0b" })
+hl(0, "DiffText", { bg = "#513918" })
+hl(0, "DiffDelete", { fg = "#a83c3a", bg = "#2a0c0c" })
+hl(0, "Added", { fg = "#8fb35a" })
+hl(0, "Changed", { fg = "#e0a040" })
+hl(0, "Removed", { fg = "#ff4848" })
+hl(0, "DiagnosticError", { fg = "#ff4848" })
+hl(0, "DiagnosticWarn", { fg = "#e0a040" })
+hl(0, "DiagnosticInfo", { fg = "#ffe8e0" })
+hl(0, "DiagnosticHint", { fg = "#4fb8b0" })
+hl(0, "DiagnosticOk", { fg = "#8fb35a" })
+hl(0, "@variable", { link = "Identifier" })
+hl(0, "@variable.builtin", { link = "Keyword" })
+hl(0, "@variable.parameter", { link = "Identifier" })
+hl(0, "@property", { link = "Identifier" })
+hl(0, "@constructor", { link = "Function" })
+hl(0, "@module", { link = "Type" })
+hl(0, "@type.builtin", { link = "Type" })
+hl(0, "@function.builtin", { link = "Function" })
+hl(0, "@function.macro", { link = "PreProc" })
+hl(0, "@constant.builtin", { link = "Constant" })
+hl(0, "@string.escape", { link = "Special" })
+hl(0, "@tag", { link = "Keyword" })
+hl(0, "@tag.attribute", { link = "Type" })
+hl(0, "@punctuation", { link = "Delimiter" })
+hl(0, "@markup.heading", { link = "Title" })
+hl(0, "@markup.raw", { link = "String" })
+hl(0, "@markup.link", { link = "Delimiter" })
+vim.g.terminal_color_0 = "#1c0b0d"
+vim.g.terminal_color_1 = "#ff4848"
+vim.g.terminal_color_2 = "#8fb35a"
+vim.g.terminal_color_3 = "#e0a040"
+vim.g.terminal_color_4 = "#8296dc"
+vim.g.terminal_color_5 = "#d8609a"
+vim.g.terminal_color_6 = "#4fb8b0"
+vim.g.terminal_color_7 = "#ffe8e0"
+vim.g.terminal_color_8 = "#a83c3a"
+vim.g.terminal_color_9 = "#ff7a6e"
+vim.g.terminal_color_10 = "#b2dc7c"
+vim.g.terminal_color_11 = "#ffc966"
+vim.g.terminal_color_12 = "#a8b8f4"
+vim.g.terminal_color_13 = "#ec80b2"
+vim.g.terminal_color_14 = "#80e6dc"
+vim.g.terminal_color_15 = "#ffe8e0"

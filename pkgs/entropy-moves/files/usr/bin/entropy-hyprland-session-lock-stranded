@@ -1,0 +1,7 @@
+#!/usr/bin/entropy-moves
+# entropy:summary=Returns true when the compositor holds a session lock no other locker is alive to own
+# entropy:args=<own-pid>
+# entropy:hidden=true
+
+# Entropy's own program does this (docs/moves.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-moves "$0" "$@"

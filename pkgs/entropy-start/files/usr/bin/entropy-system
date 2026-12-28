@@ -1,0 +1,8 @@
+#!/usr/bin/entropy-start
+# entropy:summary=Log out, reboot, reboot to the BIOS, or shut down after closing applications
+# entropy:args=<logout|reboot|firmware|shutdown>
+# entropy:examples=entropy system logout | entropy system reboot | entropy system firmware | entropy system shutdown
+# entropy:aliases=entropy logout | entropy reboot | entropy shutdown
+
+# Entropy's own program does this (docs/start.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-start "$0" "$@"

@@ -1,0 +1,8 @@
+title = "Streaming and recording"
+about = "OBS with game capture, a clean microphone, and watching streams without a browser"
+packages = ["obs-studio", "obs-vkcapture", "obs-pipewire-audio-capture", "v4l2loopback-utils", "easyeffects", "noisetorch", "streamlink", "gpu-screen-recorder"]
+aur = ["chatterino2-bin"]
+services = []
+notes = """
+Capture a game without copying its frames through the desktop: obs-gamecapture %command%   as its launch option in Steam.
+In OBS choose NVENC as the encoder. The virtual camera works after the next start."""

@@ -1,0 +1,12 @@
+# Author: etonedemid
+[Unit]
+Description=Offer once to bring programs over from the system next to this one
+ConditionKernelCommandLine=!entropy.live
+ConditionKernelCommandLine=!entropy.rewind
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+ExecStart=/usr/lib/entropy/adopt-offer
+Nice=10
+IOSchedulingClass=idle

@@ -1,0 +1,54 @@
+# Author: etonedemid
+# Boot for Entropy: the firmware starts the kernel itself, the log runs in red, the desktop grows out of it.
+pkgname=entropy-boot
+pkgver=1.0
+pkgrel=7
+pkgdesc="Entropy boot: no menu, a red log that turns into the desktop, and a way back to earlier checkpoints"
+arch=(x86_64)
+license=(MIT OFL-1.1)
+depends=(btrfs-progs efibootmgr mkinitcpio sbctl snapper wayland libxkbcommon)
+makedepends=(wayland-protocols wlr-protocols python-fonttools terminus-font qt6-declarative)
+optdepends=("entropy-greetd: the login prompt")
+conflicts=(omarchy-boot-systemd)
+backup=(etc/pam.d/greetd-greeter)
+install=entropy-boot.install
+options=(!debug)
+build() {
+  # The builder compiles for this computer's processor; the packages have to run on others. -fhardened: fortify, stack and
+  # control flow protection, position independence, full relro. Its warning goes: the builder sets some of these itself.
+  CFLAGS="${CFLAGS//-march=native/-march=x86-64-v3} -O2 -fhardened -Wno-hardened"
+  CXXFLAGS="${CXXFLAGS//-march=native/-march=x86-64-v3} -O2 -fhardened -Wno-hardened"
+  cd "$startdir/src"
+  local ter=/usr/share/fonts/misc/ter-u32b.otb
+  python font_blob.py $ter font.bin
+  python small_fonts.py /usr/share/fonts/misc small.bin
+  python console_font.py $ter EntropyConsole.ttf
+  wayland-scanner client-header /usr/share/wlr-protocols/unstable/wlr-layer-shell-unstable-v1.xml layer-shell.h
+  wayland-scanner private-code /usr/share/wlr-protocols/unstable/wlr-layer-shell-unstable-v1.xml layer-shell.c
+  wayland-scanner private-code /usr/share/wayland-protocols/stable/xdg-shell/xdg-shell.xml xdg-shell.c
+  # The big bang's pointer; the shapes' protocol names the tablet's.
+  wayland-scanner client-header /usr/share/wayland-protocols/staging/cursor-shape/cursor-shape-v1.xml cursor-shape.h
+  wayland-scanner private-code /usr/share/wayland-protocols/staging/cursor-shape/cursor-shape-v1.xml cursor-shape.c
+  local keys=/usr/share/wayland-protocols/unstable/keyboard-shortcuts-inhibit/keyboard-shortcuts-inhibit-unstable-v1.xml
+  wayland-scanner client-header $keys shortcuts.h
+  wayland-scanner private-code $keys shortcuts.c
+  wayland-scanner private-code /usr/share/wayland-protocols/unstable/tablet/tablet-unstable-v2.xml tablet.c
+  gcc $CFLAGS -std=gnu23 -Wall -Wextra -Werror -I. -o entropy-cover cover.c layer-shell.c xdg-shell.c cursor-shape.c tablet.c shortcuts.c $LDFLAGS -lwayland-client -lxkbcommon -lm
+  gcc $CFLAGS -std=gnu23 -Wall -Wextra -Werror -Wno-format-truncation -Wno-misleading-indentation -o entropy-console console.c $LDFLAGS
+  gcc $CFLAGS -std=gnu23 -Wall -Wextra -Werror -o entropy-ahead ahead.c $LDFLAGS
+  # The shell's files, compiled before the start (entropy-units) and handed to Qt (entropy-units.so).
+  gcc $CFLAGS -std=gnu23 -Wall -Wextra -Werror -o entropy-units units-pack.c $LDFLAGS
+  g++ $CXXFLAGS -std=c++23 -fPIC -shared -Wall -Wextra -Wconversion -Wshadow -Wnon-virtual-dtor -Werror -isystem /usr/include/qt6 -isystem /usr/include/qt6/QtCore -isystem /usr/include/qt6/QtQml -o entropy-units.so units.cpp $LDFLAGS -lQt6Qml -lQt6Core
+  # The first stage runs where there are no libraries yet. It does not take the builder's flags: it is built small.
+  gcc -march=x86-64-v3 -Os -fhardened -std=gnu23 -Wall -Wextra -Werror -Wno-format-truncation -Wno-stringop-truncation -ffunction-sections -fdata-sections -static-pie -Wl,--gc-sections,-z,relro,-z,now -s -o entropy-first first.c
+  # The relay starts right after it and must not wait for a library either.
+  local lib=/src/pkgs/lib; [[ -d $lib ]] || lib=$startdir/../lib
+  g++ -march=x86-64-v3 -Os -fhardened -Wno-hardened -std=c++23 -Wall -Wextra -Wconversion -Wshadow -Wnon-virtual-dtor -Werror -I"$lib" -ffunction-sections -fdata-sections -static-pie -Wl,--gc-sections,-z,relro,-z,now -s -o entropy-relay relay.cpp
+}
+package() {
+  cp -a --no-preserve=ownership "$startdir/files/." "$pkgdir/"
+  cd "$startdir/src"
+  install -Dm755 -t "$pkgdir/usr/lib/entropy/boot" entropy-cover entropy-console entropy-ahead entropy-first entropy-relay entropy-units entropy-units.so
+  install -Dm644 -t "$pkgdir/usr/share/fonts/entropy" EntropyConsole.ttf
+  install -Dm644 /usr/share/licenses/terminus-font/LICENSE "$pkgdir/usr/share/licenses/$pkgname/EntropyConsole-OFL.txt"
+}

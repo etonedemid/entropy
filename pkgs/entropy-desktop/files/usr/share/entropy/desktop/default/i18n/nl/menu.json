@@ -1,0 +1,167 @@
+{
+  "root": {
+    "label": "Ga"
+  },
+  "look": {
+    "label": "Weergave"
+  },
+  "look.theme": {
+    "label": "Thema"
+  },
+  "look.wallpaper": {
+    "label": "Achtergrond"
+  },
+  "look.font": {
+    "label": "Lettertype"
+  },
+  "look.icons": {
+    "label": "Pictogrammen"
+  },
+  "look.bar.clock": {
+    "label": "Klok"
+  },
+  "look.bar.clock.sunday-24h": {
+    "label": "Zondag 14:30"
+  },
+  "look.bar.clock.sunday-12h": {
+    "label": "Zondag 2:30 PM"
+  },
+  "look.bar.clock.sunday-seconds-24h": {
+    "label": "Zondag 14:30:05"
+  },
+  "look.bar.clock.sunday-seconds-12h": {
+    "label": "Zondag 2:30:05 PM"
+  },
+  "look.bar.clock.time-24h": {
+    "label": "14:30"
+  },
+  "look.bar.clock.time-12h": {
+    "label": "2:30 PM"
+  },
+  "look.bar.clock.date-24h": {
+    "label": "Zo 3 mei 14:30"
+  },
+  "look.bar.clock.date-12h": {
+    "label": "Zo 3 mei 2:30 PM"
+  },
+  "look.bar.clock.week": {
+    "label": "3 mei W18 2026"
+  },
+  "look.bar.clock.iso": {
+    "label": "2026-05-03 14:30"
+  },
+  "look.bar.clock.stacked-24h": {
+    "label": "14 — 30"
+  },
+  "look.bar.clock.stacked-12h": {
+    "label": "2 — 30 PM"
+  },
+  "look.bar.clock.stacked-date": {
+    "label": "03 mei W18 '26"
+  },
+  "look.bar.clock.stacked-time": {
+    "label": "14 30"
+  },
+  "look.windows": {
+    "label": "Vensters"
+  },
+  "look.windows.opaque": {
+    "label": "Ondoorzichtige vensters"
+  },
+  "look.windows.transparent": {
+    "label": "Doorzichtige vensters"
+  },
+  "look.windows.glassy": {
+    "label": "Glazen vensters"
+  },
+  "look.workspaces.windows": {
+    "label": "Zwevend"
+  },
+  "look.workspaces.tiles": {
+    "label": "Tegelen"
+  },
+  "look.workspaces.columns": {
+    "label": "Scrollen"
+  },
+  "programs.browsers": {
+    "label": "Browser"
+  },
+  "programs.editors": {
+    "label": "Editor"
+  },
+  "programs.terminals": {
+    "label": "Terminal"
+  },
+  "programs.games": {
+    "label": "Gaming"
+  },
+  "programs.services": {
+    "label": "Dienst"
+  },
+  "programs.fonts": {
+    "label": "Lettertype"
+  },
+  "settings.network": {
+    "label": "Netwerk"
+  },
+  "settings.network.name": {
+    "label": "Hostnaam"
+  },
+  "settings.input-methods": {
+    "label": "Invoermethoden"
+  },
+  "settings.language": {
+    "label": "Taal"
+  },
+  "settings.region.timezone": {
+    "label": "Tijdzone"
+  },
+  "settings.region.formats": {
+    "label": "Opmaak"
+  },
+  "settings.plugins": {
+    "label": "Plugins"
+  },
+  "settings.security": {
+    "label": "Beveiliging"
+  },
+  "settings.git": {
+    "label": "Git"
+  },
+  "capture.screenshot": {
+    "label": "Schermafbeelding"
+  },
+  "capture.record.silent": {
+    "label": "Zonder audio"
+  },
+  "capture.record.microphone": {
+    "label": "Met desktop- + microfoonaudio"
+  },
+  "capture.record.camera": {
+    "label": "Met desktop- + microfoonaudio + webcam"
+  },
+  "tools.emoji": {
+    "label": "Emoji"
+  },
+  "tools.send.clipboard": {
+    "label": "Klembord"
+  },
+  "tools.send.file": {
+    "label": "Bestand"
+  },
+  "help.keys": {
+    "label": "Sneltoetsen"
+  },
+  "help.about": {
+    "label": "Over"
+  },
+  "leave.lock": {
+    "label": "Vergrendelen"
+  },
+  "leave.hibernate": {
+    "label": "Sluimerstand"
+  },
+  "leave.screensaver": {
+    "label": "Schermbeveiliging"
+  }
+}

@@ -1,0 +1,15 @@
+# systemd's tmp.mount without its wait for swap: with compressed swap set up at every start, that wait held back
+# everything that needs /tmp, which is nearly everything.
+[Unit]
+Description=Temporary Directory /tmp
+Documentation=man:file-hierarchy(7)
+ConditionPathIsSymbolicLink=!/tmp
+DefaultDependencies=no
+Conflicts=umount.target
+Before=local-fs.target umount.target
+
+[Mount]
+What=tmpfs
+Where=/tmp
+Type=tmpfs
+Options=mode=1777,strictatime,nosuid,nodev,size=50%%,nr_inodes=1m,x-systemd.graceful-option=usrquota

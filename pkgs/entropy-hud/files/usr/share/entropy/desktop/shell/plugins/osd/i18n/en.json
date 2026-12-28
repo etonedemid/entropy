@@ -1,0 +1,17 @@
+{
+  "volume": "volume",
+  "output": "output",
+  "muted": "muted",
+  "brightness": "brightness",
+  "keyboard": "keyboard",
+  "mic": "mic",
+  "on": "on",
+  "off": "off",
+  "none": "none found",
+  "download": "download",
+  "player": "player",
+  "playing": "playing",
+  "paused": "paused",
+  "next": "next",
+  "previous": "previous"
+}

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Settings
+Name[ru]=Настройки
+Comment=Set up the desktop
+Exec=entropy-menu toggle settings
+Icon=preferences-system
+Categories=Settings;

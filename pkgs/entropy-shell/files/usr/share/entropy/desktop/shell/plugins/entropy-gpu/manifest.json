@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "entropy.gpu",
+  "name": "GPU memory",
+  "version": "1.0.0",
+  "author": "Entropy",
+  "description": "GPU memory in use, who holds it, and a way to get it back",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "Panel.qml" },
+  "barWidget": {
+    "displayName": "GPU memory",
+    "description": "GPU memory in use, who holds it, and a way to get it back",
+    "category": "System",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

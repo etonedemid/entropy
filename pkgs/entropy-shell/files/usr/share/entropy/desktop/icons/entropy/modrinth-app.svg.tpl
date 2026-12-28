@@ -1,0 +1,1 @@
+com.modrinth.modrinthapp.svg.tpl

@@ -1,0 +1,21 @@
+{
+  // Your own rows for the main menu. It reads this file again when you save it.
+  //
+  // The name of a row says where it stands: "personal.notes" is on the page "personal", which is on the first page. The name of a
+  // row that is there changes that row, field by field. The names: /usr/share/entropy/desktop/default/entropy/entropy-menu.jsonc
+  //
+  //   label      what the row says
+  //   icon       a sign of a Nerd Font
+  //   action     the command it runs; without one the row is a page
+  //   target     the page it opens instead
+  //   aliases    other names for `entropy menu summon NAME`; a search finds them too
+  //   when       condition of the shell; the row is hidden when it fails
+  //   checked    condition; the row has a mark when it holds
+  //   remove     runs instead of action on a row with a mark, after a question
+  //   alt        the row that stands here while Alt is held
+  //
+  // "personal": {"icon":"","label":"Personal"},
+  // "personal.notes": {"icon":"󰎞","label":"Notes","action":"entropy-launch-editor ~/notes"},
+  // "personal.files": {"icon":"","label":"Files","action":"uwsm-app -- xdg-open ~/Documents"},
+  // "help.about": {"action":"entropy-launch-or-focus-tui \"bash -c 'fastfetch; read -n 1'\""},
+}

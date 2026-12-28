@@ -1,0 +1,167 @@
+{
+  "root": {
+    "label": "Eiti"
+  },
+  "look": {
+    "label": "Išvaizda"
+  },
+  "look.theme": {
+    "label": "Tema"
+  },
+  "look.wallpaper": {
+    "label": "Fonas"
+  },
+  "look.font": {
+    "label": "Šriftas"
+  },
+  "look.icons": {
+    "label": "Piktogramos"
+  },
+  "look.bar.clock": {
+    "label": "Laikrodis"
+  },
+  "look.bar.clock.sunday-24h": {
+    "label": "Sekmadienis 14:30"
+  },
+  "look.bar.clock.sunday-12h": {
+    "label": "Sekmadienis 2:30 PM"
+  },
+  "look.bar.clock.sunday-seconds-24h": {
+    "label": "Sekmadienis 14:30:05"
+  },
+  "look.bar.clock.sunday-seconds-12h": {
+    "label": "Sekmadienis 2:30:05 PM"
+  },
+  "look.bar.clock.time-24h": {
+    "label": "14:30"
+  },
+  "look.bar.clock.time-12h": {
+    "label": "2:30 PM"
+  },
+  "look.bar.clock.date-24h": {
+    "label": "Sek 3 geg. 14:30"
+  },
+  "look.bar.clock.date-12h": {
+    "label": "Sek 3 geg. 2:30 PM"
+  },
+  "look.bar.clock.week": {
+    "label": "3 geg. W18 2026"
+  },
+  "look.bar.clock.iso": {
+    "label": "2026-05-03 14:30"
+  },
+  "look.bar.clock.stacked-24h": {
+    "label": "14 — 30"
+  },
+  "look.bar.clock.stacked-12h": {
+    "label": "2 — 30 PM"
+  },
+  "look.bar.clock.stacked-date": {
+    "label": "03 geg. W18 '26"
+  },
+  "look.bar.clock.stacked-time": {
+    "label": "14 30"
+  },
+  "look.windows": {
+    "label": "Langai"
+  },
+  "look.windows.opaque": {
+    "label": "Nepermatomi langai"
+  },
+  "look.windows.transparent": {
+    "label": "Permatomi langai"
+  },
+  "look.windows.glassy": {
+    "label": "Stikliniai langai"
+  },
+  "look.workspaces.windows": {
+    "label": "Plūduriuojantys"
+  },
+  "look.workspaces.tiles": {
+    "label": "Plytelės"
+  },
+  "look.workspaces.columns": {
+    "label": "Slinkimas"
+  },
+  "programs.browsers": {
+    "label": "Naršyklė"
+  },
+  "programs.editors": {
+    "label": "Redaktorius"
+  },
+  "programs.terminals": {
+    "label": "Terminalas"
+  },
+  "programs.games": {
+    "label": "Žaidimai"
+  },
+  "programs.services": {
+    "label": "Paslauga"
+  },
+  "programs.fonts": {
+    "label": "Šriftas"
+  },
+  "settings.network": {
+    "label": "Tinklas"
+  },
+  "settings.network.name": {
+    "label": "Kompiuterio vardas"
+  },
+  "settings.input-methods": {
+    "label": "Įvesties metodai"
+  },
+  "settings.language": {
+    "label": "Kalba"
+  },
+  "settings.region.timezone": {
+    "label": "Laiko juosta"
+  },
+  "settings.region.formats": {
+    "label": "Formatai"
+  },
+  "settings.plugins": {
+    "label": "Įskiepiai"
+  },
+  "settings.security": {
+    "label": "Sauga"
+  },
+  "settings.git": {
+    "label": "Git"
+  },
+  "capture.screenshot": {
+    "label": "Ekrano nuotrauka"
+  },
+  "capture.record.silent": {
+    "label": "Be garso"
+  },
+  "capture.record.microphone": {
+    "label": "Su darbalaukio ir mikrofono garsu"
+  },
+  "capture.record.camera": {
+    "label": "Su darbalaukio, mikrofono garsu ir kamera"
+  },
+  "tools.emoji": {
+    "label": "Jaustukai"
+  },
+  "tools.send.clipboard": {
+    "label": "Iškarpinė"
+  },
+  "tools.send.file": {
+    "label": "Failas"
+  },
+  "help.keys": {
+    "label": "Spartieji klavišai"
+  },
+  "help.about": {
+    "label": "Apie"
+  },
+  "leave.lock": {
+    "label": "Užrakinti"
+  },
+  "leave.hibernate": {
+    "label": "Užmigdyti"
+  },
+  "leave.screensaver": {
+    "label": "Ekrano užsklanda"
+  }
+}

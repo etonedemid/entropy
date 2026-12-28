@@ -1,0 +1,2124 @@
+// The icon theme at 16 by 16 pixels: lines of one pixel, within columns and rows 1 to 14. art/icons/pixels.py explains the
+// language. A drawing has the usual name of what it stands for; names.txt says which other names it answers to.
+
+// ---- places
+@ _folder
+pen 1,13 1,2 5,2 7,4 14,4 14,13 1,13
+@ folder
+as _folder
+@ folder-open
+pen 1,12 1,2 5,2 7,4 12,4 12,6
+pen 1,13 4,6 15,6 12,13 1,13
+@ folder-new
+as _folder
+at 5 6
+..##..
+..##..
+######
+######
+..##..
+..##..
+@ folder-download
+as _folder
+at 5 6
+..##..
+..##..
+..##..
+######
+.####.
+..##..
+@ folder-documents
+as _folder
+at 5 7
+######
+......
+######
+......
+####..
+@ folder-music
+as _folder
+at 5 6
+.#####
+.#...#
+.#...#
+##..##
+##..##
+@ folder-pictures
+as _folder
+at 4 6
+......##
+..#...##
+.###....
+#####.#.
+########
+@ folder-videos
+as _folder
+at 6 6
+##...
+####.
+#####
+####.
+##...
+@ folder-code
+as _folder
+at 4 6
+..#..#..
+.#....#.
+#......#
+.#....#.
+..#..#..
+@ folder-home
+as _folder
+at 5 6
+..##..
+.####.
+######
+.####.
+.#..#.
+@ folder-remote
+as _folder
+at 5 6
+..##..
+..##..
+.#..#.
+##..##
+##..##
+@ folder-cloud
+as _folder
+at 4 7
+...###..
+.######.
+########
+.######.
+@ folder-games
+as _folder
+at 4 7
+.######.
+##.##.##
+########
+##....##
+@ folder-publicshare
+as _folder
+at 5 6
+..##..
+..##..
+......
+.####.
+######
+@ folder-templates
+as _folder
+at 5 6
+#.##.#
+......
+#....#
+#....#
+......
+#.##.#
+@ folder-recent
+as _folder
+at 5 6
+.####.
+#.#..#
+#.#..#
+#.##.#
+#....#
+.####.
+@ folder-favorites
+as _folder
+at 5 6
+.#.#.
+#####
+#####
+.###.
+..#..
+@ folder-locked
+as _folder
+at 5 6
+.####.
+.#..#.
+######
+######
+######
+@ folder-root
+as _folder
+at 6 6
+...#
+...#
+..#.
+.#..
+#...
+#...
+@ folder-temp
+as _folder
+at 5 6
+######
+.#..#.
+..##..
+.#..#.
+######
+@ folder-mail
+as _folder
+at 4 6
+########
+##....##
+#.#..#.#
+#..##..#
+########
+@ folder-important
+as _folder
+at 7 5
+##
+##
+##
+##
+..
+##
+@ user-home
+pen 1,8 7,2
+pen 3,8 3,14 7,14
+pen 6,14 6,10 7,10
+mirror
+@ user-desktop
+box 1 2 14 10 1
+rect 7 11 8 12
+rect 4 13 11 13
+@ _can
+rect 2 3 13 3
+pen 6,3 6,1 9,1 9,3
+pen 3,4 3,14 12,14 12,4
+@ user-trash
+as _can
+rect 6 6 6 11
+rect 9 6 9 11
+@ user-trash-full
+as _can
+rect 5 7 10 12
+rect 5 1 10 2
+@ network-server
+box 2 1 13 7 1
+box 2 8 13 14 1
+rect 4 4 5 4
+rect 8 4 11 4
+rect 4 11 5 11
+rect 8 11 11 11
+@ network-workgroup
+box 5 1 10 5 1
+box 1 10 6 14 1
+box 9 10 14 14 1
+rect 7 6 8 7
+pen 3,9 3,7 12,7 12,9
+
+// ---- kinds of files
+@ _page
+pen 2,1 9,1 13,5 13,14 2,14 2,1
+pen 9,1 9,5 13,5
+@ text-x-generic
+as _page
+rect 4 7 11 7
+rect 4 9 11 9
+rect 4 11 9 11
+@ text-x-source
+as _page
+at 4 7
+..#..#..
+.#....#.
+#......#
+.#....#.
+..#..#..
+@ text-x-script
+as _page
+at 4 7
+#.......
+.#......
+..#.....
+.#......
+#..#####
+@ text-html
+as _page
+at 4 6
+..###..
+.#.#.#.
+#..#..#
+#######
+#..#..#
+.#.#.#.
+..###..
+@ text-markdown
+as _page
+at 4 7
+#.....#.
+##...##.
+#.#.#.#.
+#..#..#.
+#.....#.
+@ text-x-patch
+as _page
+at 5 6
+..#..
+..#..
+#####
+..#..
+..#..
+.....
+#####
+@ text-x-log
+as _page
+dot 4,7 4,9 4,11
+rect 6 7 11 7
+rect 6 9 11 9
+rect 6 11 9 11
+@ application-json
+as _page
+at 4 7
+.##..##.
+.#....#.
+#......#
+.#....#.
+.##..##.
+@ image-x-generic
+box 1 2 14 13 1
+rect 10 4 11 5
+pen 2,11 5,8 8,11
+pen 8,10 10,8 13,11
+@ audio-x-generic
+as _page
+at 5 6
+.#####
+.#...#
+.#...#
+.#...#
+##..##
+##..##
+@ video-x-generic
+box 1 2 14 14 1
+pen 4,2 4,14
+pen 11,2 11,14
+dot 2,5 3,5 2,8 3,8 2,11 3,11 12,5 13,5 12,8 13,8 12,11 13,11
+at 6 6
+#..
+##.
+###
+##.
+#..
+@ application-pdf
+pen 2,6 2,1 9,1 13,5 13,6
+pen 9,1 9,5 13,5
+rect 2 14 13 14
+at 2 8
+###.##..###
+#.#.#.#.#..
+###.#.#.##.
+#...#.#.#..
+#...##..#..
+@ x-office-document
+as _page
+rect 4 4 6 4
+rect 4 7 7 10
+rect 9 7 11 7
+rect 9 9 11 9
+rect 4 12 11 12
+@ x-office-spreadsheet
+as _page
+box 4 7 11 12 1
+rect 4 9 11 9
+rect 7 7 7 12
+@ x-office-presentation
+as _page
+rect 4 12 11 12
+rect 4 9 5 11
+rect 7 7 8 11
+rect 10 8 11 11
+@ x-office-drawing
+as _page
+box 4 7 8 10 1
+ring 9.5 10.5 2.5 1
+@ font-x-generic
+as _page
+at 5 7
+..##..
+..##..
+.#..#.
+.####.
+#....#
+#....#
+@ application-epub+zip
+pen 4,1 13,1 13,14 4,14 2,12 2,3 4,1
+rect 4 11 13 11
+dot 3,12
+rect 5 4 10 4
+rect 5 6 10 6
+@ application-certificate
+pen 6,11 1,11 1,2 14,2 14,11
+rect 4 5 11 5
+rect 4 7 6 7
+at 8 7
+.###.
+#...#
+#...#
+#...#
+.###.
+.#.#.
+.#.#.
+@ application-x-archive
+as _page
+at 6 1
+##
+_#
+#_
+_#
+#_
+_#
+#.
+####
+#..#
+####
+@ package-x-generic
+pen 1,4 14,4 14,14 1,14 1,4 3,1 12,1 14,4
+rect 7 1 8 4
+rect 6 5 9 6
+rect 4 11 7 11
+@ application-x-executable
+box 1 2 14 13 1
+rect 1 4 14 4
+at 3 6
+#......
+.#.....
+..#....
+.#.....
+#..####
+@ application-x-sharedlib
+as _page
+at 4 6
+.#.##.#.
+########
+.#....#.
+##....##
+.#....#.
+########
+.#.##.#.
+@ application-octet-stream
+as _page
+at 4 7
+###..#..
+#.#.##..
+#.#..#..
+#.#..#..
+###.###.
+@ unknown
+as _page
+at 5 6
+.###.
+#...#
+....#
+..##.
+..#..
+.....
+..#..
+@ application-x-cd-image
+as _page
+at 5 7
+.####.
+#....#
+#.##.#
+#.##.#
+#....#
+.####.
+@ model-x-generic
+pen 1,4 7,1 8,1 14,4 14,11 8,14 7,14 1,11 1,4 7,7 8,7 14,4
+rect 7 7 8 14
+clear 8 8 8 13
+@ image-x-sprite
+as _page
+at 4 7
+.#....#.
+..####..
+.#.##.#.
+########
+#.####.#
+..#..#..
+@ image-x-drawing
+as _page
+at 4 6
+......##
+.....##.
+....##..
+.###....
+####....
+###.....
+@ application-x-blender
+as model-x-generic
+@ application-x-game
+as _page
+at 4 7
+.######.
+##.##.##
+########
+##....##
+#......#
+@ application-x-database
+orbit 8 3.5 6 2.5 0 1
+pen 2,3 2,12
+pen 13,3 13,12
+arc 8 3.5 6 20 160 1
+at 2 6
+#..........#
+.##......##.
+...######...
+at 2 11
+#..........#
+.##......##.
+...######...
+clear 2 14 13 14
+at 2 9
+#..........#
+.##......##.
+...######...
+@ application-x-bittorrent
+as _page
+at 5 6
+..##..
+..##..
+######
+.####.
+..##..
+......
+######
+@ application-x-subrip
+box 1 3 14 12 1
+rect 3 10 6 10
+rect 8 10 12 10
+rect 3 8 4 8
+rect 6 8 10 8
+@ inode-symlink
+as _page
+at 5 6
+...#..
+...##.
+.#####
+#..##.
+#..#..
+#.....
+@ inode-fifo
+rect 1 6 3 9
+rect 12 6 14 9
+rect 1 5 1 10
+rect 14 5 14 10
+rect 3 5 3 10
+rect 12 5 12 10
+rect 4 6 11 6
+rect 4 9 11 9
+clear 2 7 2 8
+clear 13 7 13 8
+@ application-x-key
+as _page
+at 4 8
+.##.....
+#..#####
+#..#.#.#
+.##.....
+@ text-vcard
+box 1 3 14 12 1
+at 3 5
+.##..
+.##..
+.....
+####.
+####.
+rect 8 5 12 5
+rect 8 7 12 7
+rect 8 9 10 9
+@ message-rfc822
+box 1 3 14 12 1
+pen 2,4 7,9
+pen 13,4 8,9
+@ x-office-calendar
+box 1 3 14 14 1
+rect 1 6 14 6
+rect 4 1 4 4
+rect 11 1 11 4
+dot 4,9 7,9 10,9 4,11 7,11 10,11
+@ x-office-address-book
+box 2 1 13 14 1
+at 5 4
+..##..
+.####.
+.####.
+..##..
+......
+.####.
+######
+dot 1,4 1,7 1,10
+
+// ---- devices
+@ drive-harddisk
+pen 1,8 3,3 12,3 14,8
+box 1 8 14 13 1
+rect 10 10 11 11
+rect 4 10 7 10
+@ drive-removable-media-usb
+box 5 1 10 5 1
+dot 7,3 8,3
+box 3 5 12 14 1
+rect 7 7 8 11
+rect 6 9 9 9
+@ media-optical
+ring 8 8 7 1
+ring 8 8 2 1
+arc 8 8 4.5 200 250 1
+arc 8 8 4.5 20 70 1
+@ media-flash
+pen 3,14 3,3 5,1 12,1 12,14 3,14
+rect 6 3 6 5
+rect 8 3 8 5
+rect 10 3 10 5
+box 5 8 10 12 1
+@ media-floppy
+pen 1,14 1,1 11,1 14,4 14,14 1,14
+pen 4,1 4,5 10,5 10,1
+rect 8 2 8 3
+pen 4,14 4,9 11,9 11,14
+@ media-tape
+box 1 3 14 12 1
+ring 5 7 2 1
+ring 11 7 2 1
+pen 4,12 5,10 10,10 11,12
+@ computer
+box 1 2 14 10 1
+rect 7 11 8 12
+rect 4 13 11 13
+@ computer-laptop
+box 2 3 13 10 1
+rect 1 12 14 12
+rect 0 13 15 13
+@ video-display
+box 1 2 14 10 1
+rect 3 4 12 8
+rect 7 11 8 12
+rect 4 13 11 13
+@ input-keyboard
+box 0 4 15 12 1
+dot 2,6 4,6 6,6 8,6 10,6 12,6 3,8 5,8 7,8 9,8 11,8 13,8
+rect 4 10 11 10
+@ input-mouse
+pen 4,3 6,1 9,1 11,3 11,12 9,14 6,14 4,12 4,3
+rect 4 7 11 7
+pen 7,1 7,5
+pen 8,1 8,5
+@ input-gaming
+pen 3,3 12,3 14,6 15,11 13,12 11,10 4,10 2,12 0,11 1,6 3,3
+rect 4 5 4 7
+rect 3 6 5 6
+dot 10,6 12,6 11,5 11,7
+@ input-tablet
+box 0 3 11 13 1
+pen 5,10 13,2
+pen 6,10 14,2
+dot 14,1 15,1 15,2
+@ input-touchpad
+box 1 2 14 13 1
+rect 1 10 14 10
+rect 7 10 8 13
+@ camera-photo
+pen 1,13 1,4 4,4 5,2 10,2 11,4 14,4 14,13 1,13
+ring 8 8.5 3 1
+@ camera-web
+ring 8 6.5 5.5 1
+ring 8 6.5 2 1
+pen 5,12 3,14 12,14 10,12
+@ camera-video
+box 0 4 10 12 1
+pen 11,7 15,4
+pen 15,4 15,12
+pen 15,12 11,9
+@ audio-card
+box 1 3 14 11 1
+rect 2 12 4 13
+rect 6 12 11 13
+ring 5 7 2 1
+rect 8 6 12 6
+rect 8 8 12 8
+@ audio-headphones
+arc 8 8 6.5 180 360 1
+box 1 8 3 13 1
+box 12 8 14 13 1
+rect 2 9 2 12
+rect 13 9 13 12
+@ audio-headset
+as audio-headphones
+pen 13,13 13,14 8,14
+@ audio-speakers
+box 3 1 12 14 1
+ring 8 9.5 3 1
+dot 7,3 8,3 7,9 8,9 7,10 8,10
+@ audio-input-microphone
+box 6 1 9 8 1
+pen 3,6 3,8 6,11 9,11 12,8 12,6
+rect 7 12 8 13
+rect 5 14 10 14
+@ phone
+box 4 1 11 14 1
+rect 4 11 11 11
+rect 7 13 8 13
+clear 7 13 8 13
+dot 7,12 8,12
+@ printer
+box 1 6 14 11 1
+pen 4,6 4,1 11,1 11,6
+clear 5 11 10 11
+box 4 9 11 14 1
+dot 12,8
+@ scanner
+box 1 8 14 13 1
+pen 2,8 13,3
+pen 2,7 13,2
+rect 10 10 12 10
+@ network-wired
+box 2 1 13 11 1
+rect 5 4 5 7
+rect 7 4 7 7
+rect 8 4 8 7
+rect 10 4 10 7
+rect 7 12 8 14
+@ network-wireless
+arc 8 14 11 225 315 1
+arc 8 14 7.5 225 315 1
+arc 8 14 4 225 315 1
+rect 7 12 8 13
+@ modem
+box 1 8 14 13 1
+dot 4,10 6,10 8,10
+rect 10 10 12 10
+rect 3 3 3 7
+rect 12 3 12 7
+arc 8 8 5 225 315 1
+dot 7,6 8,6
+@ battery
+box 0 4 13 11 1
+rect 14 6 15 9
+rect 2 6 9 9
+@ battery-caution
+box 0 4 13 11 1
+rect 14 6 15 9
+rect 2 6 3 9
+@ battery-full
+box 0 4 13 11 1
+rect 14 6 15 9
+rect 2 6 11 9
+@ battery-low
+box 0 4 13 11 1
+rect 14 6 15 9
+rect 2 6 5 9
+@ battery-empty
+box 0 4 13 11 1
+rect 14 6 15 9
+@ battery-charging
+clear 0 0 15 15
+pen 4,11 0,11 0,4 5,4
+pen 8,4 13,4 13,11 7,11
+rect 14 6 15 9
+at 3 2
+....##
+...##.
+..##..
+.##...
+######
+..###.
+.##...
+##....
+#.....
+@ processor
+box 3 3 12 12 1
+box 6 6 9 9 1
+dot 5,1 5,2 8,1 8,2 11,1 11,2 5,13 5,14 8,13 8,14 11,13 11,14
+dot 1,5 2,5 1,8 2,8 1,11 2,11 13,5 14,5 13,8 14,8 13,11 14,11
+clear 11 1 11 2
+clear 11 13 11 14
+clear 1 11 2 11
+clear 13 11 14 11
+dot 10,1 10,2 10,13 10,14 1,10 2,10 13,10 14,10
+clear 8 1 8 2
+clear 8 13 8 14
+clear 1 8 2 8
+clear 13 8 14 8
+@ memory
+box 0 4 15 11 1
+rect 3 6 4 9
+rect 7 6 8 9
+rect 11 6 12 9
+dot 2,12 4,12 6,12 9,12 11,12 13,12
+@ multimedia-player
+box 4 1 11 14 1
+box 6 3 9 6 1
+ring 8 10.5 2 1
+@ tv
+box 1 4 14 13 1
+pen 7,3 4,0
+pen 8,3 11,0
+rect 11 6 12 6
+rect 11 8 12 8
+box 3 6 9 11 1
+
+// ---- actions: files and editing
+@ _plus
+at 5 7
+..#..
+..#..
+#####
+..#..
+..#..
+@ _cross
+at 5 7
+#...#
+.#.#.
+..#..
+.#.#.
+#...#
+@ document-new
+as _page
+as _plus
+@ document-close
+as _page
+as _cross
+@ document-properties
+as _page
+dot 7,6 8,6
+rect 7 8 8 12
+@ document-revert
+as _page
+at 4 6
+..#....
+.#.....
+######.
+.#....#
+..#...#
+.....#.
+@ document-print-preview
+pen 6,14 2,14 2,1 9,1 13,5 13,6
+pen 9,1 9,5 13,5
+ring 10 10 3 1
+pen 12,12 14,14
+@ document-edit
+pen 2,10 10,2 11,1 14,4 13,5 5,13 2,13 2,10
+pen 9,3 12,6
+@ document-export
+pen 7,3 1,3 1,14 12,14 12,8
+pen 6,9 14,1
+pen 9,1 14,1 14,6
+@ document-import
+pen 7,3 1,3 1,14 12,14 12,8
+pen 14,1 6,9
+pen 6,4 6,9 11,9
+@ document-send
+pen 1,7 14,1 9,14 6,9 1,7
+pen 6,9 14,1
+@ document-share
+ring 12 3.5 2.5 1
+ring 4 8 2.5 1
+ring 12 12.5 2.5 1
+pen 6,6 9,4
+pen 6,9 9,11
+@ document-save
+as media-floppy
+@ document-save-as
+as media-floppy
+clear 7 8 14 14
+pen 4,14 4,9 6,9
+pen 4,14 6,14
+pen 14,4 14,6
+at 7 8
+......#.
+.....#.#
+....#..#
+...#..#.
+..#..#..
+.#..#...
+.###....
+@ document-save-all
+pen 1,11 1,1 9,1 11,3 11,4
+pen 4,14 4,4 12,4 14,6 14,14 4,14
+pen 7,4 7,7 11,7 11,4
+pen 7,14 7,10 11,10 11,14
+@ edit-copy
+box 5 4 14 14 1
+pen 4,11 1,11 1,1 11,1 11,3
+@ edit-cut
+ring 4 12 2.5 1
+ring 12 12 2.5 1
+pen 5,9 11,1
+pen 10,9 4,1
+@ edit-paste
+pen 5,2 2,2 2,14 13,14 13,2 10,2
+rect 5 1 10 3
+rect 5 6 10 6
+rect 5 8 10 8
+rect 5 10 8 10
+@ edit-delete
+as user-trash
+@ edit-delete-remove
+as _can
+at 5 6
+#....#
+.#..#.
+..##..
+..##..
+.#..#.
+#....#
+@ edit-undo
+pen 5,2 1,6 5,10
+pen 1,6 10,6 13,8 14,10 13,12 10,14 6,14
+@ edit-redo
+as edit-undo h
+@ edit-clear
+pen 1,8 6,3 14,3 14,13 6,13 1,8
+pen 7,6 11,10
+pen 11,6 7,10
+@ edit-clear-all
+pen 14,1 9,6
+pen 6,5 10,9
+pen 5,6 9,10
+pen 5,6 1,10
+pen 9,10 5,14
+pen 1,10 5,14
+pen 3,8 7,12
+@ edit-find
+ring 6.5 6.5 5.5 1
+pen 10,10 14,14
+pen 11,10 14,13
+pen 10,11 13,14
+@ edit-find-replace
+ring 5 5 4 1
+pen 8,8 9,9
+pen 9,8 10,9
+pen 8,9 9,10
+pen 3,13 13,13
+pen 3,13 5,11
+pen 3,13 5,15
+pen 13,13 11,11
+pen 13,13 11,15
+clear 0 15 15 15
+@ edit-select-all
+dot 1,1 2,1 5,1 6,1 9,1 10,1 13,1 14,1 1,14 2,14 5,14 6,14 9,14 10,14 13,14 14,14
+dot 1,2 1,5 1,6 1,9 1,10 1,13 14,2 14,5 14,6 14,9 14,10 14,13
+rect 4 4 11 11
+@ edit-select-none
+dot 1,1 2,1 5,1 6,1 9,1 10,1 13,1 14,1 1,14 2,14 5,14 6,14 9,14 10,14 13,14 14,14
+dot 1,2 1,5 1,6 1,9 1,10 1,13 14,2 14,5 14,6 14,9 14,10 14,13
+@ edit-rename
+pen 9,4 1,4 1,11 9,11
+pen 13,4 14,4 14,11 13,11
+pen 11,2 11,13
+rect 10 1 12 1
+rect 10 14 12 14
+at 3 6
+.##.
+#..#
+#..#
+.###
+@ archive-extract
+pen 1,8 1,14 14,14 14,8
+pen 1,8 5,8
+pen 14,8 10,8
+pen 7,1 7,10
+pen 8,1 8,10
+pen 7,1 4,4
+pen 8,1 11,4
+@ archive-insert
+pen 1,8 1,14 14,14 14,8
+pen 1,8 5,8
+pen 14,8 10,8
+pen 7,1 7,10
+pen 8,1 8,10
+pen 7,10 4,7
+pen 8,10 11,7
+@ insert-link
+pen 6,4 3,4 1,6 1,9 3,11 6,11
+mirror
+rect 5 7 10 8
+@ mail-attachment
+pen 5,4 5,11 6,12 9,12 10,11 10,3 8,1 5,1 3,3 3,12 5,14 10,14 12,12 12,5
+clear 5 1 5 1
+pen 5,1 7,1
+
+// ---- actions: moving about
+@ go-previous
+pen 1,8 7,2
+pen 1,8 7,14
+pen 1,8 14,8
+@ go-next
+as go-previous h
+@ go-up
+as go-previous r
+@ go-down
+as go-previous l
+@ go-first
+pen 1,2 1,14
+pen 4,8 9,3
+pen 4,8 9,13
+pen 4,8 14,8
+@ go-last
+as go-first h
+@ go-top
+as go-first r
+@ go-bottom
+as go-first l
+@ pan-start
+pen 9,3 5,7
+pen 5,8 9,12
+@ pan-end
+as pan-start h
+@ pan-up
+as pan-start r
+@ pan-down
+as pan-start l
+@ view-refresh
+arc 8 8 6 15 315 1
+pen 13,1 13,5 9,5
+@ process-stop
+pen 5,1 10,1 14,5 14,10 10,14 5,14 1,10 1,5 5,1
+at 5 5
+#....#
+.#..#.
+..##..
+..##..
+.#..#.
+#....#
+@ view-list-icons
+box 1 1 6 6 1
+box 9 1 14 6 1
+box 1 9 6 14 1
+box 9 9 14 14 1
+@ view-list-details
+rect 1 2 2 3
+rect 1 7 2 8
+rect 1 12 2 13
+rect 5 2 14 2
+rect 5 7 14 7
+rect 5 12 14 12
+@ view-list-compact
+rect 1 2 2 3
+rect 1 7 2 8
+rect 1 12 2 13
+rect 4 3 6 3
+rect 4 8 6 8
+rect 4 13 6 13
+rect 9 2 10 3
+rect 9 7 10 8
+rect 9 12 10 13
+rect 12 3 14 3
+rect 12 8 14 8
+rect 12 13 14 13
+@ view-list-tree
+rect 1 1 5 3
+pen 3,4 3,12 6,12
+pen 3,7 6,7
+rect 7 6 14 8
+rect 7 11 14 13
+@ view-split-left-right
+box 1 2 14 13 1
+rect 7 2 8 13
+@ view-split-top-bottom
+box 1 2 14 13 1
+rect 1 7 14 8
+@ view-file-columns
+box 1 2 14 13 1
+rect 5 2 5 13
+rect 10 2 10 13
+@ view-visible
+pen 0,8 4,4 11,4 15,8 11,12 4,12 0,8
+box 6 6 9 9 1
+@ view-hidden
+pen 0,8 4,4 11,4 15,8 11,12 4,12 0,8
+box 6 6 9 9 1
+erase 1 13 13 1 3
+pen 2,13 14,1
+@ view-filter
+pen 1,2 14,2 9,7 9,14 6,12 6,7 1,2
+@ view-sort-ascending
+pen 4,2 4,13
+pen 1,10 4,13 7,10
+rect 9 3 10 3
+rect 9 6 11 6
+rect 9 9 13 9
+rect 9 12 14 12
+@ view-sort-descending
+pen 4,2 4,13
+pen 1,10 4,13 7,10
+rect 9 3 14 3
+rect 9 6 13 6
+rect 9 9 11 9
+rect 9 12 10 12
+@ view-sort
+pen 4,2 4,13
+pen 1,5 4,2 7,5
+pen 11,2 11,13
+pen 8,10 11,13 14,10
+@ view-fullscreen
+pen 6,1 1,1 1,6
+pen 1,1 5,5
+mirror
+flip
+@ view-restore
+pen 6,1 6,6 1,6
+pen 6,6 2,2
+mirror
+flip
+@ view-more
+rect 7 2 8 3
+rect 7 7 8 8
+rect 7 12 8 13
+@ view-more-horizontal
+as view-more r
+@ view-pin
+pen 9,1 14,6
+pen 9,1 4,6
+pen 14,6 9,11
+pen 4,6 3,7 8,12 9,11
+pen 5,10 1,14
+@ view-statistics
+pen 1,1 1,14 14,14
+rect 4 8 5 12
+rect 8 4 9 12
+rect 12 6 13 12
+@ sidebar-show
+box 1 2 14 13 1
+rect 6 2 6 13
+rect 3 4 4 4
+rect 3 6 4 6
+rect 3 8 4 8
+@ sidebar-show-right
+as sidebar-show h
+@ zoom-in
+ring 6.5 6.5 5.5 1
+pen 10,10 14,14
+pen 11,10 14,13
+pen 10,11 13,14
+pen 4,6 8,6
+pen 6,4 6,8
+@ zoom-out
+ring 6.5 6.5 5.5 1
+pen 10,10 14,14
+pen 11,10 14,13
+pen 10,11 13,14
+pen 4,6 8,6
+@ zoom-original
+ring 6.5 6.5 5.5 1
+pen 10,10 14,14
+pen 11,10 14,13
+pen 10,11 13,14
+pen 6,4 6,8
+dot 5,5
+rect 5 8 7 8
+@ zoom-fit-best
+box 4 4 11 11 1
+pen 1,4 1,1 4,1
+mirror
+flip
+@ zoom-fit-width
+pen 1,2 1,13
+pen 14,2 14,13
+pen 3,7 12,7
+pen 3,7 6,4
+pen 3,7 6,10
+pen 12,7 9,4
+pen 12,7 9,10
+@ zoom-fit-height
+as zoom-fit-width r
+@ list-add
+pen 7,2 7,12
+pen 2,7 12,7
+@ list-remove
+pen 2,7 12,7
+
+// ---- actions: windows, settings, the session
+@ window-close
+pen 3,3 12,12
+pen 12,3 3,12
+@ window-minimize
+rect 3 11 12 12
+@ window-maximize
+box 2 2 13 13 1
+rect 2 3 13 3
+@ window-restore
+box 1 5 10 14 1
+rect 1 6 10 6
+pen 5,4 5,1 14,1 14,10 11,10
+rect 5 2 14 2
+@ window-new
+pen 14,6 14,2 1,2 1,13 7,13
+rect 1 4 14 4
+pen 12,8 12,14
+pen 9,11 15,11
+@ tab-new
+pen 1,13 1,5 3,3 8,3 10,5 14,5 14,7
+pen 1,13 7,13
+pen 12,9 12,15
+pen 9,12 15,12
+clear 12 15 12 15
+clear 15 12 15 12
+@ tab-close
+pen 1,13 1,5 3,3 8,3 10,5 14,5 14,7
+pen 1,13 7,13
+pen 10,9 14,13
+pen 14,9 10,13
+@ open-menu
+rect 2 3 13 3
+rect 2 7 13 7
+rect 2 11 13 11
+@ configure
+rect 1 4 14 4
+rect 1 11 14 11
+clear 9 2 12 6
+box 9 2 12 6 1
+clear 3 9 6 13
+box 3 9 6 13 1
+@ preferences-system
+at 1 1
+.....####.....
+..##.####.##..
+.############.
+.####....####.
+..##......##..
+###...##...###
+###..#..#..###
+flip
+at 1 8
+###..#..#..###
+###...##...###
+..##......##..
+.####....####.
+.############.
+..##.####.##..
+.....####.....
+@ tools
+pen 9,6 9,3 11,1
+pen 10,7 13,7 14,5
+pen 9,6 2,13
+pen 11,7 4,14
+pen 2,13 2,14 4,14
+pen 11,1 12,1 11,3 12,4 14,3 14,5
+@ bookmarks
+pen 3,14 3,1 12,1 12,14 8,10 7,10 3,14
+@ bookmark-new
+pen 2,14 2,1 10,1 10,6
+pen 2,14 6,10 7,11
+pen 12,8 12,14
+pen 9,11 15,11
+@ starred
+poly 8,0.5 10,5.5 15.5,6 11.5,9.5 13,15 8,12 3,15 4.5,9.5 0.5,6 6,5.5
+@ non-starred
+as starred
+hollow 1
+@ semi-starred
+as starred
+clear 8 0 15 15
+as non-starred
+@ favorite
+at 1 2
+..###....###..
+.#####..#####.
+##############
+##############
+##############
+.############.
+..##########..
+...########...
+....######....
+.....####.....
+......##......
+@ favorite-empty
+as favorite
+hollow 1
+@ system-run
+as application-x-executable
+@ system-lock-screen
+box 2 7 13 14 1
+pen 4,6 4,3 6,1 9,1 11,3 11,6
+rect 7 9 8 11
+@ object-unlocked
+box 2 7 13 14 1
+pen 4,6 4,3 6,1 9,1 11,3
+rect 7 9 8 11
+@ system-log-out
+pen 9,4 9,1 1,1 1,14 9,14 9,11
+pen 5,7 14,7
+pen 5,8 14,8
+pen 14,7 11,4
+pen 14,8 11,11
+@ system-reboot
+arc 8 8 6 330 570 1
+pen 2,1 2,5 6,5
+rect 7 5 8 8
+@ system-shutdown
+arc 8 8.5 6 310 590 1
+rect 7 1 8 7
+@ system-suspend
+at 2 1
+.....###....
+...##..#....
+..#...#.....
+.#....#.....
+.#...#......
+#....#......
+#....#......
+#.....#...##
+.#.....###.#
+.#.........#
+..#.......#.
+...##...##..
+.....###....
+@ system-users
+ring 5.5 4.5 2.5 1
+pen 1,13 1,10 3,8 8,8 10,10 10,13 1,13
+pen 9,2 11,2 12,3 12,5 11,6
+pen 11,8 14,10 14,13 12,13
+@ avatar-default
+ring 8 4.5 3.5 1
+pen 2,14 2,12 4,10 11,10 13,12 13,14 2,14
+@ help-about
+ring 8 8 7 1
+rect 7 4 8 5
+rect 7 7 8 11
+@ help-contents
+ring 8 8 7 1
+at 5 4
+.####.
+##..##
+....##
+...##.
+..##..
+......
+..##..
+@ help-contextual
+pen 1,1 1,10 3,8 5,12
+pen 1,1 7,7 5,7 7,11
+at 9 7
+.###.
+#...#
+...#.
+..#..
+.....
+..#..
+@ dialog-ok
+pen 1,8 5,12
+pen 2,8 5,11
+pen 5,12 14,3
+pen 5,11 13,3
+@ dialog-cancel
+ring 8 8 7 1
+pen 3,12 12,3
+pen 4,12 12,4
+@ call-start
+at 1 1
+.####.........
+#....#........
+#....#........
+#....#........
+#...#.........
+.#...#........
+.#....#.......
+..#....#..##..
+...#....##..#.
+....#........#
+.....##......#
+.......##...#.
+.........###..
+@ call-stop
+pen 1,8 3,6 12,6 14,8 14,10 11,10 11,8 4,8 4,10 1,10 1,8
+@ color-picker
+pen 9,3 12,1 14,3 12,6
+pen 7,3 12,8
+pen 8,5 1,12 1,14 3,14 10,7
+@ color-fill
+pen 6,2 13,9 8,14 1,7 6,2
+pen 3,9 11,9
+rect 3 8 11 8
+clear 3 8 3 8
+dot 14,11 14,12 15,12 13,12 14,13
+clear 3 9 11 9
+rect 2 8 12 9
+@ draw-freehand
+pen 1,11 3,6 5,5 7,7 8,10 10,11 12,9 14,4
+@ draw-line
+pen 2,13 13,2
+rect 1 12 3 14
+rect 12 1 14 3
+@ draw-rectangle
+box 1 3 14 12 1
+@ draw-ellipse
+ring 8 8 7 1
+@ draw-arrow
+pen 1,14 14,1
+pen 7,1 14,1 14,8
+@ draw-text
+pen 2,4 2,2 13,2 13,4
+rect 7 2 8 13
+rect 5 13 10 13
+@ draw-eraser
+pen 1,10 8,3 10,3 14,7 14,8 8,14 5,14 1,10
+pen 5,6 11,11
+@ draw-highlight
+pen 8,1 14,7 9,10 5,6 8,1
+pen 5,7 3,10 5,12 8,10
+rect 1 14 14 14
+@ color-gradient
+box 1 2 14 13 1
+rect 3 4 5 11
+dot 6,4 6,6 6,8 6,10 7,5 7,7 7,9 7,11 8,4 8,8 9,6 9,10 10,4 10,8 11,11
+@ transform-crop
+pen 4,1 4,11 14,11
+pen 1,4 11,4 11,14
+@ transform-scale
+box 1 6 9 14 1
+pen 9,1 14,1 14,6
+pen 14,1 8,7
+@ transform-move
+pen 7,1 7,14
+pen 8,1 8,14
+pen 7,1 5,3
+pen 8,1 10,3
+flip
+as _moveside
+@ _moveside
+rect 1 7 14 8
+pen 1,7 3,5
+pen 1,8 3,10
+mirror
+@ object-rotate-right
+box 1 6 9 14 1
+pen 6,2 10,2 13,5 13,9
+pen 11,8 13,10 15,8
+@ object-rotate-left
+as object-rotate-right h
+@ object-flip-horizontal
+pen 6,2 6,13 1,13 6,2
+pen 9,2 9,13 14,13 9,2
+@ object-flip-vertical
+as object-flip-horizontal r
+
+// ---- actions: writing
+@ format-text-bold
+at 3 2
+#######..
+##...###.
+##....##.
+##....##.
+##...##..
+#######..
+##...###.
+##....###
+##.....##
+##.....##
+##....###
+########.
+@ format-text-italic
+rect 6 2 12 2
+rect 3 13 9 13
+pen 9,3 6,12
+pen 10,3 7,12
+@ format-text-underline
+rect 3 1 4 9
+rect 11 1 12 9
+pen 4,10 5,11 10,11 11,10
+rect 5 10 10 11
+clear 6 10 9 10
+rect 2 14 13 14
+@ format-text-strikethrough
+at 4 2
+..######
+.##...##
+.##.....
+.###....
+rect 1 7 14 7
+at 4 9
+....###.
+.....##.
+##...##.
+.#####..
+@ format-text-color
+at 4 1
+...##...
+...##...
+..#..#..
+..#..#..
+.######.
+.#....#.
+##....##
+rect 2 11 13 13
+@ format-font-size-more
+at 1 4
+...##...
+...##...
+..#..#..
+..#..#..
+.#....#.
+.######.
+#......#
+#......#
+pen 12,2 12,8
+pen 9,5 15,5
+@ format-font-size-less
+at 1 4
+...##...
+...##...
+..#..#..
+..#..#..
+.#....#.
+.######.
+#......#
+#......#
+pen 10,5 15,5
+@ format-justify-left
+rect 1 2 14 2
+rect 1 5 9 5
+rect 1 8 14 8
+rect 1 11 9 11
+rect 1 14 14 14
+@ format-justify-right
+as format-justify-left h
+@ format-justify-center
+rect 1 2 14 2
+rect 4 5 11 5
+rect 1 8 14 8
+rect 4 11 11 11
+rect 1 14 14 14
+@ format-justify-fill
+rect 1 2 14 2
+rect 1 5 14 5
+rect 1 8 14 8
+rect 1 11 14 11
+rect 1 14 14 14
+@ format-indent-more
+rect 1 2 14 2
+rect 7 6 14 6
+rect 7 9 14 9
+rect 1 13 14 13
+pen 1,5 4,8
+pen 1,10 4,7
+@ format-indent-less
+rect 1 2 14 2
+rect 7 6 14 6
+rect 7 9 14 9
+rect 1 13 14 13
+pen 4,5 1,8
+pen 4,10 1,7
+@ format-list-unordered
+as view-list-details
+@ format-list-ordered
+rect 6 2 14 2
+rect 6 7 14 7
+rect 6 12 14 12
+at 1 1
+.#.
+##.
+.#.
+.#.
+...
+##.
+..#
+.#.
+###
+...
+##.
+.##
+..#
+##.
+@ insert-table
+box 1 2 14 13 1
+rect 1 5 14 5
+rect 1 9 14 9
+rect 5 2 5 13
+rect 10 2 10 13
+@ insert-horizontal-rule
+rect 1 7 14 8
+rect 4 2 11 2
+rect 4 13 11 13
+@ text-wrap
+rect 1 3 14 3
+pen 1,8 11,8 13,9 13,11 12,12 7,12
+pen 7,12 9,10
+pen 7,12 9,14
+rect 1 12 4 12
+@ tools-check-spelling
+at 1 2
+..##......
+.#..#.....
+.####.###.
+.#..#.#..#
+.#..#.###.
+......#..#
+......###.
+pen 5,12 7,14 14,7
+
+// ---- actions: playing
+@ media-playback-start
+poly 3,1 14,8 3,15
+@ media-playback-pause
+rect 3 2 6 13
+rect 9 2 12 13
+@ media-playback-stop
+rect 3 3 12 12
+@ media-record
+disc 8 8 6
+@ media-skip-forward
+poly 2,2 10,8 2,14
+rect 11 2 13 13
+@ media-skip-backward
+as media-skip-forward h
+@ media-seek-forward
+poly 1,3 8,8 1,13
+poly 8,3 15,8 8,13
+@ media-seek-backward
+as media-seek-forward h
+@ media-eject
+poly 8,2 14.5,9 1.5,9
+rect 2 11 13 12
+@ media-playlist-repeat
+pen 1,7 1,5 3,3 12,3
+pen 10,1 12,3 10,5
+turn
+@ media-playlist-repeat-song
+as media-playlist-repeat
+at 6 5
+.##
+###
+.##
+.##
+.##
+.##
+@ media-playlist-shuffle
+pen 1,3 4,3 11,12 14,12
+pen 1,12 4,12 11,3 14,3
+pen 12,1 14,3 12,5
+pen 12,10 14,12 12,14
+@ media-playlist-consecutive
+rect 1 3 12 3
+rect 1 7 8 7
+rect 1 11 8 11
+poly 10,8 15,11.5 10,15
+@ view-media-track
+as audio-x-generic
+@ music-note
+pen 5,2 13,2 13,11
+pen 5,3 13,3
+pen 5,2 5,12
+box 2 11 5 14 1
+box 10 10 13 13 1
+
+// ---- actions: people, mail, clouds, code
+@ mail-message-new
+pen 8,12 1,12 1,3 14,3 14,7
+pen 2,4 7,9
+pen 13,4 8,9
+clear 8 9 8 9
+pen 12,9 12,15
+pen 9,12 15,12
+@ mail-reply-sender
+pen 6,2 1,7 6,12
+pen 6,2 6,4 11,5 14,8 14,13
+pen 6,12 6,10 9,10 14,13
+@ mail-reply-all
+pen 4,2 0,7 4,12
+pen 8,2 3,7 8,12
+pen 8,2 8,4 12,5 15,8 15,13
+pen 8,12 8,10 11,10 15,13
+@ mail-forward
+as mail-reply-sender h
+@ mail-read
+pen 1,6 1,14 14,14 14,6
+pen 1,6 7,1
+pen 14,6 8,1
+pen 2,7 6,10 9,10 13,7
+@ mail-mark-junk
+as message-rfc822
+clear 9 7 15 15
+at 10 8
+#...#
+.#.#.
+..#..
+.#.#.
+#...#
+@ cloud-download
+pen 4,10 2,10 1,8 2,6 4,5 5,3 8,2 11,3 12,5 14,7 14,9 12,10
+pen 7,6 7,14
+pen 8,6 8,14
+pen 7,14 5,12
+pen 8,14 10,12
+@ cloud-upload
+pen 4,10 2,10 1,8 2,6 4,5 5,3 8,2 11,3 12,5 14,7 14,9 12,10
+pen 7,6 7,14
+pen 8,6 8,14
+pen 7,6 5,8
+pen 8,6 10,8
+@ folder-sync
+arc 8 8 6 200 340 1
+arc 8 8 6 20 160 1
+pen 13,2 13,5 10,5
+pen 2,13 2,10 5,10
+@ run-build
+pen 1,3 3,1 10,1 13,4
+rect 3 2 9 4
+rect 6 5 7 14
+@ debug-run
+poly 1,2 9,8 1,14
+hollow 1
+at 9 7
+#.#.#.
+.###..
+#####.
+.###..
+#####.
+.###..
+#.#.#.
+@ debug-step-over
+rect 7 12 8 13
+arc 8 9 5 180 340 1
+pen 13,3 13,7 9,7
+@ debug-step-into
+pen 7,1 7,8
+pen 8,1 8,8
+pen 7,8 4,5
+pen 8,8 11,5
+rect 7 12 8 13
+@ debug-step-out
+as debug-step-into
+clear 0 0 15 9
+pen 7,1 7,8
+pen 8,1 8,8
+pen 7,1 4,4
+pen 8,1 11,4
+@ tools-report-bug
+at 1 1
+....#....#....
+.....####.....
+....#....#....
+#...######...#
+.#.#..##..#.#.
+..##..##..##..
+###...##...###
+..#...##...#..
+..#...##...#..
+.##...##...##.
+#..#..##..#..#
+....#.##.#....
+.....####.....
+@ code-context
+as text-x-source
+clear 0 0 15 15
+pen 5,4 1,8 5,12
+mirror
+pen 9,2 6,13
+@ vcs-commit
+ring 8 8 3 1
+rect 1 7 4 8
+rect 11 7 14 8
+@ vcs-branch
+ring 4 3 2 1
+ring 4 13 2 1
+ring 12 5 2 1
+rect 3 5 4 10
+pen 12,7 12,8 10,10 5,10
+@ vcs-merge
+ring 4 3 2 1
+ring 4 13 2 1
+ring 12 9 2 1
+rect 3 5 4 10
+pen 4,5 6,8 9,8
+@ vcs-pull
+as go-down
+@ vcs-push
+as go-up
+@ vcs-diff
+box 1 1 8 10 1
+pen 10,5 14,5 14,14 6,14 6,12
+at 2 3
+..##..
+.####.
+..##..
+......
+.####.
+rect 9 10 12 10
+@ network-connect
+rect 5 1 5 4
+rect 10 1 10 4
+box 3 5 12 6 1
+pen 3,7 3,8 6,11 9,11 12,8 12,7
+rect 7 12 8 14
+@ network-disconnect
+as network-connect
+erase 1 14 14 1 3
+pen 1,14 14,1
+@ system-switch-user
+as system-users
+
+// ---- states
+@ dialog-information
+as help-about
+@ dialog-question
+as help-contents
+@ dialog-warning
+pen 7,1 1,13 14,13 8,1
+pen 1,14 14,14
+rect 7 5 8 9
+rect 7 11 8 11
+@ dialog-error
+as process-stop
+@ dialog-password
+ring 4.5 8 3.5 1
+rect 8 7 14 8
+rect 11 9 12 10
+rect 14 9 14 11
+dot 4,7 4,8
+@ image-missing
+pen 9,2 1,2 1,13 6,13
+pen 12,2 14,2 14,13 9,13
+pen 10,1 8,4 10,7 7,10 8,14
+@ image-loading
+pen 3,1 12,1
+pen 3,14 12,14
+pen 4,2 4,4 7,7 7,8 4,11 4,13
+mirror
+rect 6 12 9 13
+dot 7,4 8,4
+@ user-available
+as avatar-default
+clear 9 8 15 15
+disc 12 12 3
+@ user-offline
+as avatar-default
+clear 9 8 15 15
+ring 12 12 3 1
+@ user-busy
+as avatar-default
+clear 9 8 15 15
+at 10 10
+#...#
+.#.#.
+..#..
+.#.#.
+#...#
+@ user-away
+as avatar-default
+clear 8 8 15 15
+ring 12 12 3.5 1
+dot 11,11 11,12 12,12
+@ _shield
+pen 7,1 2,3 2,8 4,12 7,14
+mirror
+@ security-high
+as _shield
+pen 5,7 7,9 10,6
+pen 5,8 7,10 10,7
+@ security-medium
+as _shield
+rect 7 5 8 10
+@ security-low
+as _shield
+pen 5,5 10,10
+pen 10,5 5,10
+@ _horn
+pen 1,5 4,5 7,2 7,13 4,10 1,10 1,5
+@ audio-volume-muted
+as _horn
+pen 10,5 14,9
+pen 14,5 10,9
+@ audio-volume-low
+as _horn
+pen 9,6 10,7 10,8 9,9
+@ audio-volume-medium
+as audio-volume-low
+pen 11,4 12,6 12,9 11,11
+@ audio-volume-high
+as audio-volume-medium
+pen 13,2 14,5 14,10 13,13
+@ microphone-sensitivity-muted
+as audio-input-microphone
+erase 1 14 14 1 3
+pen 1,14 14,1
+@ network-wireless-offline
+as network-wireless
+erase 1 14 14 1 3
+pen 1,14 14,1
+@ network-wireless-signal-none
+rect 7 12 8 13
+@ network-wireless-signal-weak
+rect 7 12 8 13
+arc 8 14 4 225 315 1
+@ network-wireless-signal-ok
+as network-wireless-signal-weak
+arc 8 14 7.5 225 315 1
+@ network-offline
+as network-wired
+erase 1 14 14 1 3
+pen 1,14 14,1
+@ network-idle
+rect 2 9 3 13
+rect 6 6 7 13
+rect 10 3 11 13
+@ network-vpn
+as _shield
+ring 8 6.5 2 1
+rect 7 8 8 11
+@ network-cellular
+rect 1 11 2 13
+rect 5 8 6 13
+rect 9 5 10 13
+rect 13 2 14 13
+@ bluetooth
+pen 7,1 7,14
+pen 7,1 11,5 3,11
+pen 7,14 11,10 3,4
+@ bluetooth-disabled
+as bluetooth
+erase 1 14 14 1 3
+pen 1,14 14,1
+@ airplane-mode
+at 1 1
+......##......
+.....####.....
+.....####.....
+.....####.....
+.....####.....
+...########...
+.############.
+######..######
+###..####..###
+.....####.....
+......##......
+....######....
+...###..###...
+@ display-brightness
+ring 8 8 3 1
+rect 7 1 8 2
+quarter
+dot 3,3 12,3 3,12 12,12 2,2 13,2 2,13 13,13
+@ battery-missing
+as battery-empty
+at 4 6
+#...#
+.#.#.
+..#..
+clear 4 6 8 8
+pen 5,6 8,9
+pen 8,6 5,9
+@ notifications
+at 1 1
+......##......
+....######....
+...#......#...
+..#........#..
+..#........#..
+..#........#..
+..#........#..
+..#........#..
+.#..........#.
+#............#
+##############
+......##......
+.....####.....
+@ notifications-disabled
+as notifications
+erase 1 14 14 1 3
+pen 1,14 14,1
+@ appointment-soon
+ring 8 8 7 1
+pen 7,4 7,8 10,8
+@ alarm
+ring 8 9 5.5 1
+pen 7,6 7,9 9,9
+pen 1,4 4,1
+pen 14,4 11,1
+dot 3,14 12,14
+@ find-location
+pen 7,14 3,8 3,4 5,1 7,1
+mirror
+box 6 4 9 7 1
+@ software-update-available
+pen 1,8 1,14 14,14 14,8
+pen 7,1 7,10
+pen 8,1 8,10
+pen 7,10 3,6
+pen 8,10 12,6
+@ printer-error
+as printer
+clear 9 8 15 15
+at 10 10
+#...#
+.#.#.
+..#..
+.#.#.
+#...#
+@ weather-clear
+as display-brightness
+@ weather-clear-night
+as system-suspend
+@ _cloud
+disc 5 9.5 3.5
+disc 9 7.5 4.5
+disc 12 10 3
+rect 4 10 12 12
+@ weather-overcast
+as _cloud
+hollow 1
+@ weather-few-clouds
+as _cloud
+hollow 1
+shift 1 2
+ring 5.5 5 3 1
+minus _cloudwide
+as _cloudlow
+dot 5,0 0,5 1,1 9,1
+@ _cloudlow
+as _cloud
+hollow 1
+shift 1 2
+@ _cloudwide
+as _cloud
+shift 1 2
+grow 1
+@ _cloudhigh
+as _cloud
+hollow 1
+shift 0 -2
+@ weather-showers
+as _cloudhigh
+pen 4,12 3,14
+pen 8,12 7,14
+pen 12,12 11,14
+@ weather-snow
+as _cloudhigh
+dot 4,12 8,12 12,12 6,14 10,14
+@ weather-storm
+as _cloudhigh
+clear 6 8 10 14
+pen 9,8 6,11 9,11 6,14
+@ weather-fog
+rect 1 3 14 3
+rect 3 6 12 6
+rect 1 9 14 9
+rect 3 12 12 12
+@ snowflake
+pen 7,1 7,13
+pen 1,7 13,7
+pen 3,3 11,11
+pen 11,3 3,11
+dot 6,2 8,2 6,12 8,12 2,6 2,8 12,6 12,8
+
+// ---- things that stand for a group
+@ applications-all
+as view-list-icons
+@ applications-internet
+ring 8 8 7 1
+orbit 8 8 3.5 7 0 1
+rect 1 7 14 8
+clear 1 8 14 8
+as _equator
+@ _equator
+pen 1,8 1,8
+rect 1 7 14 7
+@ applications-graphics
+at 1 1
+.....#####....
+...##.....##..
+..#..#..#...#.
+.#...........#
+.#..........#.
+#..#....####..
+#......#......
+#......#......
+#..#....##....
+.#.......#....
+.#..#..#.#....
+..##....#.....
+....####......
+@ applications-science
+pen 6,1 6,6 2,12 2,13 3,14 7,14
+rect 5 1 10 1
+rect 4 10 11 10
+mirror
+@ applications-education
+pen 0,6 8,2 15,6 8,10 0,6
+pen 4,8 4,12 7,13 8,13 11,12 11,8
+pen 14,7 14,11
+@ applications-toys
+pen 1,4 5,4 6,2 9,2 10,4 14,4 14,8 12,9 12,10 14,11 14,14 1,14 1,4
+@ preferences-desktop-accessibility
+ring 8 8 7 1
+rect 7 3 8 4
+rect 4 6 11 6
+rect 7 6 8 9
+pen 7,9 5,12
+pen 8,9 10,12
+@ preferences-desktop-locale
+at 1 1
+...#..........
+#######.......
+.#...#........
+.#...#...##...
+..#.#...#..#..
+...#....#..#..
+..#.#...####..
+##...##.#..#..
+........#..#..
+@ preferences-desktop-font
+at 1 3
+...##.........
+...##.........
+..#..#........
+..#..#...###..
+.#....#.....#.
+.######..####.
+#......##...#.
+#......#.####.
+@ preferences-desktop-wallpaper
+as image-x-generic
+@ preferences-desktop-theme
+as applications-graphics
+@ preferences-system-power
+pen 9,1 3,8 7,8 6,14 12,7 8,7 9,1
+@ emoji-smile
+ring 8 8 7 1
+rect 5 5 5 6
+rect 10 5 10 6
+pen 4,9 6,11 9,11 11,9
+@ emoji-body
+at 1 1
+.....##.......
+...#.##.#.....
+...#.##.#.#...
+...#.##.#.#...
+...#.##.#.#...
+...#.##.#.#...
+.#.########...
+.##.......#...
+..#.......#...
+..#.......#...
+...#......#...
+...#.....#....
+....#####.....
+@ emoji-nature
+pen 2,13 13,2 13,7 11,11 8,13 5,12 3,9 4,5 7,3 13,2
+@ emoji-food
+box 1 5 10 12 1
+pen 11,6 14,6 14,9 11,9
+rect 1 14 11 14
+dot 4,1 3,2 4,3 8,1 7,2 8,3
+@ emoji-travel
+pen 1,11 1,7 3,6 4,3 11,3 12,6 14,7 14,11 1,11
+rect 3 6 12 6
+rect 2 12 4 13
+rect 11 12 13 13
+dot 3,9 12,9
+@ emoji-activities
+ring 8 8 7 1
+pen 7,1 7,14
+pen 2,4 5,7 2,11
+pen 13,4 10,7 13,11
+@ emoji-objects
+pen 5,10 3,7 3,4 5,1 7,1
+rect 5 10 7 10
+rect 6 12 7 12
+rect 7 14 7 14
+mirror
+@ emoji-flags
+rect 2 1 2 14
+pen 3,2 13,2 11,5 13,8 3,8

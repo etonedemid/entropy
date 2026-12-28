@@ -1,0 +1,36 @@
+#!/bin/bash
+# Author: etonedemid
+# What happens when nobody is there.
+#   entropy-idle                              what is set
+#   entropy-idle lock MINUTES|never           lock the screen
+#   entropy-idle screensaver MINUTES|never    show the galaxy
+#   entropy-idle wake locked|open             ask for the password after sleep, or not
+#   entropy-idle is KEY VALUE                 true when that is what is set (the marks in the settings menu)
+set -u
+open=~/.local/state/entropy/open-after-sleep
+export ENTROPY_PATH=${ENTROPY_PATH:-/usr/share/entropy/desktop}
+usage() { sed -n '3,7s/^# *//p' "$0"; exit "$1"; }
+value() {
+  case $1 in
+    wake) if [[ -e $open ]]; then echo open; else echo locked; fi ;;
+    *) local s; s=$(jq -r --arg k "$1" '.idle[$k] // empty' ~/.config/entropy/shell.json 2>/dev/null) || s=""
+       [[ -n $s ]] || s=$(jq -r --arg k "$1" '.idle[$k] // 0' "$ENTROPY_PATH/config/entropy/shell.json")
+       if ((s == 0)); then echo never; else echo $(((s + 59) / 60)); fi ;;
+  esac
+}
+case ${1:-} in
+  "") for k in lock screensaver wake; do printf '%-12s %s\n' $k "$(value $k | sed 's/^[0-9]*$/after & minutes/')"; done ;;
+  is) [[ $# == 3 && $(value "$2") == "$3" ]] ;;
+  lock | screensaver)
+    case ${2:-} in never) s=0 ;; *[!0-9]* | "") usage 2 ;; *) s=$((10#$2 * 60)) ;; esac
+    source entropy-shell-config
+    commit '.idle = ((.idle // {}) + {($k): $s})' --arg k "$1" --argjson s "$s" ;;
+  wake)
+    case ${2:-} in
+      open) mkdir -p "${open%/*}"; : >"$open"; systemctl --user stop entropy-sleep-lock.service ;;
+      locked) rm -f "$open"; systemctl --user start entropy-sleep-lock.service ;;
+      *) usage 2 ;;
+    esac ;;
+  -h | --help) usage 0 ;;
+  *) usage 2 ;;
+esac

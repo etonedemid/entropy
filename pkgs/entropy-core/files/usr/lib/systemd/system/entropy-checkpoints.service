@@ -1,0 +1,13 @@
+[Unit]
+Description=Set up checkpoints of the home and the system
+ConditionPathExists=|!/etc/snapper/configs/home
+ConditionPathExists=|!/etc/snapper/configs/root
+ConditionKernelCommandLine=|entropy.rewind
+RequiresMountsFor=/home
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/entropy/entropy-py reverse setup
+
+[Install]
+WantedBy=multi-user.target

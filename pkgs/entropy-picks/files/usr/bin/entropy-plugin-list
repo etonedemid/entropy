@@ -1,0 +1,7 @@
+#!/usr/bin/entropy-picks
+# entropy:summary=List discovered shell plugins
+# entropy:group=plugin
+# entropy:args=[--json]
+
+# Entropy's own program does this (docs/picks.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-picks "$0" "$@"

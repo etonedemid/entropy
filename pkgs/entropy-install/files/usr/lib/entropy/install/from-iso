@@ -1,0 +1,15 @@
+#!/bin/bash
+# Installs Entropy from inside the Linux that runs now. The ISO carries this file as install.sh at its top:
+#   open (mount) the ISO, then   bash /path/to/it/install.sh              asks what to do
+#                                bash /path/to/it/install.sh beside       or give it entropyos-install's own words
+# It opens the system image next to it, runs the installer from there and closes it again.
+set -euo pipefail
+here=$(dirname "$(readlink -f "$0")")
+[[ $EUID -eq 0 ]] || exec sudo bash "$here/$(basename "$0")" "$@"
+python3 -c 'import sys; sys.exit(sys.version_info < (3, 12))' 2>/dev/null || { echo "This needs Python 3.12 or newer. On Arch and CachyOS: sudo pacman -S python" >&2; exit 1; }
+image=$(find "$here" -maxdepth 4 -type f \( -name '*.sfs' -o -name '*.squashfs' -o -name '*.erofs' \) -printf '%s %p\n' | sort -rn | sed -n '1s/^[0-9]* //p')
+[[ -n $image ]] || { echo "There is no system image next to $here/$(basename "$0")." >&2; exit 1; }
+at=$(mktemp -d /run/entropyos-image.XXXXXX)
+trap 'umount "$at" 2>/dev/null || umount -l "$at"; rmdir "$at"' EXIT
+mount -o ro,loop "$image" "$at"
+"$at/usr/bin/entropyos-install" --image "$image" "$@"

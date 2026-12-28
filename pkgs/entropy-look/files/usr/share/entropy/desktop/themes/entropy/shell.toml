@@ -1,0 +1,135 @@
+# Entropy shell colors: the red start-up log. The shape of things (scraps, meters, reverse video) is in entropy-hud, the
+# sizes are in ~/.config/entropy/shell.toml, so that another theme changes only the colors.
+# Contrast on the boxes: text 7.2:1, dim 3.9:1 (letters here are 20 px bold), pale 15:1.
+
+[hud]
+box        = "#040202"
+text       = "#ff6a60"
+pale       = "#ffe8e0"
+dim        = "#a83c3a"
+faint      = "#5c1f22"
+well       = "#140809"
+focus      = "#ffe8e0"
+focus-text = "#040202"
+hot        = "#e01414"
+hot-text   = "#040202"
+bad        = "#ff4848"
+mark       = "#ff4848"
+
+[bar]
+background       = "#040202"
+background-alpha = 1.0
+text             = "#ff6a60"
+active           = "#ffe8e0"
+
+[hyprland]
+active-border            = "#ffe8e0"
+active-border-foreground = "#040202"
+
+[controls]
+normal-color        = "#ff6a60"
+normal-fill-alpha   = 0.0
+normal-border       = "#5c1f22"
+normal-border-width = 1
+normal-border-alpha = 1.0
+
+hover-cursor-color        = "#ffe8e0"
+hover-cursor-fill-alpha   = 0.16
+hover-cursor-border       = "#ffe8e0"
+hover-cursor-border-width = 1
+hover-cursor-border-alpha = 1.0
+
+focus-color        = "#ffe8e0"
+focus-fill-alpha   = 0.16
+focus-border       = "#ffe8e0"
+focus-border-width = 1
+focus-border-alpha = 1.0
+
+selected-color        = "#ffe8e0"
+selected-fill-alpha   = 0.12
+selected-border       = "#e01414"
+selected-border-width = "0 0 2 0"
+selected-border-alpha = 1.0
+
+pressed-color        = "#e01414"
+pressed-fill-alpha   = 1.0
+selection-color      = "#ffe8e0"
+selection-fill-alpha = 0.35
+
+[popups]
+background       = "#040202"
+background-alpha = 1.0
+text             = "#ff6a60"
+border           = "#040202"
+border-alpha     = 1.0
+border-width     = 0
+
+[tooltip]
+background       = "#ffe8e0"
+background-alpha = 1.0
+text             = "#040202"
+border           = "#ffe8e0"
+border-alpha     = 1.0
+border-width     = 0
+
+[notifications]
+background       = "#040202"
+background-alpha = 1.0
+text             = "#ff6a60"
+border           = "#040202"
+border-alpha     = 1.0
+border-width     = 0
+countdown        = "#e01414"
+
+[menu]
+background                = "#040202"
+background-alpha          = 1.0
+text                      = "#ff6a60"
+border                    = "#040202"
+border-alpha              = 1.0
+border-width              = 0
+scrim                     = "#040202"
+scrim-alpha               = 0.6
+selected-background       = "#ffe8e0"
+selected-background-alpha = 1.0
+selected-text             = "#040202"
+selected-border           = "#ffe8e0"
+selected-border-width     = 0
+selected-border-alpha     = 1.0
+
+[polkit]
+background         = "#040202"
+background-alpha   = 1.0
+text               = "#ff6a60"
+text-error         = "#ff4848"
+border             = "#040202"
+border-width       = 0
+border-error       = "#ff4848"
+border-error-width = 0
+border-alpha       = 1.0
+scrim              = "#040202"
+scrim-alpha        = 0.72
+accent             = "#ffe8e0"
+
+[lock]
+background          = "#040202"
+background-alpha    = 1.0
+text                = "#ffe8e0"
+placeholder         = "#a83c3a"
+text-error          = "#ff4848"
+border              = "#040202"
+border-width        = 0
+border-active       = "#040202"
+border-active-width = 0
+border-error        = "#ff4848"
+border-error-width  = 0
+border-alpha        = 1.0
+selection           = "#ffe8e0"
+selection-alpha     = 0.45
+
+[image-picker]
+text                    = "#ffe8e0"
+selected-border         = "#ffe8e0"
+selected-border-alpha   = 1.0
+unselected-border       = "#5c1f22"
+unselected-border-alpha = 1.0

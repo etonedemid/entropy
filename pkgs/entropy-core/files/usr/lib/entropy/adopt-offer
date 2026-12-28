@@ -1,0 +1,28 @@
+#!/bin/bash
+# Author: etonedemid
+# Once for each installed system, after the first login's questions: what the system next to this one has and this one lacks.
+state=$HOME/.local/state/entropy; me=$(</etc/machine-id)
+[[ ! -e /var/lib/entropy/adopt/brought.json && $(cat "$state/adopt-offered" 2>/dev/null) != "$me" ]] || exit 0
+for _ in {1..100}; do [[ -e $XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/arrived ]] && break; sleep .2; done
+# The big bang comes first. It gives up after two tries, and so does this. Not over in half an hour: the next login, then.
+for i in {0..360}; do
+  [[ -e $state/born || $(cat "$state/bang-tries" 2>/dev/null) -ge 2 || $(</proc/cmdline) == *entropy.nobang* ]] && break
+  ((i < 360)) || exit 0; sleep 5
+done
+while pgrep -u "$UID" -x entropy-cover >/dev/null; do sleep 2; done
+sleep "${ENTROPY_OFFER_AFTER:-8}"
+# Nor over the window that installs what was chosen in it.
+while pgrep -u "$UID" -f 'entropy(-py)? kit add' >/dev/null; do sleep 5; done
+found=$(entropy adopt --json 2>/dev/null) || exit 0
+IFS=$'\t' read -r system all programs < <(jq -r '[.system, .waiting, .programs] | @tsv' <<<"$found")
+((all)) || exit 0
+mkdir -p "$state"; echo "$me" >"$state/adopt-offered"
+things() { if (($1 == 1)); then echo "1 $2"; else echo "$1 $2s"; fi; }
+if ((programs)); then
+  title="$(things "$programs" program) from $system"; text="Not installed here yet."
+  ((all == programs)) || text="And $(things $((all - programs)) thing) of your own: services, tools, settings."
+else
+  title="$(things "$all" thing) from $system"; text="Services, tools, settings of your own."
+fi
+answer=$(notify-send --app-name=Entropy --icon=entropy --transient --hint=boolean:entropy-sticky:true --action=bring="Bring them" --action=later="Later" "$title" "$text")
+[[ $answer != bring ]] || exec uwsm-app -p OOMPolicy=continue -- xdg-terminal-exec --app-id=org.entropy.terminal --title="bring programs over" -e bash -c 'entropy adopt; echo; read -rsn1 -p "> press any key"'

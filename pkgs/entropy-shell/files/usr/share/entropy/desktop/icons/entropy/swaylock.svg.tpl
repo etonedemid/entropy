@@ -1,0 +1,1 @@
+hyprlock.svg.tpl

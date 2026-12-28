@@ -1,0 +1,7 @@
+#!/usr/bin/entropy-net
+# entropy:summary=Show or configure the system DNS provider
+# entropy:args=[Cloudflare|Google|AliDNS|DHCP|Custom]
+# entropy:examples=entropy dns | entropy dns Cloudflare | entropy dns Custom
+
+# Entropy's own program does this (docs/net.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-net "$0" "$@"

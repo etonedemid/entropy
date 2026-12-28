@@ -1,0 +1,7 @@
+#!/usr/bin/entropy-keys
+# entropy:summary=Show or adjust DDC/CI display brightness for a Hyprland monitor.
+# entropy:args=<monitor> [+N%|N%-|N%]
+# entropy:examples=entropy-brightness-display-ddc DP-1 | entropy-brightness-display-ddc DP-1 50%
+
+# Entropy's own program does this (docs/keys.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-keys "$0" "$@"

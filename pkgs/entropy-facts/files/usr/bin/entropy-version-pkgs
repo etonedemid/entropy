@@ -1,0 +1,6 @@
+#!/usr/bin/entropy-facts
+# entropy:summary=Print when system packages were last upgraded
+
+# Entropy's own program does this (docs/facts.md). The line below is for those who start this file with bash.
+# It asks entropy-i18n about.updatedAt, which the check of the catalogs looks for here.
+exec /usr/bin/entropy-facts "$0" "$@"

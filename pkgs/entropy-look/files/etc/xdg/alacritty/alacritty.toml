@@ -1,0 +1,11 @@
+# Read by Alacritty when the home has no alacritty.toml.
+general.import = ["~/.local/state/entropy/current/theme/alacritty.toml"]
+
+[font]
+normal = { family = "Entropy Mono" }
+size = 15
+
+[cursor]
+style = { shape = "Block", blinking = "Always" }
+blink_interval = 530
+blink_timeout = 0

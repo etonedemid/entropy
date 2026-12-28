@@ -1,0 +1,50 @@
+{
+  "name": "entropy-look",
+  "displayName": "Entropy",
+  "description": "Entropy's theme and font, as defaults",
+  "publisher": "entropy",
+  "license": "MIT",
+  "engines": {
+    "vscode": "*"
+  },
+  "categories": [
+    "Themes"
+  ],
+  "contributes": {
+    "themes": [
+      {
+        "id": "Entropy Look",
+        "label": "Entropy Look",
+        "uiTheme": "vs-dark",
+        "path": "./themes/entropy.json"
+      }
+    ],
+    "configurationDefaults": {
+      "workbench.colorTheme": "Entropy Look",
+      "editor.fontFamily": "'Entropy Mono', monospace",
+      "editor.fontSize": 20,
+      "editor.lineHeight": 20,
+      "editor.cursorStyle": "block",
+      "editor.cursorBlinking": "blink",
+      "editor.cursorSmoothCaretAnimation": "off",
+      "editor.smoothScrolling": false,
+      "editor.fontLigatures": false,
+      "editor.roundedSelection": false,
+      "editor.minimap.enabled": false,
+      "terminal.integrated.fontFamily": "'Entropy Mono', monospace",
+      "terminal.integrated.fontSize": 20,
+      "terminal.integrated.cursorBlinking": true,
+      "markdown.preview.fontFamily": "'Entropy Mono', monospace",
+      "markdown.preview.fontSize": 16,
+      "debug.console.fontSize": 16,
+      "workbench.reduceMotion": "on",
+      "workbench.startupEditor": "none",
+      "terminal.integrated.initialHint": false,
+      "workbench.editor.decorations.colors": false,
+      "chat.disableAIFeatures": true,
+      "workbench.secondarySideBar.defaultVisibility": "hidden",
+      "extensions.ignoreRecommendations": true
+    }
+  },
+  "version": "1.0.3521372164"
+}

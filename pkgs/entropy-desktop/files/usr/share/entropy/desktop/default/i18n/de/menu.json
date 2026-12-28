@@ -1,0 +1,167 @@
+{
+  "root": {
+    "label": "Los"
+  },
+  "look": {
+    "label": "Aussehen"
+  },
+  "look.theme": {
+    "label": "Design"
+  },
+  "look.wallpaper": {
+    "label": "Hintergrund"
+  },
+  "look.font": {
+    "label": "Schriftart"
+  },
+  "look.icons": {
+    "label": "Icons"
+  },
+  "look.bar.clock": {
+    "label": "Uhr"
+  },
+  "look.bar.clock.sunday-24h": {
+    "label": "Sonntag 14:30"
+  },
+  "look.bar.clock.sunday-12h": {
+    "label": "Sonntag 2:30 PM"
+  },
+  "look.bar.clock.sunday-seconds-24h": {
+    "label": "Sonntag 14:30:05"
+  },
+  "look.bar.clock.sunday-seconds-12h": {
+    "label": "Sonntag 2:30:05 PM"
+  },
+  "look.bar.clock.time-24h": {
+    "label": "14:30"
+  },
+  "look.bar.clock.time-12h": {
+    "label": "2:30 PM"
+  },
+  "look.bar.clock.date-24h": {
+    "label": "So. 3. Mai 14:30"
+  },
+  "look.bar.clock.date-12h": {
+    "label": "So. 3. Mai 2:30 PM"
+  },
+  "look.bar.clock.week": {
+    "label": "3. Mai KW18 2026"
+  },
+  "look.bar.clock.iso": {
+    "label": "2026-05-03 14:30"
+  },
+  "look.bar.clock.stacked-24h": {
+    "label": "14 — 30"
+  },
+  "look.bar.clock.stacked-12h": {
+    "label": "2 — 30 PM"
+  },
+  "look.bar.clock.stacked-date": {
+    "label": "03. Mai KW18 '26"
+  },
+  "look.bar.clock.stacked-time": {
+    "label": "14 30"
+  },
+  "look.windows": {
+    "label": "Fenster"
+  },
+  "look.windows.opaque": {
+    "label": "Deckende Fenster"
+  },
+  "look.windows.transparent": {
+    "label": "Transparente Fenster"
+  },
+  "look.windows.glassy": {
+    "label": "Glasfenster"
+  },
+  "look.workspaces.windows": {
+    "label": "Schwebend"
+  },
+  "look.workspaces.tiles": {
+    "label": "Kacheln"
+  },
+  "look.workspaces.columns": {
+    "label": "Scrollen"
+  },
+  "programs.browsers": {
+    "label": "Browser"
+  },
+  "programs.editors": {
+    "label": "Editor"
+  },
+  "programs.terminals": {
+    "label": "Terminal"
+  },
+  "programs.games": {
+    "label": "Spiele"
+  },
+  "programs.services": {
+    "label": "Dienst"
+  },
+  "programs.fonts": {
+    "label": "Schriftart"
+  },
+  "settings.network": {
+    "label": "Netzwerk"
+  },
+  "settings.network.name": {
+    "label": "Hostname"
+  },
+  "settings.input-methods": {
+    "label": "Eingabemethoden"
+  },
+  "settings.language": {
+    "label": "Sprache"
+  },
+  "settings.region.timezone": {
+    "label": "Zeitzone"
+  },
+  "settings.region.formats": {
+    "label": "Formate"
+  },
+  "settings.plugins": {
+    "label": "Plugins"
+  },
+  "settings.security": {
+    "label": "Sicherheit"
+  },
+  "settings.git": {
+    "label": "Git"
+  },
+  "capture.screenshot": {
+    "label": "Screenshot"
+  },
+  "capture.record.silent": {
+    "label": "Ohne Audio"
+  },
+  "capture.record.microphone": {
+    "label": "Mit Desktop- + Mikrofon-Audio"
+  },
+  "capture.record.camera": {
+    "label": "Mit Desktop- + Mikrofon-Audio + Webcam"
+  },
+  "tools.emoji": {
+    "label": "Emoji"
+  },
+  "tools.send.clipboard": {
+    "label": "Zwischenablage"
+  },
+  "tools.send.file": {
+    "label": "Datei"
+  },
+  "help.keys": {
+    "label": "Tastenkürzel"
+  },
+  "help.about": {
+    "label": "Über"
+  },
+  "leave.lock": {
+    "label": "Sperren"
+  },
+  "leave.hibernate": {
+    "label": "Ruhezustand"
+  },
+  "leave.screensaver": {
+    "label": "Bildschirmschoner"
+  }
+}

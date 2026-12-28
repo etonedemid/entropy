@@ -1,0 +1,10 @@
+# Author: etonedemid
+[Unit]
+Description=Look for updates when it is time
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/entropy/entropy-updater tick
+# 3: it has other work just now.
+SuccessExitStatus=3
+UMask=0077

@@ -1,0 +1,12 @@
+# Author: etonedemid
+# The live desktop and the installer.
+pkgname=entropy-install
+pkgver=1.0
+pkgrel=4
+pkgdesc="Entropy live desktop and installer: beside another system, or on a whole disk"
+arch=(any)
+license=(MIT)
+depends=(python bash btrfs-progs dosfstools squashfs-tools util-linux entropy-boot)
+package() {
+  cp -a --no-preserve=ownership "$startdir/files/." "$pkgdir/"
+}

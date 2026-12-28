@@ -1,0 +1,9 @@
+#!/usr/bin/entropy-picks
+# entropy:group=transcode
+# entropy:name=
+# entropy:summary=Transcode pictures and videos for sharing
+# entropy:args=[--path path] [input] [format] [resolution]
+# entropy:examples=entropy transcode|entropy transcode --path ~/Downloads|entropy transcode ~/Videos/demo.mov mp4 1080p|entropy transcode ~/Pictures/background.heic jpg medium
+
+# Entropy's own program does this (docs/picks.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-picks "$0" "$@"

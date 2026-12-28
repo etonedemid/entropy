@@ -1,0 +1,44 @@
+# Author: etonedemid
+# Identity, the entropy command, the GPU warden and the rules agents follow.
+pkgname=entropy-core
+pkgver=1.0
+pkgrel=19
+pkgdesc="Entropy core: identity, the entropy command, checkpoints, the GPU warden"
+arch=(x86_64)
+license=(MIT)
+depends=(python bash snapper btrfs-progs gum fzf jq efibootmgr fakeroot util-linux acl pacman-contrib)
+backup=(etc/entropy/checkpoints.conf)
+options=(!debug)
+build() {
+  # The builder compiles for this computer's processor; the packages have to run on others. -fhardened: fortify, stack and
+  # control flow protection, position independence, full relro. Its warning goes: the builder sets some of these itself.
+  CFLAGS="${CFLAGS//-march=native/-march=x86-64-v3} -O2 -fhardened -Wno-hardened"
+  CXXFLAGS="${CXXFLAGS//-march=native/-march=x86-64-v3} -O2 -fhardened -Wno-hardened"
+  cd "$startdir/src"
+  local lib=/src/pkgs/lib; [[ -d $lib ]] || lib=$startdir/../lib
+  local flags="$CXXFLAGS -std=c++23 -Wall -Wextra -Wconversion -Wshadow -Wnon-virtual-dtor -Werror -I$lib"
+  g++ $flags -o entropyd entropyd.cpp card.cpp games.cpp agents.cpp guard.cpp $LDFLAGS -ldl
+  # Claude Code runs this at every step: it loads nothing but itself.
+  g++ $flags -static-pie -o agents-hook agents-hook.cpp $LDFLAGS
+  # The entropy command: the quick words, and a way to the Python modules for the rest. Its texts are cut out of those.
+  g++ $flags -static-pie -o entropy command/*.cpp reverse/*.cpp $LDFLAGS
+  # The updater behind the window (docs/updater.md), and the one step it takes to root.
+  g++ $flags -static-pie -o entropy-updater updater/main.cpp updater/service.cpp $LDFLAGS
+  g++ $flags -static-pie -o entropy-update-start updater/start.cpp $LDFLAGS
+  # A home with the names of before, moved to our names at the first sign-in, and back (docs/omarchy.md).
+  g++ $flags -static-pie -o entropy-move-home home/*.cpp $LDFLAGS
+  # Units with heavy work run it first: they wait while a game runs.
+  g++ $flags -static-pie -o after-game after-game.cpp $LDFLAGS
+}
+package() {
+  cp -a --no-preserve=ownership "$startdir/files/." "$pkgdir/"
+  install -Dm755 -t "$pkgdir/usr/lib/entropy" "$startdir/src/"{entropyd,agents-hook,entropy-updater,entropy-update-start,entropy-move-home,after-game}
+  install -Dm755 "$startdir/src/entropy" "$pkgdir/usr/lib/entropy/entropy-command"
+  mkdir -p "$pkgdir/usr/bin"
+  ln -s ../lib/entropy/entropy-command "$pkgdir/usr/bin/entropy-command"
+  ln -s entropy-command "$pkgdir/usr/bin/entropy"
+  if [[ -f /src/entropy.conf ]]; then sed '/omarchy/Id' /src/entropy.conf >"$pkgdir/usr/share/entropy/entropy.conf"; chmod 644 "$pkgdir/usr/share/entropy/entropy.conf"; fi
+  # Compiled once here, because the person who runs it cannot write next to it.
+  find "$pkgdir" -name __pycache__ -prune -exec rm -rf {} +
+  python -m compileall -q -s "$pkgdir" -p / "$pkgdir/usr/lib/entropy/entropy"
+}

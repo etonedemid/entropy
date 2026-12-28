@@ -1,0 +1,6 @@
+#!/usr/bin/entropy-start
+# entropy:summary=Launch a TUI or focus an existing terminal window for it
+# entropy:args=[--app-id=<app-id>] <command> [args...]
+
+# Entropy's own program does this (docs/start.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-start "$0" "$@"

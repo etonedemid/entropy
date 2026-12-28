@@ -1,0 +1,167 @@
+{
+  "root": {
+    "label": "Vés"
+  },
+  "look": {
+    "label": "Aparença"
+  },
+  "look.theme": {
+    "label": "Tema"
+  },
+  "look.wallpaper": {
+    "label": "Fons"
+  },
+  "look.font": {
+    "label": "Tipus de lletra"
+  },
+  "look.icons": {
+    "label": "Icones"
+  },
+  "look.bar.clock": {
+    "label": "Rellotge"
+  },
+  "look.bar.clock.sunday-24h": {
+    "label": "Diumenge 14:30"
+  },
+  "look.bar.clock.sunday-12h": {
+    "label": "Diumenge 2:30 PM"
+  },
+  "look.bar.clock.sunday-seconds-24h": {
+    "label": "Diumenge 14:30:05"
+  },
+  "look.bar.clock.sunday-seconds-12h": {
+    "label": "Diumenge 2:30:05 PM"
+  },
+  "look.bar.clock.time-24h": {
+    "label": "14:30"
+  },
+  "look.bar.clock.time-12h": {
+    "label": "2:30 PM"
+  },
+  "look.bar.clock.date-24h": {
+    "label": "Dg 3 de maig 14:30"
+  },
+  "look.bar.clock.date-12h": {
+    "label": "Dg 3 de maig 2:30 PM"
+  },
+  "look.bar.clock.week": {
+    "label": "3 de maig S18 2026"
+  },
+  "look.bar.clock.iso": {
+    "label": "2026-05-03 14:30"
+  },
+  "look.bar.clock.stacked-24h": {
+    "label": "14 — 30"
+  },
+  "look.bar.clock.stacked-12h": {
+    "label": "2 — 30 PM"
+  },
+  "look.bar.clock.stacked-date": {
+    "label": "03 de maig S18 '26"
+  },
+  "look.bar.clock.stacked-time": {
+    "label": "14 30"
+  },
+  "look.windows": {
+    "label": "Finestres"
+  },
+  "look.windows.opaque": {
+    "label": "Finestres opaques"
+  },
+  "look.windows.transparent": {
+    "label": "Finestres transparents"
+  },
+  "look.windows.glassy": {
+    "label": "Finestres de vidre"
+  },
+  "look.workspaces.windows": {
+    "label": "Flotant"
+  },
+  "look.workspaces.tiles": {
+    "label": "Mosaic"
+  },
+  "look.workspaces.columns": {
+    "label": "Desplaçament"
+  },
+  "programs.browsers": {
+    "label": "Navegador"
+  },
+  "programs.editors": {
+    "label": "Editor"
+  },
+  "programs.terminals": {
+    "label": "Terminal"
+  },
+  "programs.games": {
+    "label": "Jocs"
+  },
+  "programs.services": {
+    "label": "Servei"
+  },
+  "programs.fonts": {
+    "label": "Tipus de lletra"
+  },
+  "settings.network": {
+    "label": "Xarxa"
+  },
+  "settings.network.name": {
+    "label": "Nom de l'amfitrió"
+  },
+  "settings.input-methods": {
+    "label": "Mètodes d'entrada"
+  },
+  "settings.language": {
+    "label": "Idioma"
+  },
+  "settings.region.timezone": {
+    "label": "Zona horària"
+  },
+  "settings.region.formats": {
+    "label": "Formats"
+  },
+  "settings.plugins": {
+    "label": "Complements"
+  },
+  "settings.security": {
+    "label": "Seguretat"
+  },
+  "settings.git": {
+    "label": "Git"
+  },
+  "capture.screenshot": {
+    "label": "Captura de pantalla"
+  },
+  "capture.record.silent": {
+    "label": "Sense àudio"
+  },
+  "capture.record.microphone": {
+    "label": "Amb àudio d'escriptori + micròfon"
+  },
+  "capture.record.camera": {
+    "label": "Amb àudio d'escriptori + micròfon + webcam"
+  },
+  "tools.emoji": {
+    "label": "Emoji"
+  },
+  "tools.send.clipboard": {
+    "label": "Porta-retalls"
+  },
+  "tools.send.file": {
+    "label": "Fitxer"
+  },
+  "help.keys": {
+    "label": "Dreceres de teclat"
+  },
+  "help.about": {
+    "label": "Quant a"
+  },
+  "leave.lock": {
+    "label": "Bloqueja"
+  },
+  "leave.hibernate": {
+    "label": "Hiberna"
+  },
+  "leave.screensaver": {
+    "label": "Salvapantalles"
+  }
+}

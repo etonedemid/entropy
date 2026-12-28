@@ -1,0 +1,7 @@
+#!/usr/bin/entropy-theme
+# entropy:summary=Ask terminals and GTK apps for blur behind them while windows are glassy
+# entropy:args=[theme-dir]
+# entropy:hidden=true
+
+# Entropy's own program does this (docs/theme.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-theme "$0" "$@"

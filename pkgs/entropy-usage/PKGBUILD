@@ -1,0 +1,25 @@
+# Author: etonedemid
+# What the bar's agents widget shows, collected by one program in place of many scripts (docs/usage.md).
+pkgname=entropy-usage
+pkgver=1.0
+pkgrel=3
+pkgdesc="Entropy usage: what the AI agents of this computer used, and their limits"
+arch=(x86_64)
+license=(MIT)
+# The tools that are here are read by their scripts, on Python.
+depends=(glibc libstdc++ libgcc sqlite zstd curl bash jq python entropy-theme)
+optdepends=('libsecret: the Antigravity sign-in in the keyring')
+options=(!debug)
+build() {
+  # Not static as the programs a key starts: it runs every few minutes, and there is no static SQLite.
+  CXXFLAGS="${CXXFLAGS//-march=native/-march=x86-64-v3} -O2 -fhardened -Wno-hardened"
+  cd "$startdir/src"
+  local lib=/src/pkgs/lib; [[ -d $lib ]] || lib=$startdir/../lib
+  g++ $CXXFLAGS -std=c++23 -Wall -Wextra -Wconversion -Wshadow -Wnon-virtual-dtor -Werror -I"$lib" -pie -o entropy-usage *.cpp $LDFLAGS -lsqlite3 -lzstd
+}
+package() {
+  cp -a --no-preserve=ownership "$startdir/files/." "$pkgdir/"
+  install -Dm755 -t "$pkgdir/usr/lib/entropy" "$startdir/src/entropy-usage"
+  mkdir -p "$pkgdir/usr/bin"
+  ln -s ../lib/entropy/entropy-usage "$pkgdir/usr/bin/entropy-usage"
+}

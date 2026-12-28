@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "entropy.about",
+  "name": "About",
+  "version": "1.0.0",
+  "author": "etonedemid",
+  "description": "The system and the computer it runs on",
+  "kinds": ["panel"],
+  "entryPoints": { "panel": "About.qml" }
+}

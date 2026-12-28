@@ -1,0 +1,167 @@
+{
+  "root": {
+    "label": "Kreni"
+  },
+  "look": {
+    "label": "Izgled"
+  },
+  "look.theme": {
+    "label": "Tema"
+  },
+  "look.wallpaper": {
+    "label": "Pozadina"
+  },
+  "look.font": {
+    "label": "Font"
+  },
+  "look.icons": {
+    "label": "Ikone"
+  },
+  "look.bar.clock": {
+    "label": "Sat"
+  },
+  "look.bar.clock.sunday-24h": {
+    "label": "Nedjelja 14:30"
+  },
+  "look.bar.clock.sunday-12h": {
+    "label": "Nedjelja 2:30 PM"
+  },
+  "look.bar.clock.sunday-seconds-24h": {
+    "label": "Nedjelja 14:30:05"
+  },
+  "look.bar.clock.sunday-seconds-12h": {
+    "label": "Nedjelja 2:30:05 PM"
+  },
+  "look.bar.clock.time-24h": {
+    "label": "14:30"
+  },
+  "look.bar.clock.time-12h": {
+    "label": "2:30 PM"
+  },
+  "look.bar.clock.date-24h": {
+    "label": "Ned 3. svi 14:30"
+  },
+  "look.bar.clock.date-12h": {
+    "label": "Ned 3. svi 2:30 PM"
+  },
+  "look.bar.clock.week": {
+    "label": "3. svi T18 2026"
+  },
+  "look.bar.clock.iso": {
+    "label": "2026-05-03 14:30"
+  },
+  "look.bar.clock.stacked-24h": {
+    "label": "14 — 30"
+  },
+  "look.bar.clock.stacked-12h": {
+    "label": "2 — 30 PM"
+  },
+  "look.bar.clock.stacked-date": {
+    "label": "03. svi T18 '26"
+  },
+  "look.bar.clock.stacked-time": {
+    "label": "14 30"
+  },
+  "look.windows": {
+    "label": "Prozori"
+  },
+  "look.windows.opaque": {
+    "label": "Neprozirni prozori"
+  },
+  "look.windows.transparent": {
+    "label": "Prozirni prozori"
+  },
+  "look.windows.glassy": {
+    "label": "Stakleni prozori"
+  },
+  "look.workspaces.windows": {
+    "label": "Plutanje"
+  },
+  "look.workspaces.tiles": {
+    "label": "Popločavanje"
+  },
+  "look.workspaces.columns": {
+    "label": "Pomicanje"
+  },
+  "programs.browsers": {
+    "label": "Preglednik"
+  },
+  "programs.editors": {
+    "label": "Uređivač"
+  },
+  "programs.terminals": {
+    "label": "Terminal"
+  },
+  "programs.games": {
+    "label": "Igre"
+  },
+  "programs.services": {
+    "label": "Usluga"
+  },
+  "programs.fonts": {
+    "label": "Font"
+  },
+  "settings.network": {
+    "label": "Mreža"
+  },
+  "settings.network.name": {
+    "label": "Ime računala"
+  },
+  "settings.input-methods": {
+    "label": "Metode unosa"
+  },
+  "settings.language": {
+    "label": "Jezik"
+  },
+  "settings.region.timezone": {
+    "label": "Vremenska zona"
+  },
+  "settings.region.formats": {
+    "label": "Formati"
+  },
+  "settings.plugins": {
+    "label": "Dodaci"
+  },
+  "settings.security": {
+    "label": "Sigurnost"
+  },
+  "settings.git": {
+    "label": "Git"
+  },
+  "capture.screenshot": {
+    "label": "Snimka zaslona"
+  },
+  "capture.record.silent": {
+    "label": "Bez zvuka"
+  },
+  "capture.record.microphone": {
+    "label": "Sa zvukom radne površine + mikrofona"
+  },
+  "capture.record.camera": {
+    "label": "Sa zvukom radne površine + mikrofona + web-kamera"
+  },
+  "tools.emoji": {
+    "label": "Emoji"
+  },
+  "tools.send.clipboard": {
+    "label": "Međuspremnik"
+  },
+  "tools.send.file": {
+    "label": "Datoteka"
+  },
+  "help.keys": {
+    "label": "Prečaci"
+  },
+  "help.about": {
+    "label": "O programu"
+  },
+  "leave.lock": {
+    "label": "Zaključaj"
+  },
+  "leave.hibernate": {
+    "label": "Hibernacija"
+  },
+  "leave.screensaver": {
+    "label": "Čuvar zaslona"
+  }
+}

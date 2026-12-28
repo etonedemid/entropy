@@ -1,0 +1,10 @@
+#!/bin/sh
+# Steam in Entropy's look: a helper beside it puts our style sheet into its windows (docs/steam.md). Whatever happens to
+# the helper, the last line starts Steam. Plain: ENTROPY_PLAIN_CLIENTS=1 steam, or for good: entropy-clients steam off.
+# A Steam that already runs only gets the words handed to it (steam:// links).
+if reason=$(/usr/lib/entropy/clients/steam why 2>/dev/null) && [ -z "$reason" ] &&
+   ! { read -r pid < "$HOME/.steam/steam.pid" && read -r name < "/proc/$pid/comm" && [ "$name" = steam ]; } 2>/dev/null; then
+  port=$(timeout 3 /usr/lib/entropy/steam/look ready $$ 2>/dev/null)
+  case $port in '' | *[!0-9]*) ;; *) set -- -cef-enable-debugging -devtools-port "$port" "$@" ;; esac
+fi
+exec /usr/lib/steam/steam "$@"

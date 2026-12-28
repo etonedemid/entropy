@@ -1,0 +1,32 @@
+#!/bin/bash
+# build [SOURCES [FOLDER]]   makes the title bars for the Hyprland that is installed, and notes which one that is
+# build --hook               the same from pacman: only when the two no longer fit, and never in the way of an upgrade
+# The plugin reaches into Hyprland's insides, so it serves one exact version. 21-titlebars.lua loads it only when the note
+# (built-for) names the Hyprland that runs.
+set -uo pipefail
+home=/usr/lib/entropy/windows log=/var/log/entropy-windows.log hook=
+fits=$(sed -nE 's/^#define (GIT_COMMIT_HASH|[A-Z]+_VERSION) +"(.*)"$/\2/p' /usr/include/hyprland/src/version.h 2>/dev/null | paste -sd' ')
+if [[ ${1:-} == --hook ]]; then
+  hook=1; shift
+  [[ $fits != "$(head -1 "$home/built-for" 2>/dev/null)" ]] || exit 0
+fi
+src=${1:-/usr/src/entropy-windows} out=${2:-$home}
+
+compile() {
+  export PKG_CONFIG_PATH=/usr/share/pkgconfig
+  local flags libs
+  flags=$(pkg-config --cflags hyprland pangocairo lua) && libs=$(pkg-config --libs pangocairo xcb) || return 1
+  # Unique symbols would keep the plugin in memory after it is unloaded.
+  nice -n 10 g++ -std=c++26 -O2 -fhardened -fPIC -shared -Wl,-z,relro,-z,now -fno-gnu-unique -s -w $flags "$src/all.cpp" -o "$out/.new.so" $libs
+}
+
+rm -f -- "${out:?}/built-for"
+if said=$(compile 2>&1); then
+  chmod 755 "$out/.new.so"; mv -f "$out/.new.so" "$out/entropy-windows.so"
+  printf '%s\n%s\n' "$fits" "$(date +%s)" >"$out/built-for"
+  exit 0
+fi
+rm -f -- "${out:?}/.new.so"
+[[ -n $hook ]] || { printf '%s\n' "$said" >&2; exit 1; }
+printf '%s\n' "$said" >"$log" 2>/dev/null
+echo "entropy: no title bars for this Hyprland, see $log. Super and the mouse still move windows."

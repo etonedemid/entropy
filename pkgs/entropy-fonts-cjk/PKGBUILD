@@ -1,0 +1,27 @@
+# Author: etonedemid
+# Chinese, Japanese and Korean letters: Noto's variable fonts, one file for all weights. Arch's package has a file for each and is 300 MB.
+pkgname=entropy-fonts-cjk
+pkgver=2.004
+pkgrel=1
+pkgdesc="Noto fonts for Chinese, Japanese and Korean, with all weights in one file"
+arch=(any)
+url="https://github.com/notofonts/noto-cjk"
+license=(OFL-1.1)
+provides=(noto-fonts-cjk noto-fonts-cjk-vf)
+conflicts=(noto-fonts-cjk noto-fonts-cjk-vf)
+replaces=(noto-fonts-cjk-vf)
+options=(!debug)
+_raw=https://raw.githubusercontent.com/notofonts/noto-cjk
+source=("$_raw/Sans2.004/Sans/Variable/OTC/NotoSansCJK-VF.otf.ttc"
+        "$_raw/Sans2.004/Sans/Variable/OTC/NotoSansMonoCJK-VF.otf.ttc"
+        "$_raw/Serif2.003/Serif/Variable/OTC/NotoSerifCJK-VF.otf.ttc"
+        "LICENSE.noto-cjk::$_raw/Sans2.004/LICENSE")
+sha256sums=(d3d8256cdec8dbcb3552284bc6b20c734dd60c2ee9df83b5758e34807c4bac32
+            3a73c225abcfd5742ab84e613b427fb5b40c9e59b70fe3d1683f9b1da96568a0
+            24720ea76c8b13e822059d155cefb0f9f6be1cfdee1e2bb67b61c96067de42c9
+            6a73f9541c2de74158c0e7cf6b0a58ef774f5a780bf191f2d7ec9cc53efe2bf2)
+package() {
+  cp -a --no-preserve=ownership "$startdir/files/." "$pkgdir/"
+  install -Dm644 -t "$pkgdir/usr/share/fonts/noto-cjk" ./*.ttc
+  install -Dm644 LICENSE.noto-cjk "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

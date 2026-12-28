@@ -1,0 +1,10 @@
+title = "Windows programs"
+about = "build programs for Windows, run them with Wine, or keep a whole Windows in a virtual machine"
+packages = ["llvm-mingw", "mingw-w64-gcc", "msitools", "wine-cachyos", "winetricks",
+  "qemu-desktop", "virt-manager", "libvirt", "dnsmasq", "edk2-ovmf", "swtpm", "virtiofsd"]
+aur = ["xwin", "virtio-win"]
+services = ["libvirtd.socket"]
+groups = ["libvirt"]
+notes = """
+xwin fetches Microsoft's own headers and libraries for clang-cl: xwin --accept-license splat --output ~/.xwin
+Log in again before you start Virtual Machine Manager, so that your account may use it."""

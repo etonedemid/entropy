@@ -1,0 +1,17 @@
+# Author: etonedemid
+# Windows as things on a desk: title bars and dragging for Hyprland, as a plugin that fits exactly the one installed.
+pkgname=entropy-windows
+pkgver=1.0
+pkgrel=9
+pkgdesc="Entropy windows: title bars, dragging, snapping to the screen's edges"
+arch=(x86_64)
+license=(MIT)
+depends=(hyprland cairo pango lua gcc pkgconf entropy-core entropy-theme)
+options=(!debug)
+build() { "$startdir/files/usr/lib/entropy/windows/build" "$startdir/src" "$srcdir"; }   # $srcdir is $startdir/src
+package() {
+  cp -a --no-preserve=ownership "$startdir/files/." "$pkgdir/"
+  install -Dm755 -t "$pkgdir/usr/lib/entropy/windows" "$srcdir/entropy-windows.so"
+  install -Dm644 -t "$pkgdir/usr/lib/entropy/windows" "$srcdir/built-for"
+  install -Dm644 -t "$pkgdir/usr/src/entropy-windows" "$startdir"/src/*.{cpp,hpp}
+}

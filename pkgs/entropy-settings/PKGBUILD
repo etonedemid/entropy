@@ -1,0 +1,24 @@
+# Author: etonedemid
+# What the settings, the bar's menus and the start menu change, in one program in place of 21 scripts (docs/settings.md).
+pkgname=entropy-settings
+pkgver=1.0
+pkgrel=4
+pkgdesc="Entropy settings: the bar and dock in shell.json, fonts, language, weather and the pickers of themes"
+arch=(x86_64)
+license=(MIT)
+# The rest is for the parts that stay their own programs.
+depends=(glibc entropy-theme entropy-keys bash curl jq fontconfig)
+optdepends=('imagemagick: the text color of a see-through bar')
+options=(!debug)
+build() {
+  # As entropy-keys: hardened, and static, because it starts at keys and clicks.
+  CXXFLAGS="${CXXFLAGS//-march=native/-march=x86-64-v3} -O2 -fhardened -Wno-hardened"
+  cd "$startdir/src"
+  local lib=/src/pkgs/lib; [[ -d $lib ]] || lib=$startdir/../lib
+  g++ $CXXFLAGS -std=c++23 -Wall -Wextra -Wconversion -Wshadow -Wnon-virtual-dtor -Werror -ffp-contract=off -I"$lib" -static-pie -o entropy-settings *.cpp $LDFLAGS
+}
+package() {
+  cp -a --no-preserve=ownership "$startdir/files/." "$pkgdir/"
+  install -Dm755 -t "$pkgdir/usr/lib/entropy" "$startdir/src/entropy-settings"
+  install -d "$pkgdir/usr/bin"; ln -s ../lib/entropy/entropy-settings "$pkgdir/usr/bin/entropy-settings"
+}

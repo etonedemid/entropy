@@ -1,0 +1,11 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = entropy-desktop
+
+[Action]
+Description = Pausing Hyprland config auto-reload for Entropy settings update...
+When = PreTransaction
+Depends = entropy-desktop
+Exec = /usr/bin/entropy-hyprland-reload-guard pause

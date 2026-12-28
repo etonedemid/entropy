@@ -1,0 +1,31 @@
+#!/bin/bash
+# The colors of the current theme, as the shell sees them (Hud.qml): [hud] in its shell.toml, else made from its colors.toml,
+# else Entropy's.    colors         name=rrggbb ...  on one line, for look.so
+#                    colors css     the first lines of the theme
+dir=${ENTROPY_THEME_DIR:-$HOME/.local/state/entropy/current/theme}
+files=(); for f in "$dir/colors.toml" "$dir/shell.toml"; do [[ -r $f ]] && files+=("$f"); done
+awk -v css="${1:-}" '
+  function hex(s) { return tolower(substr(s, 1, 7)) ~ /^#[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]$/ ? tolower(substr(s, 2, 6)) : "" }
+  function part(c, i) { return index("0123456789abcdef", substr(c, 2 * i + 1, 1)) * 16 + index("0123456789abcdef", substr(c, 2 * i + 2, 1)) - 17 }
+  function mix(a, b, t,  i, s) { for (i = 0; i < 3; i++) s = s sprintf("%02x", part(a, i) * (1 - t) + part(b, i) * t + 0.5); return s }
+  function take(k, d) { return ("hud." k) in v ? v["hud." k] : d }
+  /^[ \t]*\[/ { gsub(/[][ \t]/, ""); at = $0 "."; next }
+  FNR == 1 { at = "" }
+  /^[ \t]*[a-z_-]+[ \t]*=/ { k = $0; sub(/[ \t]*=.*/, "", k); sub(/^[ \t]*/, "", k); s = $0; sub(/^[^=]*=[ \t]*"?/, "", s); h6 = hex(s); if (h6 != "") v[at k] = h6 }
+  END {
+    own = ("hud.box" in v) || !("background" in v)
+    if (own) split("040202 ff6a60 ffe8e0 a83c3a 5c1f22 140809 e01414 ff4848", d, " ")
+    else {
+      d[1] = mix(v["background"], "000000", 0.375); d[3] = ("foreground" in v) ? v["foreground"] : "ffe8e0"; d[2] = ("popups.text" in v) ? v["popups.text"] : d[3]
+      d[4] = mix(d[2], d[1], 0.4); d[5] = mix(d[2], d[1], 0.65); d[6] = mix(d[1], d[2], 0.07); d[7] = ("accent" in v) ? v["accent"] : d[2]; d[8] = ("red" in v) ? v["red"] : d[7]
+    }
+    n = split("box text pale dim faint well hot bad", name, " "); for (i = 1; i <= n; i++) c[name[i]] = take(name[i], d[i])
+    m = split("orange=e8602c yellow=e0a040 green=8fb35a cyan=4fb8b0 blue=7085c8 magenta=c8508a", hue, " ")
+    for (i = 1; i <= m; i++) { split(hue[i], h, "="); name[++n] = h[1]; c[h[1]] = (h[1] in v) ? v[h[1]] : h[2] }
+    if (css == "") { for (i = 1; i <= n; i++) printf("%s%s=%s", (i > 1 ? " " : ""), name[i], c[name[i]]); print ""; exit }
+    print "/**\n * @name entropy\n * @author etonedemid\n * @description The red start-up log. Made by /usr/lib/entropy/discord/colors, do not edit.\n */\n:root {"
+    for (i = 1; i <= n; i++) printf "  --e-%s: #%sfe;\n", name[i], c[name[i]]
+    # the last two digits are orders for the drawing programs, see ink.wgsl
+    printf "  --e-off: #%sfd; --e-on: #%sfc; --e-none: #000000fb; --e-rest: #%sfa; --e-full: #%sf9; --e-over: #%sf8; --e-dash: #%sf7; --e-veil: #%sf6; --e-mark: #%sf5; --e-section: #%sf3; --e-tag: #%sf2;\n", c["text"], c["pale"], c["faint"], c["pale"], c["well"], c["faint"], c["box"], c["pale"], c["text"], c["hot"]
+    print "  --radius-scale: 0;\n}"
+  }' "${files[@]:-/dev/null}"

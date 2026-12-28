@@ -1,0 +1,14 @@
+#!/usr/bin/entropy-settings
+# entropy:summary=Configure the app dock
+# entropy:group=dock
+# entropy:subcommand=position [top|bottom|left|right] — Set the dock position, or print it when given none
+# entropy:subcommand=visibility [always|first-app|hidden|off] — Keep the dock out always, until the workspace has a window, or only while the pointer is at its edge, or turn it off; prints the setting when given none
+# entropy:subcommand=background [auto|glassy|none] — Stand the dock's icons on a glassy shelf that blurs what is behind it: once the workspace has a window, always, or never; prints the setting when given none
+# entropy:subcommand=pinned [<desktop-id>...] — Set the pinned apps in dock order, or print them
+# entropy:subcommand=pin <desktop-id> — Keep an app in the dock
+# entropy:subcommand=unpin <desktop-id> — Remove an app from the dock
+# entropy:subcommand=defaults — Restore the default dock settings and pinned apps
+# entropy:examples=entropy dock position left | entropy dock visibility always | entropy dock pin org.kde.dolphin
+
+# Entropy's own program does this (docs/settings.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-settings "$0" "$@"

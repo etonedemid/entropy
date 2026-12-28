@@ -1,0 +1,1 @@
+ai-elementlabs.lmbionic.svg.tpl

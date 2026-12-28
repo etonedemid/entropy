@@ -1,0 +1,8 @@
+#!/usr/bin/entropy-net
+# entropy:summary=Manage Wi-Fi power save on verified radios based on AC/battery power
+# entropy:group=network
+# entropy:hidden=true
+# entropy:args=[auto|on|off] [iface]
+
+# Entropy's own program does this (docs/net.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-net "$0" "$@"

@@ -1,0 +1,5 @@
+#!/usr/bin/entropy-theme
+# entropy:summary=Reload supported terminal emulators after config changes
+
+# Entropy's own program does this (docs/theme.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-theme "$0" "$@"

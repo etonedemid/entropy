@@ -1,0 +1,10 @@
+#!/bin/bash
+
+# entropy:summary=Launch or focus Spotify, or its page in the browser where it is not installed.
+
+if [[ -x /usr/bin/spotify ]]; then
+  exec entropy-launch-or-focus spotify "uwsm-app -- /usr/bin/spotify"
+else
+  # Entropy: a page opens in the browser, not in a window that looks like an app.
+  exec entropy-launch-browser https://open.spotify.com/
+fi

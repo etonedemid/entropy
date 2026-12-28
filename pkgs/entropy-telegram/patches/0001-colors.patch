@@ -1,0 +1,128 @@
+--- a/Telegram/lib_ui/CMakeLists.txt
++++ b/Telegram/lib_ui/CMakeLists.txt
+@@ -45,6 +45,9 @@
+     ui/dpr/dpr_icon.cpp
+     ui/dpr/dpr_icon.h
+     ui/dpr/dpr_image.h
++    ui/entropy.cpp
++    ui/entropy.h
++    ui/entropy_palette.inc
+     ui/effects/animation_value.cpp
+     ui/effects/animation_value.h
+     ui/effects/animation_value_f.h
+--- a/Telegram/lib_ui/ui/style/style_core.cpp
++++ b/Telegram/lib_ui/ui/style/style_core.cpp
+@@ -8,6 +8,8 @@
+ 
+ #include "ui/effects/animation_value.h"
+ #include "ui/painter.h"
++#include "ui/entropy.h"
++#include "ui/style/style_core_palette.h"
+ #include "styles/style_basic.h"
+ #include "styles/palette.h"
+ 
+@@ -63,6 +65,9 @@
+ void StartManager(int scale) {
+ 	internal::RegisterFontFamily("Open Sans");
+ 	internal::StartModules(scale);
++	if (Entropy::Active()) {
++		main_palette::Cover(&Entropy::PaintPalette);
++	}
+ }
+ 
+ void StopManager() {
+--- a/Telegram/lib_ui/ui/style/style_core_palette.cpp
++++ b/Telegram/lib_ui/ui/style/style_core_palette.cpp
+@@ -302,16 +302,37 @@
+ 	return const_cast<palette&>(*get());
+ }
+ 
++std::unique_ptr<palette> Theirs; // set while our colors cover the theme
++
++palette &Target() {
++	return Theirs ? *Theirs : GetMutable();
++}
++
++void Changed() {
++	if (!Theirs) {
++		style::internal::ResetIcons();
++	}
++}
++
+ } // namespace
+ 
++void Cover(void (*paint)(palette &)) {
++	InvalidateMainOverride();
++	auto kept = std::make_unique<palette>();
++	*kept = *get();
++	paint(GetMutable());
++	Theirs = std::move(kept);
++	style::internal::ResetIcons();
++}
++
+ QByteArray save() {
+-	return GetMutable().save();
++	return Target().save();
+ }
+ 
+ bool load(const QByteArray &cache) {
+ 	InvalidateMainOverride();
+-	if (GetMutable().load(cache)) {
+-		style::internal::ResetIcons();
++	if (Target().load(cache)) {
++		Changed();
+ 		return true;
+ 	}
+ 	return false;
+@@ -319,30 +340,30 @@
+ 
+ palette::SetResult setColor(QLatin1String name, uchar r, uchar g, uchar b, uchar a) {
+ 	InvalidateMainOverride();
+-	return GetMutable().setColor(name, r, g, b, a);
++	return Target().setColor(name, r, g, b, a);
+ }
+ 
+ palette::SetResult setColor(QLatin1String name, QLatin1String from) {
+ 	InvalidateMainOverride();
+-	return GetMutable().setColor(name, from);
++	return Target().setColor(name, from);
+ }
+ 
+ void apply(const palette &other) {
+ 	InvalidateMainOverride();
+-	GetMutable() = other;
+-	style::internal::ResetIcons();
++	Target() = other;
++	Changed();
+ }
+ 
+ void reset() {
+ 	InvalidateMainOverride();
+-	GetMutable().reset();
+-	style::internal::ResetIcons();
++	Target().reset();
++	Changed();
+ }
+ 
+ void reset(const colorizer &with) {
+ 	InvalidateMainOverride();
+-	GetMutable().reset(with);
+-	style::internal::ResetIcons();
++	Target().reset(with);
++	Changed();
+ }
+ 
+ int indexOfColor(color c) {
+--- a/Telegram/lib_ui/ui/style/style_core_palette.h
++++ b/Telegram/lib_ui/ui/style/style_core_palette.h
+@@ -81,6 +81,10 @@
+ void reset(const colorizer &with);
+ int indexOfColor(color c);
+ 
++// EntropyOS: paint other colors over the palette. Every change and save above goes on working on the theme that was
++// chosen, which is kept aside: our colors are never stored.
++void Cover(void (*paint)(palette &));
++
+ // Edits apply at the next entry or restore; restore targets must stay alive.
+ class Override final {
+ public:

@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "entropy.start",
+  "name": "Start",
+  "version": "1.0.0",
+  "author": "Entropy",
+  "description": "Start button and start menu: programs, places, system, leave",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": { "displayName": "Start", "description": "Start button and start menu: programs, places, system, leave", "category": "Tools", "allowMultiple": false, "defaultSection": "left" }
+}

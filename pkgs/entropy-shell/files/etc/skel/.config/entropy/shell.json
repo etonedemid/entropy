@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "idle": {
+    "screensaver": 600,
+    "lock": 900
+  },
+  "bar": {
+    "position": "bottom",
+    "background": "opaque",
+    "layout": {
+      "left": [
+        { "id": "entropy.start" },
+        { "id": "entropy.workspaces" },
+        {
+          "id": "entropy.tasks",
+          "pinned": [
+            "entropy-settings",
+            "org.kde.dolphin",
+            "brave-origin",
+            "foot",
+            "com.anthropic.Claude"
+          ]
+        }
+      ],
+      "centerBegin": [],
+      "center": [
+        { "id": "entropy.indicators", "indicators": ["ScreenRecording", "RemoteSession", "Reminder", "NightLight", "Dnd", "StayAwake"] },
+        { "id": "entropy.media" }
+      ],
+      "centerEnd": [],
+      "right": [
+        { "id": "entropy.tray" },
+        { "id": "entropy.agents" },
+        { "id": "entropy.gpu" },
+        { "id": "entropy.reverse" },
+        { "id": "entropy.usage" },
+        { "id": "entropy.system-update" },
+        { "id": "entropy.keyboard-layout" },
+        { "id": "entropy.bluetooth" },
+        { "id": "entropy.monitor" },
+        { "id": "entropy.audio" },
+        { "id": "entropy.network" },
+        { "id": "entropy.power" },
+        {
+          "id": "entropy.clock",
+          "format": "ddd d MMM  HH:mm",
+          "formatAlt": "d MMMM yyyy  'W'ww",
+          "verticalFormat": "HH\n\u2014\nmm"
+        }
+      ]
+    }
+  },
+  "dock": {
+    "visibility": "off",
+    "background": "none"
+  },
+  "plugins": []
+}

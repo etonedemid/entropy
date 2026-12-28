@@ -1,0 +1,167 @@
+{
+  "root": {
+    "label": "Git"
+  },
+  "look": {
+    "label": "Görünüm"
+  },
+  "look.theme": {
+    "label": "Tema"
+  },
+  "look.wallpaper": {
+    "label": "Arka Plan"
+  },
+  "look.font": {
+    "label": "Yazı Tipi"
+  },
+  "look.icons": {
+    "label": "Simgeler"
+  },
+  "look.bar.clock": {
+    "label": "Saat"
+  },
+  "look.bar.clock.sunday-24h": {
+    "label": "Pazar 14:30"
+  },
+  "look.bar.clock.sunday-12h": {
+    "label": "Pazar 2:30 PM"
+  },
+  "look.bar.clock.sunday-seconds-24h": {
+    "label": "Pazar 14:30:05"
+  },
+  "look.bar.clock.sunday-seconds-12h": {
+    "label": "Pazar 2:30:05 PM"
+  },
+  "look.bar.clock.time-24h": {
+    "label": "14:30"
+  },
+  "look.bar.clock.time-12h": {
+    "label": "2:30 PM"
+  },
+  "look.bar.clock.date-24h": {
+    "label": "Paz 3 Mayıs 14:30"
+  },
+  "look.bar.clock.date-12h": {
+    "label": "Paz 3 Mayıs 2:30 PM"
+  },
+  "look.bar.clock.week": {
+    "label": "3 Mayıs H18 2026"
+  },
+  "look.bar.clock.iso": {
+    "label": "2026-05-03 14:30"
+  },
+  "look.bar.clock.stacked-24h": {
+    "label": "14 — 30"
+  },
+  "look.bar.clock.stacked-12h": {
+    "label": "2 — 30 PM"
+  },
+  "look.bar.clock.stacked-date": {
+    "label": "03 Mayıs H18 '26"
+  },
+  "look.bar.clock.stacked-time": {
+    "label": "14 30"
+  },
+  "look.windows": {
+    "label": "Pencereler"
+  },
+  "look.windows.opaque": {
+    "label": "Opak Pencereler"
+  },
+  "look.windows.transparent": {
+    "label": "Şeffaf Pencereler"
+  },
+  "look.windows.glassy": {
+    "label": "Cam Pencereler"
+  },
+  "look.workspaces.windows": {
+    "label": "Yüzen"
+  },
+  "look.workspaces.tiles": {
+    "label": "Döşeme"
+  },
+  "look.workspaces.columns": {
+    "label": "Kaydırma"
+  },
+  "programs.browsers": {
+    "label": "Tarayıcı"
+  },
+  "programs.editors": {
+    "label": "Editör"
+  },
+  "programs.terminals": {
+    "label": "Terminal"
+  },
+  "programs.games": {
+    "label": "Oyun"
+  },
+  "programs.services": {
+    "label": "Hizmet"
+  },
+  "programs.fonts": {
+    "label": "Yazı Tipi"
+  },
+  "settings.network": {
+    "label": "Ağ"
+  },
+  "settings.network.name": {
+    "label": "Ana Bilgisayar Adı"
+  },
+  "settings.input-methods": {
+    "label": "Girdi Yöntemleri"
+  },
+  "settings.language": {
+    "label": "Dil"
+  },
+  "settings.region.timezone": {
+    "label": "Saat Dilimi"
+  },
+  "settings.region.formats": {
+    "label": "Biçimler"
+  },
+  "settings.plugins": {
+    "label": "Eklentiler"
+  },
+  "settings.security": {
+    "label": "Güvenlik"
+  },
+  "settings.git": {
+    "label": "Git"
+  },
+  "capture.screenshot": {
+    "label": "Ekran Görüntüsü"
+  },
+  "capture.record.silent": {
+    "label": "Sessiz"
+  },
+  "capture.record.microphone": {
+    "label": "Masaüstü + mikrofon sesiyle"
+  },
+  "capture.record.camera": {
+    "label": "Masaüstü + mikrofon sesi + webcam"
+  },
+  "tools.emoji": {
+    "label": "Emoji"
+  },
+  "tools.send.clipboard": {
+    "label": "Pano"
+  },
+  "tools.send.file": {
+    "label": "Dosya"
+  },
+  "help.keys": {
+    "label": "Kısayollar"
+  },
+  "help.about": {
+    "label": "Hakkında"
+  },
+  "leave.lock": {
+    "label": "Kilitle"
+  },
+  "leave.hibernate": {
+    "label": "Hazırda Beklet"
+  },
+  "leave.screensaver": {
+    "label": "Ekran Koruyucu"
+  }
+}

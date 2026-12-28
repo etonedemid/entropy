@@ -1,0 +1,167 @@
+{
+  "root": {
+    "label": "Nenda"
+  },
+  "look": {
+    "label": "Muonekano"
+  },
+  "look.theme": {
+    "label": "Mandhari"
+  },
+  "look.wallpaper": {
+    "label": "Mandhari ya nyuma"
+  },
+  "look.font": {
+    "label": "Fonti"
+  },
+  "look.icons": {
+    "label": "Ikoni"
+  },
+  "look.bar.clock": {
+    "label": "Saa"
+  },
+  "look.bar.clock.sunday-24h": {
+    "label": "Jumapili 14:30"
+  },
+  "look.bar.clock.sunday-12h": {
+    "label": "Jumapili 2:30 PM"
+  },
+  "look.bar.clock.sunday-seconds-24h": {
+    "label": "Jumapili 14:30:05"
+  },
+  "look.bar.clock.sunday-seconds-12h": {
+    "label": "Jumapili 2:30:05 PM"
+  },
+  "look.bar.clock.time-24h": {
+    "label": "14:30"
+  },
+  "look.bar.clock.time-12h": {
+    "label": "2:30 PM"
+  },
+  "look.bar.clock.date-24h": {
+    "label": "Jum 3 Mei 14:30"
+  },
+  "look.bar.clock.date-12h": {
+    "label": "Jum 3 Mei 2:30 PM"
+  },
+  "look.bar.clock.week": {
+    "label": "3 Mei W18 2026"
+  },
+  "look.bar.clock.iso": {
+    "label": "2026-05-03 14:30"
+  },
+  "look.bar.clock.stacked-24h": {
+    "label": "14 — 30"
+  },
+  "look.bar.clock.stacked-12h": {
+    "label": "2 — 30 PM"
+  },
+  "look.bar.clock.stacked-date": {
+    "label": "03 Mei W18 '26"
+  },
+  "look.bar.clock.stacked-time": {
+    "label": "14 30"
+  },
+  "look.windows": {
+    "label": "Madirisha"
+  },
+  "look.windows.opaque": {
+    "label": "Madirisha yasioangavu"
+  },
+  "look.windows.transparent": {
+    "label": "Madirisha angavu"
+  },
+  "look.windows.glassy": {
+    "label": "Madirisha ya kioo"
+  },
+  "look.workspaces.windows": {
+    "label": "Kuelea"
+  },
+  "look.workspaces.tiles": {
+    "label": "Vigae"
+  },
+  "look.workspaces.columns": {
+    "label": "Kusogeza"
+  },
+  "programs.browsers": {
+    "label": "Kivinjari"
+  },
+  "programs.editors": {
+    "label": "Kihariri"
+  },
+  "programs.terminals": {
+    "label": "Terminali"
+  },
+  "programs.games": {
+    "label": "Michezo"
+  },
+  "programs.services": {
+    "label": "Huduma"
+  },
+  "programs.fonts": {
+    "label": "Fonti"
+  },
+  "settings.network": {
+    "label": "Mtandao"
+  },
+  "settings.network.name": {
+    "label": "Jina la mwenyeji"
+  },
+  "settings.input-methods": {
+    "label": "Mbinu za Uingizaji"
+  },
+  "settings.language": {
+    "label": "Lugha"
+  },
+  "settings.region.timezone": {
+    "label": "Eneo la saa"
+  },
+  "settings.region.formats": {
+    "label": "Miundo"
+  },
+  "settings.plugins": {
+    "label": "Programu-jalizi"
+  },
+  "settings.security": {
+    "label": "Usalama"
+  },
+  "settings.git": {
+    "label": "Git"
+  },
+  "capture.screenshot": {
+    "label": "Picha ya skrini"
+  },
+  "capture.record.silent": {
+    "label": "Bila sauti"
+  },
+  "capture.record.microphone": {
+    "label": "Na sauti ya eneo-kazi + maikrofoni"
+  },
+  "capture.record.camera": {
+    "label": "Na sauti ya eneo-kazi + maikrofoni + kamera ya wavuti"
+  },
+  "tools.emoji": {
+    "label": "Emoji"
+  },
+  "tools.send.clipboard": {
+    "label": "Ubao wa kunakili"
+  },
+  "tools.send.file": {
+    "label": "Faili"
+  },
+  "help.keys": {
+    "label": "Mikato ya vitufe"
+  },
+  "help.about": {
+    "label": "Kuhusu"
+  },
+  "leave.lock": {
+    "label": "Funga"
+  },
+  "leave.hibernate": {
+    "label": "Sinzia"
+  },
+  "leave.screensaver": {
+    "label": "Kiokozi cha skrini"
+  }
+}

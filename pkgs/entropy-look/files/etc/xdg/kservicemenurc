@@ -1,0 +1,4 @@
+# Out of the file menu: folder colors (all five buttons look alike with one-color icons) and Activities (KDE's, not here).
+[Show]
+setfoldericonitemaction=false
+kactivitymanagerd_fileitem_linking_plugin=false

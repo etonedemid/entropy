@@ -1,0 +1,167 @@
+{
+  "root": {
+    "label": "Vai"
+  },
+  "look": {
+    "label": "Aspetto"
+  },
+  "look.theme": {
+    "label": "Tema"
+  },
+  "look.wallpaper": {
+    "label": "Sfondo"
+  },
+  "look.font": {
+    "label": "Carattere"
+  },
+  "look.icons": {
+    "label": "Icone"
+  },
+  "look.bar.clock": {
+    "label": "Orologio"
+  },
+  "look.bar.clock.sunday-24h": {
+    "label": "Domenica 14:30"
+  },
+  "look.bar.clock.sunday-12h": {
+    "label": "Domenica 2:30 PM"
+  },
+  "look.bar.clock.sunday-seconds-24h": {
+    "label": "Domenica 14:30:05"
+  },
+  "look.bar.clock.sunday-seconds-12h": {
+    "label": "Domenica 2:30:05 PM"
+  },
+  "look.bar.clock.time-24h": {
+    "label": "14:30"
+  },
+  "look.bar.clock.time-12h": {
+    "label": "2:30 PM"
+  },
+  "look.bar.clock.date-24h": {
+    "label": "Dom 3 mag 14:30"
+  },
+  "look.bar.clock.date-12h": {
+    "label": "Dom 3 mag 2:30 PM"
+  },
+  "look.bar.clock.week": {
+    "label": "3 mag S18 2026"
+  },
+  "look.bar.clock.iso": {
+    "label": "2026-05-03 14:30"
+  },
+  "look.bar.clock.stacked-24h": {
+    "label": "14 — 30"
+  },
+  "look.bar.clock.stacked-12h": {
+    "label": "2 — 30 PM"
+  },
+  "look.bar.clock.stacked-date": {
+    "label": "03 mag S18 '26"
+  },
+  "look.bar.clock.stacked-time": {
+    "label": "14 30"
+  },
+  "look.windows": {
+    "label": "Finestre"
+  },
+  "look.windows.opaque": {
+    "label": "Finestre opache"
+  },
+  "look.windows.transparent": {
+    "label": "Finestre trasparenti"
+  },
+  "look.windows.glassy": {
+    "label": "Finestre vetro"
+  },
+  "look.workspaces.windows": {
+    "label": "Flottanti"
+  },
+  "look.workspaces.tiles": {
+    "label": "Affiancamento"
+  },
+  "look.workspaces.columns": {
+    "label": "Scorrimento"
+  },
+  "programs.browsers": {
+    "label": "Browser"
+  },
+  "programs.editors": {
+    "label": "Editor"
+  },
+  "programs.terminals": {
+    "label": "Terminale"
+  },
+  "programs.games": {
+    "label": "Giochi"
+  },
+  "programs.services": {
+    "label": "Servizio"
+  },
+  "programs.fonts": {
+    "label": "Carattere"
+  },
+  "settings.network": {
+    "label": "Rete"
+  },
+  "settings.network.name": {
+    "label": "Nome host"
+  },
+  "settings.input-methods": {
+    "label": "Metodi di input"
+  },
+  "settings.language": {
+    "label": "Lingua"
+  },
+  "settings.region.timezone": {
+    "label": "Fuso orario"
+  },
+  "settings.region.formats": {
+    "label": "Formati"
+  },
+  "settings.plugins": {
+    "label": "Plugin"
+  },
+  "settings.security": {
+    "label": "Sicurezza"
+  },
+  "settings.git": {
+    "label": "Git"
+  },
+  "capture.screenshot": {
+    "label": "Schermata"
+  },
+  "capture.record.silent": {
+    "label": "Senza audio"
+  },
+  "capture.record.microphone": {
+    "label": "Con audio desktop + microfono"
+  },
+  "capture.record.camera": {
+    "label": "Con audio desktop + microfono + webcam"
+  },
+  "tools.emoji": {
+    "label": "Emoji"
+  },
+  "tools.send.clipboard": {
+    "label": "Appunti"
+  },
+  "tools.send.file": {
+    "label": "File"
+  },
+  "help.keys": {
+    "label": "Scorciatoie"
+  },
+  "help.about": {
+    "label": "Info"
+  },
+  "leave.lock": {
+    "label": "Blocca"
+  },
+  "leave.hibernate": {
+    "label": "Iberna"
+  },
+  "leave.screensaver": {
+    "label": "Salvaschermo"
+  }
+}

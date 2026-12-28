@@ -1,0 +1,1 @@
+kcm_fontinst.svg.tpl

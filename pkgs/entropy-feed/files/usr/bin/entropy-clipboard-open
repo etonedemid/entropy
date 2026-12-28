@@ -1,0 +1,8 @@
+#!/usr/bin/entropy-feed
+# entropy:summary=Open a clipboard history entry
+# entropy:group=clipboard
+# entropy:args=--history-index <index>
+# entropy:hidden=true
+
+# Entropy's own program does this (docs/feed.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-feed "$0" "$@"

@@ -1,0 +1,804 @@
+// The icon theme at 32 by 32 pixels: lines of two pixels, within columns and rows 2 to 29. Only what one sees large is
+// drawn for this size: places, kinds of files, devices and the signs in dialogs. Everything else is the 24 pixel drawing with
+// a wider margin. art/icons/pixels.py explains the language.
+
+// ---- signs, placed for a folder; on a page they stand two lower
+@ _s-lines
+rect 9 13 22 14
+rect 9 17 22 18
+rect 9 21 17 22
+@ _s-down
+rect 14 12 17 18
+poly 9,18 23,18 16,25
+@ _s-note
+rect 12 12 22 14
+rect 12 12 13 21
+rect 21 12 22 20
+disc 11 22 3
+disc 20 21 3
+@ _s-picture
+disc 21 14 2
+poly 8,24 13.5,14.5 17,20 19.5,17.5 24,24
+@ _s-play
+poly 12,11.5 22.5,18 12,24.5
+@ _s-code
+line 13.5 12.5 8.5 18
+line 8.5 18 13.5 23.5
+mirror
+@ _s-prompt
+line 9.5 12.5 15 18
+line 15 18 9.5 23.5
+rect 17 22 22 23
+@ _s-home
+poly 16,10.5 25,19 22,19 22,25 10,25 10,19 7,19
+clear 14 20 17 24
+@ _s-nodes
+rect 14 11 17 14
+rect 15 15 16 18
+rect 10 17 21 18
+rect 10 19 11 20
+rect 20 19 21 20
+rect 9 21 12 24
+rect 19 21 22 24
+@ _s-cloud
+disc 11 20 3.5
+disc 16.5 17.5 5
+disc 22 20.5 3
+rect 11 21 22 23
+@ _s-pad
+poly 11,13 21,13 24,16 25,24 22.5,24 19.5,21 12.5,21 9.5,24 7,24 8,16
+clear 12 15 12 18
+clear 11 16 13 17
+clear 19 16 20 17
+@ _s-person
+disc 16 14 3.4
+poly 9,25 9,22 12,19 20,19 23,22 23,25
+@ _s-dashes
+rect 9 12 11 13
+rect 9 12 10 14
+rect 14 12 17 13
+rect 9 17 10 19
+mirror
+rect 9 23 11 24
+rect 9 22 10 24
+rect 14 23 17 24
+mirror
+@ _s-clock
+ring 16 18 6.6 2
+rect 15 14 16 18
+rect 15 17 18 18
+@ _s-heart
+poly 9,15.5 10.5,12.5 13.5,12 16,14 18.5,12 21.5,12.5 23,15.5 22.5,18 16,25 9.5,18
+@ _s-lock
+rect 10 16 21 23
+rect 12 12 13 15
+rect 18 12 19 15
+rect 13 11 18 12
+clear 15 18 16 20
+@ _s-slash
+line 19.5 12.5 12.5 23.5 2.4
+@ _s-glass
+rect 10 11 21 12
+rect 10 22 21 23
+poly 11,13 21,13 16.6,17.5 21,22 11,22 15.4,17.5
+clear 13 13 18 13
+@ _s-mail
+box 8 12 23 23
+line 9 14 16 19.5
+line 23 14 16 19.5
+@ _s-bang
+rect 15 11 16 19
+rect 15 22 16 23
+@ _s-plus
+rect 15 12 16 23
+rect 10 17 21 18
+@ _s-cross
+line 11 13 21 23
+line 21 13 11 23
+@ _s-bars
+rect 10 19 12 24
+rect 15 12 17 24
+rect 20 16 22 24
+@ _s-letter
+line 15.5 12 11 23.5 2.2
+line 16.5 12 21 23.5 2.2
+rect 13 19 18 20
+@ _s-invader
+at 9 14
+...##....##...
+....##..##....
+...########...
+..##.####.##..
+.############.
+##.########.##
+##.##....##.##
+....##..##....
+@ _s-key
+ring 12 18 3.6 2
+rect 15 17 23 18
+rect 19 19 20 21
+rect 22 19 23 21
+@ _s-braces
+rect 12 11 13 12
+rect 11 12 12 15
+rect 10 15 11 16
+rect 9 17 10 18
+rect 10 19 11 20
+rect 11 20 12 23
+rect 12 23 13 24
+mirror
+@ _s-disc
+ring 16 18 7 2
+disc 16 18 2
+@ _s-chip
+box 11 13 20 22
+rect 14 16 17 19
+rect 12 11 13 12
+rect 15 11 16 12
+rect 18 11 19 12
+rect 12 23 13 24
+rect 15 23 16 24
+rect 18 23 19 24
+rect 9 14 10 15
+rect 9 17 10 18
+rect 9 20 10 21
+rect 21 14 22 15
+rect 21 17 22 18
+rect 21 20 22 21
+@ _s-ask
+at 12 12
+.######.
+########
+##....##
+......##
+.....##.
+....##..
+...##...
+...##...
+........
+...##...
+...##...
+@ _s-bits
+box 9 12 14 23
+rect 19 12 20 23
+rect 17 14 18 15
+rect 17 22 22 23
+@ _s-pen
+poly 20,11 24,15 15,24 11,20
+poly 10,21 14,25 8,26 9,24
+@ _s-globe
+ring 16 18 7 2
+rect 10 17 21 18
+orbit 16 18 3.4 7 0 1.4
+@ _s-m
+rect 9 13 10 23
+line 10 13.5 16 19.5 2.4
+mirror
+@ _s-link
+poly 17,11 24.5,17 17,23 17,19 13,19 10,25 8,25 10,18 13,15 17,15
+@ _s-grid
+box 9 13 22 24
+rect 9 18 22 19
+rect 15 13 16 24
+
+// ---- places
+@ _folder
+poly 2,4 12,4 15,8 30,8 30,28 2,28
+hollow 2
+@ folder
+as _folder
+@ folder-open
+rect 2 4 11 5
+rect 2 4 3 24
+line 12 5 14.5 8
+rect 14 7 25 8
+rect 24 7 25 12
+poly 1.5,28 7.5,12 31,12 25,28
+hollow 2
+rect 2 4 11 5
+rect 2 4 3 24
+line 12 5 14.5 8
+rect 14 7 25 8
+rect 24 7 25 12
+@ folder-new
+as _folder
+as _s-plus
+@ folder-download
+as _folder
+as _s-down
+@ folder-documents
+as _folder
+as _s-lines
+@ folder-music
+as _folder
+as _s-note
+@ folder-pictures
+as _folder
+as _s-picture
+@ folder-videos
+as _folder
+as _s-play
+@ folder-code
+as _folder
+as _s-code
+@ folder-home
+as _folder
+as _s-home
+@ folder-remote
+as _folder
+as _s-nodes
+@ folder-cloud
+as _folder
+as _s-cloud
+@ folder-games
+as _folder
+as _s-pad
+@ folder-publicshare
+as _folder
+as _s-person
+@ folder-templates
+as _folder
+as _s-dashes
+@ folder-recent
+as _folder
+as _s-clock
+@ folder-favorites
+as _folder
+as _s-heart
+@ folder-locked
+as _folder
+as _s-lock
+@ folder-root
+as _folder
+as _s-slash
+@ folder-temp
+as _folder
+as _s-glass
+@ folder-mail
+as _folder
+as _s-mail
+@ folder-important
+as _folder
+as _s-bang
+@ user-home
+line 2.5 16.5 16 3
+rect 5 15 6 29
+rect 5 28 26 29
+mirror
+box 12 18 19 29
+clear 14 20 17 29
+rect 22 5 23 9
+@ user-desktop
+as computer
+@ _can
+rect 3 6 28 7
+rect 12 2 19 3
+rect 12 2 13 6
+rect 18 2 19 6
+rect 6 8 7 29
+rect 24 8 25 29
+rect 6 28 25 29
+@ user-trash
+as _can
+rect 12 12 13 24
+rect 18 12 19 24
+@ user-trash-full
+as _can
+rect 10 11 21 25
+@ network-server
+box 4 2 27 10
+box 4 11 27 19
+box 4 20 27 28
+rect 8 5 9 7
+rect 8 14 9 16
+rect 8 23 9 25
+rect 18 6 23 7
+rect 18 15 23 16
+rect 18 24 23 25
+@ network-workgroup
+box 11 2 20 10
+box 2 21 11 29
+box 20 21 29 29
+rect 15 11 16 15
+rect 6 15 25 16
+rect 6 17 7 20
+rect 24 17 25 20
+
+// ---- kinds of files
+@ _page
+poly 5,2 18,2 27,11 27,30 5,30
+hollow 2
+rect 17 3 18 11
+rect 17 10 26 11
+@ text-x-generic
+as _page
+as _s-lines 0 2
+@ text-x-source
+as _page
+as _s-code 0 2
+@ text-x-script
+as _page
+as _s-prompt 0 2
+@ text-html
+as _page
+as _s-globe 0 2
+@ text-markdown
+as _page
+as _s-m 0 2
+@ text-x-patch
+as _page
+rect 15 14 16 21
+rect 12 17 19 18
+rect 12 24 19 25
+@ text-x-log
+as _page
+rect 9 15 10 16
+rect 9 19 10 20
+rect 9 23 10 24
+rect 13 15 22 16
+rect 13 19 22 20
+rect 13 23 19 24
+@ application-json
+as _page
+as _s-braces 0 2
+@ image-x-generic
+box 2 4 29 27
+disc 22 11 2.6
+line 3.5 23 11 13.5
+line 11 13.5 18.5 23
+line 16 20 20 16
+line 20 16 28 24
+@ audio-x-generic
+as _page
+as _s-note 0 2
+@ video-x-generic
+box 2 4 29 27
+rect 7 4 8 27
+rect 23 4 24 27
+rect 2 9 7 10
+rect 2 15 7 16
+rect 2 21 7 22
+rect 24 9 29 10
+rect 24 15 29 16
+rect 24 21 29 22
+poly 13,10.5 21,16 13,21.5
+@ application-pdf
+as _page
+clear 0 15 31 26
+at 5 16
+#####...#####...######
+##..##..##..##..##....
+##..##..##..##..##....
+##..##..##..##..##....
+#####...##..##..#####.
+##......##..##..##....
+##......##..##..##....
+##......##..##..##....
+##......#####...##....
+@ x-office-document
+as _page
+rect 9 7 13 8
+rect 9 14 14 20
+rect 17 14 22 15
+rect 17 19 22 20
+rect 9 23 22 24
+@ x-office-spreadsheet
+as _page
+as _s-grid 0 2
+@ x-office-presentation
+as _page
+as _s-bars 0 2
+@ x-office-drawing
+as _page
+box 9 14 16 21
+clear 14 18 22 26
+ring 18.5 21.5 4.5 2
+@ font-x-generic
+as _page
+as _s-letter 0 2
+@ application-epub+zip
+poly 8,2 27,2 27,30 8,30 4,26 4,6
+hollow 2
+rect 8 23 26 24
+rect 6 24 8 25
+rect 10 9 20 10
+rect 10 14 20 15
+@ application-certificate
+rect 2 4 29 5
+rect 2 4 3 23
+rect 2 22 15 23
+rect 28 4 29 13
+rect 7 9 20 10
+rect 7 14 14 15
+ring 22 18 5 2
+rect 19 23 20 29
+rect 24 23 25 29
+@ application-x-archive
+as _page
+at 12 2
+##..
+##..
+..##
+..##
+##..
+##..
+..##
+..##
+##..
+##..
+..##
+..##
+##..
+##..
+..##
+..##
+####
+####
+#..#
+#..#
+####
+####
+@ package-x-generic
+poly 7,3 25,3 30,10 30,29 2,29 2,10
+hollow 2
+rect 2 10 29 11
+rect 14 3 17 15
+clear 15 5 16 9
+rect 6 23 12 24
+@ application-x-executable
+box 2 4 29 27
+rect 2 8 29 9
+line 7.5 13.5 12 18
+line 12 18 7.5 22.5
+rect 15 21 21 22
+@ application-x-sharedlib
+as _page
+as _s-chip 0 2
+@ application-octet-stream
+as _page
+as _s-bits 0 2
+@ unknown
+as _page
+as _s-ask 0 2
+@ application-x-cd-image
+as _page
+as _s-disc 0 2
+@ model-x-generic
+poly 16,2 28.5,9 28.5,23 16,30 3.5,23 3.5,9
+hollow 2
+line 5 10 16 16
+line 27 10 16 16
+rect 15 16 16 28
+@ image-x-sprite
+as _page
+as _s-invader 0 2
+@ image-x-drawing
+as _page
+as _s-pen 0 1
+@ application-x-game
+as _page
+as _s-smallpad 0 1
+@ application-x-database
+orbit 16 7 12 4.5 0 2
+rect 4 7 5 24
+rect 26 7 27 24
+as _dbcurve
+as _dbcurve 0 6
+as _dbcurve 0 12
+@ _dbcurve
+orbit 16 13 12 4.5 0 2
+clear 0 0 31 12
+@ application-x-bittorrent
+as _page
+as _s-down 0 2
+@ application-x-subrip
+box 2 5 29 26
+rect 6 17 11 18
+rect 14 17 21 18
+rect 6 21 15 22
+rect 18 21 25 22
+@ inode-symlink
+as _page
+as _s-link 0 2
+@ inode-fifo
+rect 2 10 5 21
+rect 26 10 29 21
+rect 6 12 25 13
+rect 6 18 25 19
+@ application-x-key
+as _page
+as _s-key 0 3
+@ x-office-calendar
+box 2 5 29 28
+rect 2 11 29 12
+rect 8 2 9 8
+rect 22 2 23 8
+rect 7 16 9 18
+rect 14 16 16 18
+rect 21 16 23 18
+rect 7 22 9 24
+rect 14 22 16 24
+@ text-vcard
+box 2 5 29 26
+disc 10 12 2.6
+poly 6,22 6,19 8,16 12,16 14,19 14,22
+rect 17 10 25 11
+rect 17 15 25 16
+rect 17 20 22 21
+@ message-rfc822
+box 2 5 29 26
+line 3.5 7 16 17
+line 28.5 7 16 17
+@ x-office-address-book
+box 6 2 28 29
+as _s-person 1 -2
+rect 3 6 5 7
+rect 3 12 5 13
+rect 3 18 5 19
+rect 3 24 5 25
+
+// ---- devices
+@ drive-harddisk
+line 3 16 7 5
+rect 7 4 24 5
+line 29 16 25 5
+box 2 16 29 27
+rect 20 21 21 22
+rect 24 21 25 22
+rect 6 21 13 22
+@ drive-removable-media-usb
+box 10 2 21 10
+rect 14 5 14 7
+rect 17 5 17 7
+box 7 10 24 29
+rect 15 15 16 24
+rect 11 19 20 20
+@ media-optical
+ring 16 16 14 2
+ring 16 16 4.6 2
+arc 16 16 9 200 250 2
+arc 16 16 9 20 70 2
+@ media-flash
+poly 6,7 10,3 26,3 26,29 6,29
+hollow 2
+rect 12 7 13 11
+rect 16 7 17 11
+rect 20 7 21 11
+box 10 16 21 24
+@ media-floppy
+poly 3,3 24,3 29,8 29,29 3,29
+hollow 2
+rect 8 3 9 11
+rect 8 11 22 12
+rect 21 3 22 11
+rect 17 6 18 9
+box 8 17 23 28
+rect 12 21 19 22
+@ media-tape
+box 2 6 29 25
+ring 11 14 3.5 2
+ring 21 14 3.5 2
+rect 9 20 22 21
+@ computer
+box 2 4 29 21
+rect 15 22 16 25
+rect 9 26 22 27
+@ computer-laptop
+box 5 5 26 21
+rect 1 24 30 25
+rect 3 26 28 27
+rect 13 24 18 24
+@ video-display
+box 2 4 29 21
+rect 6 8 25 17
+rect 15 22 16 25
+rect 9 26 22 27
+@ input-keyboard
+box 1 7 30 24
+rect 5 11 6 12
+rect 10 11 11 12
+rect 15 11 16 12
+rect 20 11 21 12
+rect 25 11 26 12
+rect 5 15 6 16
+rect 10 15 11 16
+rect 15 15 16 16
+rect 20 15 21 16
+rect 25 15 26 16
+rect 9 19 22 20
+@ input-mouse
+poly 12,2 20,2 25,7 25,25 20,30 12,30 7,25 7,7
+hollow 2
+rect 15 6 16 12
+@ input-gaming
+poly 7,6 25,6 29,10 31,23 28,26 25,26 20,20 12,20 7,26 4,26 1,23 3,10
+hollow 2
+rect 9 10 10 15
+rect 7 12 12 13
+rect 20 12 21 13
+rect 24 12 25 13
+rect 22 10 23 11
+rect 22 14 23 15
+@ input-tablet
+box 2 7 23 28
+erase 12 21 29 4 5
+line 12.5 20.5 29 4
+rect 11 19 13 21
+@ input-touchpad
+box 2 4 29 27
+rect 2 19 29 20
+rect 15 19 16 27
+@ camera-photo
+poly 2,8 9,8 12,4 20,4 23,8 30,8 30,28 2,28
+hollow 2
+ring 16 17.5 6 2
+rect 24 12 25 13
+@ camera-web
+ring 16 13 11 2
+ring 16 13 5 2
+rect 7 28 24 29
+line 11 23.5 8 28
+line 21 23.5 24 28
+@ camera-video
+box 1 8 20 23
+poly 21,13 31,7 31,25 21,19
+hollow 2
+box 1 8 20 23
+@ audio-card
+box 2 7 29 22
+rect 5 24 8 25
+rect 12 24 23 25
+ring 10 15 4 2
+rect 18 12 25 13
+rect 18 17 25 18
+@ audio-headphones
+arc 16 16 12.5 180 360 2
+box 3 16 8 27
+box 23 16 28 27
+@ audio-headset
+as audio-headphones
+rect 27 28 28 29
+rect 17 28 28 29
+@ audio-speakers
+box 7 2 24 29
+ring 16 19.5 5.5 2
+rect 15 6 16 8
+rect 15 18 16 20
+@ audio-input-microphone
+poly 13,2 19,2 21,4 21,16 19,18 13,18 11,16 11,4
+hollow 2
+arc 16 15 9 0 180 2
+rect 6 12 7 15
+rect 24 12 25 15
+rect 15 24 16 27
+rect 10 28 21 29
+@ phone
+box 8 2 23 29
+rect 14 25 17 26
+@ printer
+rect 2 11 29 12
+rect 2 11 3 23
+rect 28 11 29 23
+rect 2 22 8 23
+rect 23 22 29 23
+rect 8 3 9 11
+rect 8 3 23 4
+rect 22 3 23 11
+box 8 18 23 28
+rect 24 15 25 16
+@ scanner
+box 2 16 29 27
+line 3.5 14.5 27.5 5 2.2
+rect 20 21 25 22
+@ network-wired
+box 4 3 27 22
+rect 9 8 10 15
+rect 13 8 14 15
+rect 17 8 18 15
+rect 21 8 22 15
+rect 15 23 16 29
+@ network-wireless
+arc 16 26 20 225 315 2
+arc 16 26 13.5 225 315 2
+arc 16 26 7 225 315 2
+rect 15 24 16 26
+@ modem
+box 2 17 29 27
+rect 7 21 8 22
+rect 11 21 12 22
+rect 19 21 24 22
+rect 6 5 7 16
+rect 24 5 25 16
+arc 16 16 7.5 225 315 2
+@ battery
+box 1 9 26 22
+rect 27 13 29 18
+rect 5 13 19 18
+@ battery-full
+box 1 9 26 22
+rect 27 13 29 18
+rect 5 13 22 18
+@ battery-low
+box 1 9 26 22
+rect 27 13 29 18
+rect 5 13 12 18
+@ battery-caution
+box 1 9 26 22
+rect 27 13 29 18
+rect 5 13 7 18
+@ battery-empty
+box 1 9 26 22
+rect 27 13 29 18
+@ processor
+box 6 6 25 25
+box 11 11 20 20
+rect 9 2 10 5
+rect 15 2 16 5
+rect 21 2 22 5
+quarter
+@ memory
+box 1 8 30 22
+rect 6 12 8 18
+rect 14 12 16 18
+rect 22 12 24 18
+rect 4 24 5 25
+rect 9 24 10 25
+rect 14 24 15 25
+rect 19 24 20 25
+rect 24 24 25 25
+@ multimedia-player
+box 7 2 24 29
+box 11 6 20 12
+ring 16 20.5 4.6 2
+@ tv
+box 2 10 29 27
+line 15.5 10 9 3
+line 16.5 10 23 3
+box 6 14 19 23 1
+rect 23 14 24 15
+rect 23 18 24 19
+
+// ---- signs in dialogs
+@ dialog-information
+ring 16 16 14 2
+rect 15 9 16 11
+rect 15 14 16 23
+@ help-about
+as dialog-information
+@ dialog-question
+ring 16 16 14 2
+as _s-ask 0 -2
+@ help-contents
+as dialog-question
+@ dialog-warning
+poly 16,1.5 31,29 1,29
+hollow 2
+rect 15 11 16 20
+rect 15 23 16 24
+@ dialog-error
+poly 10,2 22,2 30,10 30,22 22,30 10,30 2,22 2,10
+hollow 2
+line 11 11 21 21 2.4
+line 21 11 11 21 2.4
+@ process-stop
+as dialog-error
+@ dialog-password
+ring 9.5 16 7 2
+rect 16 15 29 16
+rect 23 17 24 21
+rect 28 17 29 21
+rect 8 15 9 16
+@ security-high
+poly 16,2 28,6.5 28,16 24,24 16,30 8,24 4,16 4,6.5
+hollow 2
+line 10.5 15.5 15 20
+line 15 20 22 11
+@ avatar-default
+ring 16 10 7 2
+poly 3,30 3,25 8,20 24,20 29,25 29,30
+hollow 2
+@ _s-smallpad
+poly 11,14 21,14 23,16.5 24,24 21.5,24 19,21 13,21 10.5,24 8,24 9,16.5
+clear 12 16 12 18
+clear 11 17 13 17
+clear 19 16 20 17

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=MiniMax Code
+Comment=Start MiniMax Code in a terminal
+Exec=entropy-agent --agent mcode --app-id=org.entropy.mcode
+Icon=entropy-agent-mcode
+X-Entropy-Titlebar-Icon=entropy-agent-mcode-logo
+StartupWMClass=org.entropy.mcode
+Terminal=false
+Type=Application
+Categories=Development;
+X-Entropy-Dock-Click=new

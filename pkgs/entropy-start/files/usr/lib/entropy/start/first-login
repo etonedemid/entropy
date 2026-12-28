@@ -1,0 +1,8 @@
+#!/bin/bash
+# Author: etonedemid
+# The first login of an account that the installer did not set up (useradd): the desktop's state, its look and its launchers.
+# entropy-start asks for it as long as ~/.local/state/entropy/done/first-run-user is not there.
+set -eu
+# A home of the time before Entropy had its own names is no new one: its folders are moved, not made.
+[[ ! -d ~/.local/state/omarchy || -L ~/.local/state/omarchy ]] || exit 0
+exec /usr/lib/entropy/install/new-home shared

@@ -1,0 +1,24 @@
+# Author: etonedemid
+# The beginning and the end of the session, and starting programs: one program in place of 17 scripts (docs/start.md).
+pkgname=entropy-start
+pkgver=1.0
+pkgrel=4
+pkgdesc="Entropy start: brings the desktop up at login, watches over the shell, turns the computer off and starts programs"
+arch=(x86_64)
+license=(MIT)
+# libnotify, jq, socat and procps are for the scripts in /usr/lib/entropy/start and the notice about a shell that does not load.
+depends=(glibc bash entropy-theme entropy-keys entropy-session systemd uwsm libnotify xdg-terminal-exec jq socat procps-ng)
+options=(!debug)
+build() {
+  # As entropy-keys: for any computer with this kind of processor, hardened, and static, because a key starts it.
+  CXXFLAGS="${CXXFLAGS//-march=native/-march=x86-64-v3} -O2 -fhardened -Wno-hardened"
+  cd "$startdir/src"
+  local lib=/src/pkgs/lib; [[ -d $lib ]] || lib=$startdir/../lib
+  g++ $CXXFLAGS -std=c++23 -Wall -Wextra -Wconversion -Wshadow -Wnon-virtual-dtor -Werror -I"$lib" -static-pie -o entropy-start *.cpp $LDFLAGS
+}
+package() {
+  cp -a --no-preserve=ownership "$startdir/files/." "$pkgdir/"
+  install -Dm755 -t "$pkgdir/usr/lib/entropy" "$startdir/src/entropy-start"
+  mkdir -p "$pkgdir/usr/bin"
+  ln -s ../lib/entropy/entropy-start "$pkgdir/usr/bin/entropy-start"
+}

@@ -1,0 +1,16 @@
+#!/usr/bin/entropy-settings
+# entropy:summary=Configure the bar and its widget layout
+# entropy:group=bar
+# entropy:subcommand=use <id> — Use a bar option as the active bar
+# entropy:subcommand=reset — Return to the built-in Entropy bar
+# entropy:subcommand=defaults — Restore the default bar and service widgets
+# entropy:subcommand=position [top|bottom|left|right] — Set the bar position, or print it when given none
+# entropy:subcommand=background [opaque|glassy|none|cycle] — Set the bar background, or print it when given none
+# entropy:subcommand=put <id> [placement] — Put a widget on the bar, leaving one already there where it is
+# entropy:subcommand=move <id> [placement] — Move a widget within or between sections
+# entropy:subcommand=set <id> <key> <value> [--json] [placement] — Set a per-widget option
+# entropy:subcommand=get <id> <key> — Print a per-widget option
+# entropy:examples=entropy bar use local.neon-bar | entropy bar put entropy.keyboard-layout --after entropy.clock | entropy bar move entropy.weather --section centerBegin --index 0 | entropy bar set entropy.clock format HH:mm
+
+# Entropy's own program does this (docs/settings.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-settings "$0" "$@"

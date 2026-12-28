@@ -1,0 +1,13 @@
+#!/bin/bash
+# Keeps the entries named in /usr/share/entropy/hidden-apps out of the program list. A copy in /usr/local/share wins over
+# the package's entry and says NoDisplay; opening a file with the program still works. A copy you made yourself stays.
+set -u
+list=/usr/share/entropy/hidden-apps from=/usr/share/applications to=/usr/local/share/applications mark='# Hidden by Entropy, see /usr/share/entropy/hidden-apps'
+mkdir -p "$to"
+for old in "$to"/*.desktop; do
+  [[ -f $old ]] && head -1 "$old" | grep -qxF "$mark" && rm -f -- "${old:?}"
+done
+grep -v '^#' "$list" | while read -r name; do
+  [[ -n $name && -f $from/$name && ! -s $to/$name ]] || continue       # a power cut can leave an empty one
+  { echo "$mark"; sed -e '/^NoDisplay=/d' -e '0,/^\[Desktop Entry\]/s//[Desktop Entry]\nNoDisplay=true/' "$from/$name"; } >"$to/$name"
+done

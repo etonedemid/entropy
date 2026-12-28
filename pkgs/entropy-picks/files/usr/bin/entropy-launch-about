@@ -1,0 +1,5 @@
+#!/usr/bin/entropy-picks
+# entropy:summary=Launch the fastfetch TUI that gives information about the current system.
+
+# Entropy's own program does this (docs/picks.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-picks "$0" "$@"

@@ -1,0 +1,11 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = hyprland
+Target = entropy-windows
+
+[Action]
+Description = Fitting the title bars to Hyprland...
+When = PostTransaction
+Exec = /usr/lib/entropy/windows/build --hook

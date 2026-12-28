@@ -1,0 +1,28 @@
+#!/bin/bash
+# Author: etonedemid
+# Launchers made on a Plasma desktop open Konsole. Here they get the terminal that is the default, with what they asked for:
+# the command, the folder, the title, staying open, the whole screen. A real Konsole goes first when one is installed.
+[[ -x /usr/bin/konsole ]] && exec /usr/bin/konsole "$@"
+
+to=() run=() stay=
+while (($#)); do
+  case $1 in
+    -e) shift; run=("$@"); break ;;
+    --workdir) to+=("--dir=${2-}"); shift ;;
+    --workdir=*) to+=("--dir=${1#*=}") ;;
+    --hold|--noclose) stay=1 ;;
+    -p) [[ ${2-} != tabtitle=* ]] || to+=("--title=${2#*=}"); shift ;;
+    -ptabtitle=*) to+=("--title=${1#*=}") ;;
+    --profile|--layout|--tabs-from-file|--name|--class|--icon|--geometry|--qwindowtitle|--qwindowgeometry|--stylesheet|--platform|--display|--desktopfile) shift ;;
+    -h|--help|-v|--version) echo "konsole: Entropy's stand-in, opens the default terminal. The real one: sudo pacman -S konsole"; exit 0 ;;
+    -*) ;;                                   # tabs, menus and title bars this terminal does not have
+    *) to+=("--dir=${1#file://}") ;;         # a folder, as the file manager gives it
+  esac
+  shift
+done
+# "-e 'make run'" is one word to the shell and a whole command to Konsole.
+if ((${#run[@]} == 1)) && [[ ${run[0]} == *' '* && ! -e ${run[0]} ]]; then run=(bash -c "${run[0]}"); fi
+if [[ $stay ]] && ((${#run[@]})); then
+  run=(bash -c '"$@"; s=$?; ((s)) && s="failed: $s" || s="done"; printf "\n[ %s ] any key closes this window" "$s"; read -rsn1' konsole "${run[@]}")
+fi
+exec xdg-terminal-exec "${to[@]}" -- "${run[@]}"

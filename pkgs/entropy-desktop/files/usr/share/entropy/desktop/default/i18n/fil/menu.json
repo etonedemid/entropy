@@ -1,0 +1,167 @@
+{
+  "root": {
+    "label": "Pumunta"
+  },
+  "look": {
+    "label": "Hitsura"
+  },
+  "look.theme": {
+    "label": "Tema"
+  },
+  "look.wallpaper": {
+    "label": "Background"
+  },
+  "look.font": {
+    "label": "Font"
+  },
+  "look.icons": {
+    "label": "Mga Icon"
+  },
+  "look.bar.clock": {
+    "label": "Orasan"
+  },
+  "look.bar.clock.sunday-24h": {
+    "label": "Linggo 14:30"
+  },
+  "look.bar.clock.sunday-12h": {
+    "label": "Linggo 2:30 PM"
+  },
+  "look.bar.clock.sunday-seconds-24h": {
+    "label": "Linggo 14:30:05"
+  },
+  "look.bar.clock.sunday-seconds-12h": {
+    "label": "Linggo 2:30:05 PM"
+  },
+  "look.bar.clock.time-24h": {
+    "label": "14:30"
+  },
+  "look.bar.clock.time-12h": {
+    "label": "2:30 PM"
+  },
+  "look.bar.clock.date-24h": {
+    "label": "Lin 3 Mayo 14:30"
+  },
+  "look.bar.clock.date-12h": {
+    "label": "Lin 3 Mayo 2:30 PM"
+  },
+  "look.bar.clock.week": {
+    "label": "3 Mayo W18 2026"
+  },
+  "look.bar.clock.iso": {
+    "label": "2026-05-03 14:30"
+  },
+  "look.bar.clock.stacked-24h": {
+    "label": "14 — 30"
+  },
+  "look.bar.clock.stacked-12h": {
+    "label": "2 — 30 PM"
+  },
+  "look.bar.clock.stacked-date": {
+    "label": "03 Mayo W18 '26"
+  },
+  "look.bar.clock.stacked-time": {
+    "label": "14 30"
+  },
+  "look.windows": {
+    "label": "Mga Bintana"
+  },
+  "look.windows.opaque": {
+    "label": "Opaque na Bintana"
+  },
+  "look.windows.transparent": {
+    "label": "Transparent na Bintana"
+  },
+  "look.windows.glassy": {
+    "label": "Mala-salaming Bintana"
+  },
+  "look.workspaces.windows": {
+    "label": "Lumulutang"
+  },
+  "look.workspaces.tiles": {
+    "label": "Pag-tile"
+  },
+  "look.workspaces.columns": {
+    "label": "Pag-scroll"
+  },
+  "programs.browsers": {
+    "label": "Browser"
+  },
+  "programs.editors": {
+    "label": "Editor"
+  },
+  "programs.terminals": {
+    "label": "Terminal"
+  },
+  "programs.games": {
+    "label": "Paglalaro"
+  },
+  "programs.services": {
+    "label": "Serbisyo"
+  },
+  "programs.fonts": {
+    "label": "Font"
+  },
+  "settings.network": {
+    "label": "Network"
+  },
+  "settings.network.name": {
+    "label": "Pangalan ng host"
+  },
+  "settings.input-methods": {
+    "label": "Mga Paraan ng Input"
+  },
+  "settings.language": {
+    "label": "Wika"
+  },
+  "settings.region.timezone": {
+    "label": "Sona ng Oras"
+  },
+  "settings.region.formats": {
+    "label": "Mga Format"
+  },
+  "settings.plugins": {
+    "label": "Mga Plugin"
+  },
+  "settings.security": {
+    "label": "Seguridad"
+  },
+  "settings.git": {
+    "label": "Git"
+  },
+  "capture.screenshot": {
+    "label": "Screenshot"
+  },
+  "capture.record.silent": {
+    "label": "Walang audio"
+  },
+  "capture.record.microphone": {
+    "label": "May audio ng desktop + mikropono"
+  },
+  "capture.record.camera": {
+    "label": "May audio ng desktop + mikropono + webcam"
+  },
+  "tools.emoji": {
+    "label": "Emoji"
+  },
+  "tools.send.clipboard": {
+    "label": "Clipboard"
+  },
+  "tools.send.file": {
+    "label": "File"
+  },
+  "help.keys": {
+    "label": "Mga Keybinding"
+  },
+  "help.about": {
+    "label": "Tungkol"
+  },
+  "leave.lock": {
+    "label": "I-lock"
+  },
+  "leave.hibernate": {
+    "label": "Hibernate"
+  },
+  "leave.screensaver": {
+    "label": "Screensaver"
+  }
+}

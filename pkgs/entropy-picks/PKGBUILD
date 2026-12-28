@@ -1,0 +1,26 @@
+# The pickers and small helpers behind the menu, in one program in place of many scripts (docs/picks.md).
+pkgname=entropy-picks
+pkgver=1.0
+pkgrel=4
+pkgdesc="Entropy picks: the pickers of the menu, plugins, transcoding and small helpers"
+arch=(x86_64)
+license=(MIT)
+depends=(glibc bash systemd-libs entropy-theme hyprland)
+optdepends=('libvips: thumbnails of pictures' 'ffmpegthumbnailer: thumbnails of videos' 'imagemagick: transcoding pictures' 'ffmpeg: transcoding videos'
+            'gum: questions in a terminal' 'git: adding a plugin' 'kdeconnect: sharing with a phone' 'wl-clipboard: the clipboard')
+options=(!debug)
+build() {
+  # Static, because a key starts it. The file chooser speaks D-Bus and takes libsystemd with it.
+  CXXFLAGS="${CXXFLAGS//-march=native/-march=x86-64-v3} -O2 -fhardened -Wno-hardened"
+  cd "$startdir/src"
+  local lib=/src/pkgs/lib; [[ -d $lib ]] || lib=$startdir/../lib
+  local flags="$CXXFLAGS -std=c++23 -Wall -Wextra -Wconversion -Wshadow -Wnon-virtual-dtor -Werror -I$lib"
+  g++ $flags -pthread -static-pie -o entropy-picks *.cpp $LDFLAGS
+  g++ $flags -static-libstdc++ -static-libgcc -o entropy-picks-portal portal/chooser.cpp $LDFLAGS -lsystemd
+}
+package() {
+  cp -a --no-preserve=ownership "$startdir/files/." "$pkgdir/"
+  install -Dm755 -t "$pkgdir/usr/lib/entropy" "$startdir/src/entropy-picks" "$startdir/src/entropy-picks-portal"
+  mkdir -p "$pkgdir/usr/bin"
+  ln -s ../lib/entropy/entropy-picks "$pkgdir/usr/bin/entropy-picks"
+}

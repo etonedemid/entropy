@@ -1,0 +1,44 @@
+# Author: etonedemid
+# The window that asks what to share, with a picture of every window and screen. From its own source, at a state its author has not
+# given a number yet: screens without a size no longer end it.
+pkgname=entropy-share-picker
+pkgver=0.3.1.r12
+_commit=0ebcd56f4ebc275585aa61199f71aa1b0d81ab51
+_protocols=3a5c2bda1c1a4e55cc1330c782547695a93f05b2
+pkgrel=1
+pkgdesc="Choose the window or screen to share, with pictures of them"
+arch=(x86_64)
+url="https://github.com/WhySoBad/hyprland-preview-share-picker"
+license=(MIT)
+depends=(glibc libgcc glib2 gtk4 gtk4-layer-shell hyprland xdg-desktop-portal-hyprland)
+makedepends=(rust)
+optdepends=('slurp: choose a part of the screen')
+provides=("hyprland-preview-share-picker=$pkgver")
+conflicts=(hyprland-preview-share-picker)
+replaces=(hyprland-preview-share-picker)
+options=(!debug !lto)
+source=("share-picker-$_commit.tar.gz::$url/archive/$_commit.tar.gz"
+        "hyprland-protocols-$_protocols.tar.gz::https://github.com/hyprwm/hyprland-protocols/archive/$_protocols.tar.gz")
+sha256sums=(8efa7ecaf3aeabf00334584da348f00c8d9ce017d6663525c38913d7da2760da
+            00b2f15b8f383da4b6d111333c184a599ed5a9f51111243d0a88ddf7d7e498fb)
+prepare() {
+  cd "hyprland-preview-share-picker-$_commit"
+  rmdir lib/hyprland-protocols; cp -r "../hyprland-protocols-$_protocols" lib/hyprland-protocols
+  # Its build asks git for the version, and there is no git folder here.
+  printf 'fn main() {\n    println!("cargo::rustc-env=GIT_VERSION=%s");\n}\n' "$pkgver" >build.rs
+  export CARGO_HOME=${CARGO_HOME:-$SRCDEST/cargo}
+  cargo fetch --locked --target x86_64-unknown-linux-gnu
+}
+build() {
+  cd "hyprland-preview-share-picker-$_commit"
+  export CARGO_HOME=${CARGO_HOME:-$SRCDEST/cargo} RUSTFLAGS="-C target-cpu=x86-64-v3 -C link-arg=-Wl,-z,relro,-z,now"
+  cargo build --frozen --release
+  target/release/hyprland-preview-share-picker schema >schema.json
+}
+package() {
+  cp -a --no-preserve=ownership "$startdir/files/." "$pkgdir/"
+  cd "hyprland-preview-share-picker-$_commit"
+  install -Dm755 -t "$pkgdir/usr/bin" target/release/hyprland-preview-share-picker
+  install -Dm644 -t "$pkgdir/usr/share/hyprland-preview-share-picker" schema.json
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE.share-picker"
+}

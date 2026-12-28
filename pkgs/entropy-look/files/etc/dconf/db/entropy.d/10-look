@@ -1,0 +1,30 @@
+[org/gnome/desktop/interface]
+color-scheme='prefer-dark'
+gtk-theme='Entropy'
+icon-theme='Entropy'
+cursor-theme='Entropy'
+cursor-size=32
+font-name='Entropy Mono 12'
+document-font-name='Entropy Mono 12'
+monospace-font-name='Entropy Mono 12'
+# Not 'none': Chromium takes this and draws its own menus from outlines, and with hard edges rows of the letters drop
+# out ("Off" reads "Utt"). GTK still draws the hand-made sizes hard: the fontconfig rule of entropy-type says so.
+font-antialiasing='grayscale'
+font-hinting='none'
+font-rendering='automatic'
+text-scaling-factor=1.0
+accent-color='red'
+overlay-scrolling=false
+cursor-blink=true
+cursor-blink-time=1060
+
+[org/gnome/desktop/wm/preferences]
+button-layout=':minimize,maximize,close'
+titlebar-font='Entropy Mono 12'
+
+[org/gnome/TextEditor]
+style-scheme='entropy'
+
+[org/gnome/meld]
+style-scheme='entropy'
+prefer-dark-theme=true

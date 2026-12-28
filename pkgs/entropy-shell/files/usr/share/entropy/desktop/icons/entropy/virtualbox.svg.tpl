@@ -1,0 +1,1 @@
+org.virtualbox.virtualbox.svg.tpl

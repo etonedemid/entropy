@@ -1,0 +1,7 @@
+#!/usr/bin/python3 -IS
+# The entropy command in Python: everything that changes something, and whatever /usr/bin/entropy (the quick front, in C++) leaves
+# to it. What has to work when that does not start calls this one: checkpoints, going back, root's part of every command.
+import sys
+sys.path.insert(0, "/usr/lib/entropy")
+from entropy import main
+main(sys.argv[1:])

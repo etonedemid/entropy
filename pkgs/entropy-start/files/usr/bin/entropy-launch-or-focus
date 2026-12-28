@@ -1,0 +1,6 @@
+#!/usr/bin/entropy-start
+# entropy:summary=Launch an app or focus an existing window matching a pattern
+# entropy:args=<window-pattern> [<launch-command>|-- <command> [args...]]
+
+# Entropy's own program does this (docs/start.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-start "$0" "$@"

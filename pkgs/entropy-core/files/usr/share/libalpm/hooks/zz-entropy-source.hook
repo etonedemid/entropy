@@ -1,0 +1,10 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = entropy-*
+
+[Action]
+Description = Clearing this computer's own source of packages...
+When = PostTransaction
+Exec = /usr/lib/entropy/own-source

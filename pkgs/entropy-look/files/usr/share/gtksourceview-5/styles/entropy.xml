@@ -1,0 +1,46 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- Made by art/theme.py. -->
+<style-scheme id="entropy" name="Entropy" version="1.0">
+  <author>etonedemid</author>
+  <description>The start-up log's colors</description>
+  <metadata><property name="variant">dark</property></metadata>
+  <style name="text" foreground="#ff6a60" background="#040202"/>
+  <style name="cursor" foreground="#ffe8e0"/>
+  <style name="selection" foreground="#040202" background="#ffe8e0"/>
+  <style name="current-line" background="#140809"/>
+  <style name="current-line-number" foreground="#ffe8e0" background="#140809"/>
+  <style name="line-numbers" foreground="#a83c3a" background="#040202"/>
+  <style name="right-margin" foreground="#5c1f22" background="#140809"/>
+  <style name="bracket-match" foreground="#040202" background="#a83c3a"/>
+  <style name="bracket-mismatch" foreground="#040202" background="#ff4848"/>
+  <style name="search-match" foreground="#040202" background="#e0a040"/>
+  <style name="background-pattern" background="#140809"/>
+  <style name="def:comment" foreground="#c25a56"/>
+  <style name="def:shebang" foreground="#c25a56"/>
+  <style name="def:doc-comment-element" foreground="#c25a56"/>
+  <style name="def:keyword" foreground="#ffe8e0"/>
+  <style name="def:statement" foreground="#ffe8e0"/>
+  <style name="def:string" foreground="#e0a040"/>
+  <style name="def:character" foreground="#e0a040"/>
+  <style name="def:number" foreground="#e8602c"/>
+  <style name="def:decimal" foreground="#e8602c"/>
+  <style name="def:base-n-integer" foreground="#e8602c"/>
+  <style name="def:floating-point" foreground="#e8602c"/>
+  <style name="def:boolean" foreground="#e8602c"/>
+  <style name="def:constant" foreground="#e8602c"/>
+  <style name="def:special-char" foreground="#e8602c"/>
+  <style name="def:type" foreground="#d8609a"/>
+  <style name="def:function" foreground="#ffb0a0"/>
+  <style name="def:builtin" foreground="#ffb0a0"/>
+  <style name="def:preprocessor" foreground="#4fb8b0"/>
+  <style name="def:identifier" foreground="#ff6a60"/>
+  <style name="def:operator" foreground="#ff6a60"/>
+  <style name="def:error" foreground="#ff4848"/>
+  <style name="def:note" foreground="#e0a040"/>
+  <style name="def:heading" foreground="#ffe8e0"/>
+  <style name="def:link-text" foreground="#ff6a60"/>
+  <style name="def:inserted-line" foreground="#8fb35a"/>
+  <style name="def:removed-line" foreground="#ff4848"/>
+  <style name="def:changed-line" foreground="#e0a040"/>
+  <style name="def:diff-location" foreground="#4fb8b0"/>
+</style-scheme>

@@ -1,0 +1,361 @@
+/* The start-up log, for GTK 3 programs: the same sizes and rules as ../gtk-4.0/gtk.css. This CSS has no variables, so what
+   turns black in a pale or red box is listed at the end. */
+@define-color box #040202;
+@define-color text #ff6a60;
+@define-color pale #ffe8e0;
+@define-color dim #a83c3a;
+@define-color faint #5c1f22;
+@define-color well #140809;
+@define-color hot #e01414;
+@define-color bad #ff4848;
+
+/* What programs' own sheets ask for */
+@define-color theme_bg_color #040202;
+@define-color theme_fg_color #ff6a60;
+@define-color theme_base_color #040202;
+@define-color theme_text_color #ff6a60;
+@define-color theme_selected_bg_color #ffe8e0;
+@define-color theme_selected_fg_color #040202;
+@define-color insensitive_bg_color #040202;
+@define-color insensitive_fg_color #a83c3a;
+@define-color insensitive_base_color #040202;
+@define-color theme_unfocused_bg_color #040202;
+@define-color theme_unfocused_fg_color #ff6a60;
+@define-color theme_unfocused_base_color #040202;
+@define-color theme_unfocused_text_color #ff6a60;
+@define-color theme_unfocused_selected_bg_color #ffe8e0;
+@define-color theme_unfocused_selected_fg_color #040202;
+@define-color unfocused_insensitive_color #a83c3a;
+@define-color borders #5c1f22;
+@define-color unfocused_borders #5c1f22;
+@define-color warning_color #ffe8e0;
+@define-color error_color #ff4848;
+@define-color success_color #ffe8e0;
+@define-color content_view_bg #040202;
+@define-color text_view_bg #040202;
+@define-color link_color #ffe8e0;
+@define-color placeholder_text_color #a83c3a;
+@define-color wm_title #040202;
+@define-color wm_bg #040202;
+
+* { border-radius: 0; box-shadow: none; text-shadow: none; -gtk-icon-shadow: none; transition: none; animation: none; outline: none; letter-spacing: 0; padding: 0;
+    caret-color: @pale; -gtk-secondary-caret-color: @dim; -gtk-icon-palette: success @pale, warning @pale, error @bad; -gtk-icon-style: symbolic; font-weight: normal;
+    -GtkWidget-cursor-aspect-ratio: 0.07; -GtkDialog-button-spacing: 8; -GtkDialog-action-area-border: 0; -GtkDialog-content-area-border: 0;
+    -GtkScrolledWindow-scrollbar-spacing: 0; -GtkToolItemGroup-expander-size: 16; -GtkWidget-text-handle-width: 16; -GtkWidget-text-handle-height: 16; }
+
+window, .background, popover, tooltip, menu, .csd.popup { color: @text; }
+window, .background, .view, textview, textview text, iconview, viewport.view, placessidebar, .sidebar { background-color: @box; }
+.view, textview text { color: @text; }
+decoration { background-color: @box; border: 0; }
+window.csd decoration { margin: 0; }
+window.dialog.csd, messagedialog.csd { border: 0; }
+.osd { background-color: @box; color: @text; }
+
+/* Words */
+.large-title, .title-1 { font-size: 32px; color: @pale; }
+.heading, .title-2, .title-3, .title-4 { color: @pale; }
+.dim-label, .subtitle, .caption, accelerator, .day-name { color: @dim; }
+.monospace { font-family: "Entropy Mono"; }
+.error { color: @bad; }
+.warning, .success { color: @pale; }
+label:disabled, :disabled { color: @dim; }
+label:link, button.link > label, button.link label, *:link { color: @pale; text-decoration-line: underline; }
+label:visited, *:visited { color: @text; }
+separator { min-width: 1px; min-height: 1px; background-color: @faint; }
+frame > border, .frame { border: 1px solid @faint; }
+frame.flat > border, .frame.flat, scrolledwindow.frame.flat { border-width: 0; }
+frame > label { margin: 0 4px; color: @pale; }
+viewport { background: none; }
+image { color: inherit; }
+
+/* Marks are pictures behind an empty icon: they keep their size and place whatever room the icon gets. */
+arrow, check, radio, expander, treeview.view expander, treeview.view radio, treeview.view check { -gtk-icon-source: none; background-position: center; background-repeat: no-repeat; }
+
+/* Buttons. GTK 3 makes a line of text 17 px high, so a control with words takes one pixel less room below them. */
+button { min-height: 16px; min-width: 16px; padding: 3px 7px; border: 1px solid @faint; background: none; color: @text; }
+button.text-button { padding: 3px 7px 2px 7px; }
+button.image-button, headerbar button.image-button, button.toggle.popup.image-button { padding: 3px; }
+button.text-button.image-button { padding: 3px 7px 2px 7px; }
+button.text-button.image-button label, button.image-button.text-button label { padding: 0 8px; }
+button:hover { border-color: @pale; color: @pale; }
+button:disabled { color: @dim; border-color: @faint; }
+button.suggested-action, button.default { border-color: @pale; color: @pale; }
+button.destructive-action { border-color: @hot; color: @bad; }
+button.suggested-action:disabled, button.destructive-action:disabled { border-color: @faint; color: @dim; }
+button.flat, button.link, headerbar button.image-button, headerbar button.popup:not(.text-button), .toolbar button, toolbar button, actionbar button.image-button, row button.flat { border-color: transparent; }
+button.flat:hover, button.link:hover, headerbar button.image-button:hover, toolbar button:hover, actionbar button.image-button:hover { border-color: @pale; }
+button.color { padding: 3px; }
+button.color colorswatch { min-width: 32px; min-height: 16px; }
+button.font separator, button.file separator { background: none; }
+button.titlebutton, headerbar button.titlebutton { padding: 0; margin: -4px 0; min-width: 28px; min-height: 32px; border: 0; color: @text; background-position: center; background-repeat: no-repeat; }
+button.titlebutton image { opacity: 0; }
+button.titlebutton.minimize { background-image: -gtk-recolor(url("../assets/minimize.symbolic.png")); }
+button.titlebutton.maximize { background-image: -gtk-recolor(url("../assets/maximize.symbolic.png")); }
+button.titlebutton.close { background-image: -gtk-recolor(url("../assets/close.symbolic.png")); }
+button.titlebutton:last-child { margin-right: -8px; }
+button.titlebutton:backdrop { color: @dim; }
+button.titlebutton:hover, headerbar button.titlebutton:hover { background-color: @pale; color: @box; }
+button.titlebutton.close:hover, headerbar button.titlebutton.close:hover { background-color: @hot; color: @box; }
+arrow { min-width: 16px; min-height: 16px; background-image: -gtk-recolor(url("../assets/down.symbolic.png")); }
+arrow.top, arrow.up, scrolledwindow arrow.top { background-image: -gtk-recolor(url("../assets/up.symbolic.png")); }
+arrow.left { background-image: -gtk-recolor(url("../assets/left.symbolic.png")); }
+arrow.right, menuitem arrow { background-image: -gtk-recolor(url("../assets/right.symbolic.png")); }
+.linked:not(.vertical) > button:not(:first-child), .linked:not(.vertical) > entry:not(:first-child), .linked:not(.vertical) > combobox:not(:first-child) > box > button.combo { margin-left: -1px; }
+.linked.vertical > button:not(:first-child), .linked.vertical > entry:not(:first-child), .linked.vertical > combobox:not(:first-child) > box > button.combo { margin-top: -1px; }
+combobox button.combo { padding: 3px 7px 2px 7px; }
+combobox button.combo cellview { min-height: 16px; }
+combobox arrow { margin-left: 8px; }
+combobox > box.linked > button.combo:not(:first-child) { padding: 3px; }
+combobox > box.linked > button.combo:not(:first-child) arrow { margin-left: 0; }
+
+/* [x] [ ] [-] (o) ( ), and a switch is the same thing */
+checkbutton, radiobutton { padding: 4px; }
+checkbutton check, radiobutton radio { margin-right: 8px; }
+check, radio { min-width: 24px; min-height: 16px; background-image: -gtk-recolor(url("../assets/check-off.symbolic.png")); }
+check:checked { background-image: -gtk-recolor(url("../assets/check-on.symbolic.png")); }
+check:indeterminate { background-image: -gtk-recolor(url("../assets/check-some.symbolic.png")); }
+radio { background-image: -gtk-recolor(url("../assets/radio-off.symbolic.png")); }
+radio:checked { background-image: -gtk-recolor(url("../assets/radio-on.symbolic.png")); }
+radio:indeterminate { background-image: -gtk-recolor(url("../assets/radio-some.symbolic.png")); }
+switch { min-width: 24px; min-height: 16px; font-size: 1px; color: transparent; background: none; }
+switch slider { min-width: 12px; min-height: 16px; background: none; color: @text; }
+switch { color: @text; background-image: -gtk-recolor(url("../assets/check-off.symbolic.png")); background-position: center; background-repeat: no-repeat; }
+switch:checked { background-image: -gtk-recolor(url("../assets/check-on.symbolic.png")); }
+switch:disabled { color: @dim; }
+switch image, switch image:disabled { color: transparent; }
+check:disabled, radio:disabled, switch:disabled { color: @dim; -gtk-icon-palette: success @dim; }
+
+/* What one types into */
+entry, spinbutton:not(.vertical), .entry { min-height: 22px; padding: 0 7px; border: 1px solid @faint; background-color: @well; color: @pale; }
+entry:focus, spinbutton:not(.vertical):focus, spinbutton:not(.vertical):focus-within { border-color: @pale; }
+entry:disabled, spinbutton:disabled { color: @dim; background-color: @box; }
+entry.error { border-color: @bad; }
+entry image { color: @dim; }
+entry image.left { margin-right: 8px; }
+entry image.right { margin-left: 8px; }
+entry progress { margin: 0 -7px; border: 0 solid @text; border-bottom-width: 2px; background: none; }
+entry.flat { border-color: transparent; background: none; }
+spinbutton:not(.vertical) { padding: 0; }
+spinbutton:not(.vertical) entry { border: 0; background: none; min-width: 32px; }
+spinbutton button { border-width: 0 0 0 1px; padding: 3px; border-color: @faint; }
+spinbutton button:focus:not(:hover):not(:active) { background: none; border-color: @faint; color: @text; }
+spinbutton.vertical entry { min-width: 32px; min-height: 22px; }
+spinbutton.vertical button { min-height: 16px; border-width: 1px; }
+textview { padding: 0; }
+textview border { background-color: @box; color: @dim; }
+textview border gutter, textview border { color: @dim; }
+
+/* Bars */
+headerbar, .titlebar:not(headerbar) { min-height: 24px; padding: 4px 8px; background-color: @box; color: @text; border-bottom: 1px solid @faint; }
+headerbar .title, .titlebar .title { padding: 1px 5px; font-size: 20px; }          /* as in the title bars of pkgs/entropy-windows */
+headerbar .subtitle { padding: 0 4px; }
+headerbar > button, headerbar > box > button { margin: 0; }
+headerbar separator.titlebutton { background: none; min-width: 0; }
+.default-decoration { min-height: 24px; padding: 4px 8px; }
+toolbar { padding: 4px 8px; background-color: @box; }
+toolbar.horizontal > separator { margin: 4px 7px; }
+toolbar.vertical > separator { margin: 7px 4px; }
+.primary-toolbar { border-bottom: 1px solid @faint; }
+.inline-toolbar, toolbar.inline-toolbar { padding: 4px; border: 1px solid @faint; border-top-width: 0; }
+searchbar > revealer > box, .search-bar, .location-bar { padding: 4px 8px; border: 0 solid @faint; border-bottom-width: 1px; }
+actionbar > revealer > box { padding: 4px 8px; border-top: 1px solid @faint; }
+infobar > revealer > box { padding: 4px 8px; border-bottom: 1px solid @faint; color: @pale; }
+infobar { background-color: @box; }
+statusbar { padding: 4px 8px; color: @dim; }
+buttonbox { padding: 0; }
+
+/* Menus */
+menu, .menu, .context-menu { padding: 4px 0; background-color: @box; border: 1px solid @dim; }
+.csd menu, .csd.popup decoration, menu decoration { border: 0; background-color: @box; }
+menu separator, .menu separator, popover.menu separator, modelbutton separator { margin: 4px 8px; }
+menuitem, menu menuitem { min-height: 16px; padding: 4px 16px 3px 16px; color: @text; }
+menuitem:disabled { color: @dim; }
+menuitem accelerator { margin-left: 32px; }
+menuitem check, menuitem radio { margin-right: 8px; }
+menuitem check:dir(rtl), menuitem radio:dir(rtl) { margin-left: 8px; margin-right: 0; }
+menuitem arrow { margin-left: 16px; margin-right: -8px; }
+menu > arrow { min-height: 16px; background-color: @box; }
+menu > arrow.bottom { background-image: -gtk-recolor(url("../assets/down.symbolic.png")); }
+menu > arrow.top { background-image: -gtk-recolor(url("../assets/up.symbolic.png")); }
+menubar, .menubar { padding: 0; background-color: @box; border-bottom: 1px solid @faint; }
+menubar > menuitem { min-height: 16px; padding: 4px 8px; }
+popover, popover.background { padding: 8px; background-color: @box; border: 1px solid @dim; color: @text; }
+popover.menu, popover.background.menu { padding: 4px 0; }
+popover > list, popover > .view, popover > toolbar { border: 0; background: none; }
+modelbutton, button.model { min-height: 16px; padding: 4px 16px 3px 16px; border: 0; color: @text; }
+modelbutton:disabled, button.model:disabled { color: @dim; }
+modelbutton arrow { background-image: none; min-width: 16px; }
+modelbutton arrow.left { background-image: -gtk-recolor(url("../assets/left.symbolic.png")); }
+modelbutton arrow.right { background-image: -gtk-recolor(url("../assets/right.symbolic.png")); }
+modelbutton check, modelbutton radio { margin-right: 8px; }
+combobox window.popup menu, combobox menu { padding: 4px 0; }
+combobox menu menuitem { padding: 4px 8px 3px 8px; }
+tooltip, tooltip.background, tooltip.csd { padding: 1px 4px; background-color: @pale; border: 0; }
+tooltip decoration { background: none; }
+tooltip label, tooltip image, tooltip * { color: @box; background: none; }
+
+/* Lists. The pointer draws a thin pale line, the selection is the pale box. */
+list { background-color: @box; color: @text; }
+row { min-height: 24px; }
+row.activatable:hover:not(:selected), flowboxchild:hover:not(:selected) { box-shadow: inset 0 0 0 1px @pale; }
+row:focus:not(:selected), flowboxchild:focus:not(:selected) { box-shadow: inset 0 0 0 1px @pale; }
+flowbox flowboxchild { padding: 4px; }
+treeview.view { color: @text; background-color: @box; border-left-color: @faint; border-top-color: @faint; -GtkTreeView-horizontal-separator: 8; -GtkTreeView-vertical-separator: 4; -GtkTreeView-grid-line-width: 1; -GtkTreeView-expander-size: 16; }
+treeview.view.separator { min-height: 2px; color: @faint; }
+treeview.view:disabled { color: @dim; }
+treeview.view.dnd { border: 1px solid @pale; }
+treeview.view header button { border: 0; padding: 4px 8px; color: @dim; }
+treeview.view header { border-bottom: 1px solid @faint; }
+treeview.view header button:hover { color: @pale; }
+treeview.view header button arrow { margin-left: 8px; }
+treeview.view header button arrow.top { background-image: -gtk-recolor(url("../assets/up.symbolic.png")); }
+treeview.view acceleditor > label { background-color: @well; color: @pale; }
+treeview.view progressbar { border: 0; background-color: @text; color: @box; }
+treeview.view trough { background-color: @faint; border: 0; }
+expander, treeview.view expander { min-width: 16px; min-height: 16px; color: @text; background-image: -gtk-recolor(url("../assets/right.symbolic.png")); }
+expander:checked, treeview.view expander:checked { background-image: -gtk-recolor(url("../assets/down.symbolic.png")); }
+treeview.view.expander { -gtk-icon-source: -gtk-recolor(url("../assets/right.symbolic.png")); }   /* a tree draws only the icon, no background */
+treeview.view.expander:checked { -gtk-icon-source: -gtk-recolor(url("../assets/down.symbolic.png")); }
+expander title > arrow { margin-right: 8px; }
+rubberband, .rubberband, .view .rubberband, treeview.view rubberband, .content-view rubberband { border: 1px solid @pale; background: none; }
+iconview { color: @text; }
+placessidebar.frame { border-width: 0; }
+placessidebar list, .sidebar list { padding: 4px 0; }
+.sidebar separator, placessidebar separator { margin: 4px 8px; }
+row.sidebar-row { min-height: 28px; }
+row.sidebar-row > revealer { padding: 0 8px; }
+row.sidebar-row image.sidebar-icon { padding-right: 8px; }
+row.sidebar-row button.sidebar-button { padding: 0; border-color: transparent; }
+stacksidebar row { padding: 4px 8px; }
+filechooser .dialog-action-box { border-top: 1px solid @faint; }
+filechooser #pathbarbox { border-bottom: 1px solid @faint; }
+.path-bar button { padding: 3px 7px; }
+.path-bar button.slider-button { padding: 3px; }
+.path-bar button image { padding-right: 8px; }
+.path-bar button.slider-button image, .path-bar button image:only-child { padding-right: 0; }
+
+/* Tabs */
+notebook { background: none; border: 0; }
+notebook > stack:not(:only-child) { background-color: @box; }
+notebook > header { border: 0 solid @faint; background: none; }
+notebook > header.top { border-bottom-width: 1px; }
+notebook > header.bottom { border-top-width: 1px; }
+notebook > header.left { border-right-width: 1px; }
+notebook > header.right { border-left-width: 1px; }
+notebook.frame { border: 1px solid @faint; }
+notebook.frame > header { margin: 0; }
+notebook > header tab { min-height: 16px; min-width: 16px; padding: 4px 8px 3px 8px; color: @text; }
+notebook > header tab:hover:not(:checked) { color: @pale; box-shadow: inset 0 0 0 1px @pale; }
+notebook > header tab button.flat { padding: 0; margin: 0 -4px 0 8px; border-width: 0; min-width: 16px; min-height: 16px; }
+notebook > header tabs > arrow { min-width: 16px; min-height: 16px; padding: 3px; }
+notebook > header tabs > arrow.down { background-image: -gtk-recolor(url("../assets/right.symbolic.png")); }
+notebook > header tabs > arrow.up { background-image: -gtk-recolor(url("../assets/left.symbolic.png")); }
+notebook > header.left tabs > arrow.down, notebook > header.right tabs > arrow.down { background-image: -gtk-recolor(url("../assets/down.symbolic.png")); }
+notebook > header.left tabs > arrow.up, notebook > header.right tabs > arrow.up { background-image: -gtk-recolor(url("../assets/up.symbolic.png")); }
+stackswitcher button { min-width: 80px; }
+stackswitcher button.needs-attention > label, stacksidebar row.needs-attention > label { color: @bad; }
+
+/* Amounts: the cells of a meter, 6 px on and 2 px off */
+scale { min-width: 16px; min-height: 16px; padding: 4px 8px; }
+scale trough, scale highlight, scale fill, progressbar trough, progressbar progress, levelbar block { min-width: 8px; min-height: 8px; }
+scale trough, progressbar trough, levelbar block, scale.horizontal trough { background-image: repeating-linear-gradient(to right, @faint 0, @faint 6px, @box 6px, @box 8px); }
+scale highlight, progressbar progress, levelbar block.filled { background-image: repeating-linear-gradient(to right, @pale 0, @pale 6px, @box 6px, @box 8px); }
+scale:hover highlight { background-image: repeating-linear-gradient(to right, @bad 0, @bad 6px, @box 6px, @box 8px); }
+scale:disabled highlight, progressbar:disabled progress { background-image: repeating-linear-gradient(to right, @dim 0, @dim 6px, @box 6px, @box 8px); }
+scale.vertical trough, progressbar.vertical trough, levelbar.vertical block { background-image: repeating-linear-gradient(to top, @faint 0, @faint 6px, @box 6px, @box 8px); }
+scale.vertical highlight, progressbar.vertical progress, levelbar.vertical block.filled { background-image: repeating-linear-gradient(to top, @pale 0, @pale 6px, @box 6px, @box 8px); }
+levelbar block.low { background-image: repeating-linear-gradient(to right, @bad 0, @bad 6px, @box 6px, @box 8px); }
+levelbar block.empty { background-image: repeating-linear-gradient(to right, @faint 0, @faint 6px, @box 6px, @box 8px); }
+levelbar.horizontal.discrete block { margin-right: 8px; }
+levelbar.vertical.discrete block { margin-bottom: 8px; }
+scale slider { min-width: 8px; min-height: 16px; margin: -4px 0; background-color: @pale; }
+scale:hover slider { background-color: @bad; }
+scale:disabled slider { background-color: @dim; }
+scale.vertical slider { min-width: 16px; min-height: 8px; margin: 0 -4px; }
+scale:focus { box-shadow: inset 0 0 0 1px @pale; }
+scale value { color: @pale; }
+scale marks { color: @dim; }
+scale.horizontal indicator { min-width: 1px; min-height: 4px; background-color: @dim; }
+scale.vertical indicator { min-width: 4px; min-height: 1px; background-color: @dim; }
+scale.horizontal marks.top { margin-bottom: 8px; }
+scale.horizontal marks.bottom { margin-top: 8px; }
+scale.color trough, scale.color highlight { background-image: none; }
+progressbar.horizontal trough, progressbar.horizontal progress { min-height: 8px; }
+progressbar.vertical trough, progressbar.vertical progress { min-width: 8px; }
+progressbar { color: @pale; }
+/* Busy is three stars that walk, as in the log. */
+@keyframes busy {
+  0% { background-image: -gtk-recolor(url("../assets/busy-0.symbolic.png")); }
+  12.5% { background-image: -gtk-recolor(url("../assets/busy-1.symbolic.png")); }
+  25% { background-image: -gtk-recolor(url("../assets/busy-2.symbolic.png")); }
+  37.5% { background-image: -gtk-recolor(url("../assets/busy-3.symbolic.png")); }
+  50% { background-image: -gtk-recolor(url("../assets/busy-4.symbolic.png")); }
+  62.5% { background-image: -gtk-recolor(url("../assets/busy-3.symbolic.png")); }
+  75% { background-image: -gtk-recolor(url("../assets/busy-2.symbolic.png")); }
+  87.5% { background-image: -gtk-recolor(url("../assets/busy-1.symbolic.png")); }
+  100% { background-image: -gtk-recolor(url("../assets/busy-0.symbolic.png")); }
+}
+spinner { min-width: 24px; min-height: 16px; -gtk-icon-source: none; color: @text; -gtk-icon-palette: success @text; background: none; background-position: center; background-repeat: no-repeat; opacity: 0; }
+spinner:checked { opacity: 1; animation: busy 0.96s steps(8) infinite; }
+scrollbar { background-color: @box; -GtkRange-slider-width: 8; -GtkRange-trough-border: 0; }
+scrollbar slider { min-width: 4px; min-height: 4px; margin: 0; border: 2px solid transparent; background-clip: padding-box; background-color: @dim; }
+scrollbar.vertical slider { min-height: 32px; }
+scrollbar.horizontal slider { min-width: 32px; }
+scrollbar slider:hover { background-color: @text; }
+scrollbar slider:active { background-color: @pale; }
+scrollbar.overlay-indicator:not(.dragging):not(.hovering) { background: none; }
+scrollbar button { min-width: 0; min-height: 0; padding: 0; border: 0; }
+undershoot, overshoot, junction { background: none; }
+junction { background-color: @box; }
+paned > separator { min-width: 1px; min-height: 1px; background-image: none; background-color: @faint; }
+paned > separator.wide { min-width: 8px; min-height: 8px; background-color: @box; border: 1px solid @faint; }
+
+/* Dialogs and what floats */
+messagedialog .titlebar { min-height: 24px; }
+messagedialog .dialog-action-area, .dialog-action-area { margin: 8px; }
+messagedialog .dialog-vbox { padding: 0; }
+.dialog-action-box { padding: 0; }
+.app-notification { padding: 4px 8px; background-color: @box; border: 1px solid @dim; }
+.keycap { min-width: 8px; min-height: 14px; padding: 0 4px; border: 1px solid @dim; color: @text; }
+calendar { padding: 4px; border: 1px solid @faint; color: @text; }
+calendar.header { border-bottom: 1px solid @faint; color: @pale; }
+calendar.button { color: @text; background: none; border: 0; }
+calendar.highlight { color: @dim; }
+calendar:indeterminate { color: @faint; }
+colorswatch { min-width: 24px; min-height: 24px; }
+colorswatch overlay, colorswatch:drop(active) { border: 1px solid @faint; }
+colorswatch:hover overlay, colorswatch:selected overlay { border: 2px solid @pale; }
+colorswatch#add-color-button overlay { background-color: @well; color: @text; }
+cursor-handle { min-width: 16px; min-height: 16px; background-color: @pale; }
+assistant .sidebar { padding: 8px; border-right: 1px solid @faint; }
+assistant .sidebar label { padding: 4px 8px; }
+assistant .sidebar label.highlight { background-color: @hot; color: @box; }
+printdialog paper { border: 1px solid @faint; background: #ffffff; color: #000000; }
+.desktop { background: none; }
+
+/* Reverse video: a pale box with black letters is the focus, the cursor or the selection. */
+selection, textview text selection, .view text selection, .view selection, entry selection, spinbutton entry selection, label selection { background-color: @pale; color: @box; }
+row:selected, .view:selected, treeview.view:selected, treeview.view:selected:focus, iconview:selected, flowboxchild:selected, calendar:selected,
+button:focus, menuitem:hover, menubar > menuitem:hover, modelbutton:hover, modelbutton:focus, button.model:hover, notebook > header tab:focus, checkbutton:focus, radiobutton:focus, switch:focus, expander title:focus {
+  background-color: @pale; border-color: @pale; color: @box; -gtk-icon-palette: success @box, warning @box, error @box; }
+row:selected label, row:selected image, row:selected check, row:selected radio, row:selected button:not(:hover), flowboxchild:selected label, .view:selected label, button:focus label, button:focus image, button:focus arrow, button:focus cellview,
+menuitem:hover > *, menuitem:hover box > *, menuitem:hover label, menuitem:hover accelerator, menuitem:hover arrow, menuitem:hover check, menuitem:hover radio, modelbutton:hover *, modelbutton:focus *, button.model:hover *,
+notebook > header tab:focus label, notebook > header tab:focus button, checkbutton:focus label, checkbutton:focus check, radiobutton:focus label, radiobutton:focus radio,
+treeview.view:selected check, treeview.view:selected radio, treeview.view:selected expander, treeview.view expander:selected, treeview.view check:selected, treeview.view radio:selected { color: @box; -gtk-icon-palette: success @box, warning @box, error @box; }
+row:selected button { border-color: @box; color: @box; }
+menuitem:disabled:hover, modelbutton:disabled:hover { background: none; }
+menuitem:disabled:hover label, menuitem:disabled:hover accelerator, menuitem:disabled:hover arrow, menuitem:disabled:hover check, menuitem:disabled:hover radio { color: @dim; }
+menu > menuitem:hover:not(:disabled), modelbutton:hover:not(:disabled), modelbutton:focus:not(:disabled) { background-image: -gtk-recolor(url("../assets/prompt.symbolic.png")); background-position: 4px center; background-repeat: no-repeat; }
+combobox menu > menuitem:hover, combobox window.popup menu > menuitem:hover { background-image: none; }
+
+/* A red box with black letters is a title, or what is switched on in a group. */
+notebook > header tab:checked:not(:focus), button:checked:not(:focus):not(:disabled), button:active:not(:focus):not(:disabled), button.destructive-action:hover, button.destructive-action:focus,
+infobar.error > revealer > box, treeview.view header button:active, stackswitcher button:checked {
+  background-color: @hot; border-color: @hot; color: @box; -gtk-icon-palette: success @box, warning @box, error @box; }
+notebook > header tab:checked:not(:focus) label, notebook > header tab:checked:not(:focus) image, notebook > header tab:checked:not(:focus) button, button:checked:not(:focus):not(:disabled) label, button:checked:not(:focus):not(:disabled) image, button:checked:not(:focus):not(:disabled) arrow,
+button:checked:not(:focus):not(:disabled) cellview, button:active:not(:focus):not(:disabled) label, button:active:not(:focus):not(:disabled) image, button.destructive-action:hover label, button.destructive-action:focus label, infobar.error label { color: @box; }
+
+/* A window without the focus: its title is an ordinary dim line. */
+headerbar .title, .titlebar .title { background-color: @pale; color: @box; }
+leaflet > box:not(:first-child) headerbar .title, leaflet > headerbar:not(:first-child) .title, leaflet > stack headerbar .title, leaflet > overlay headerbar .title { background: none; color: @pale; }
+headerbar:backdrop .title, .titlebar:backdrop .title { background: none; color: @dim; }

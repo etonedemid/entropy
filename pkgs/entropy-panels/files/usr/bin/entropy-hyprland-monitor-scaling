@@ -1,0 +1,7 @@
+#!/usr/bin/entropy-panels
+# entropy:summary=Show, set, or adjust a Hyprland monitor's scaling (the focused one by default)
+# entropy:args=[--monitor NAME] [up|down|SCALE]
+# entropy:examples=entropy hyprland monitor scaling | entropy hyprland monitor scaling 1.6 | entropy hyprland monitor scaling up | entropy hyprland monitor scaling --monitor DP-2 2
+
+# Entropy's own program does this (docs/panels.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-panels "$0" "$@"

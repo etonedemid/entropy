@@ -1,0 +1,9 @@
+[Trigger]
+Operation = Upgrade
+Type = Package
+Target = entropy-discord
+
+[Action]
+Description = Renewing Discord's Entropy look...
+When = PostTransaction
+Exec = /usr/lib/entropy/discord/renew

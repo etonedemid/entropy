@@ -1,0 +1,7 @@
+#!/usr/bin/entropy-moves
+# entropy:summary=Set and launch the default coding agent
+# entropy:args=[pi|omp|opencode|ori|claude|codex|grok|agy|hermes|copilot|crush|cursor-agent|muse|kimi|qwen|dsh|mcode|freebuff|kilo|devin|amp]
+# entropy:examples=entropy default agent | entropy default agent codex
+
+# Entropy's own program does this (docs/moves.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-moves "$0" "$@"

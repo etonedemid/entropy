@@ -1,0 +1,13 @@
+# Diffs where ordinary text is red: a removed line is a red box, so it cannot be read as context. ~/.gitconfig comes first.
+[color "diff"]
+	old = black red
+	oldMoved = black magenta
+	new = green
+	newMoved = cyan
+	frag = yellow
+	meta = white
+	commit = yellow
+[color "status"]
+	added = green
+	changed = yellow
+	untracked = white

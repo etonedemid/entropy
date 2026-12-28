@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "entropy.agents",
+  "name": "Running agents",
+  "version": "1.0.0",
+  "author": "Entropy",
+  "description": "One square per AI agent session, and a jump to the one that needs you",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "Panel.qml" },
+  "barWidget": {
+    "displayName": "Running agents",
+    "description": "One square per AI agent session, and a jump to the one that needs you",
+    "category": "Tools",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

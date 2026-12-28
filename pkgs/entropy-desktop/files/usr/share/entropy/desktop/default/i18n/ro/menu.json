@@ -1,0 +1,167 @@
+{
+  "root": {
+    "label": "Start"
+  },
+  "look": {
+    "label": "Aspect"
+  },
+  "look.theme": {
+    "label": "Temă"
+  },
+  "look.wallpaper": {
+    "label": "Fundal"
+  },
+  "look.font": {
+    "label": "Font"
+  },
+  "look.icons": {
+    "label": "Pictograme"
+  },
+  "look.bar.clock": {
+    "label": "Ceas"
+  },
+  "look.bar.clock.sunday-24h": {
+    "label": "Duminică 14:30"
+  },
+  "look.bar.clock.sunday-12h": {
+    "label": "Duminică 2:30 PM"
+  },
+  "look.bar.clock.sunday-seconds-24h": {
+    "label": "Duminică 14:30:05"
+  },
+  "look.bar.clock.sunday-seconds-12h": {
+    "label": "Duminică 2:30:05 PM"
+  },
+  "look.bar.clock.time-24h": {
+    "label": "14:30"
+  },
+  "look.bar.clock.time-12h": {
+    "label": "2:30 PM"
+  },
+  "look.bar.clock.date-24h": {
+    "label": "Dum 3 mai 14:30"
+  },
+  "look.bar.clock.date-12h": {
+    "label": "Dum 3 mai 2:30 PM"
+  },
+  "look.bar.clock.week": {
+    "label": "3 mai S18 2026"
+  },
+  "look.bar.clock.iso": {
+    "label": "2026-05-03 14:30"
+  },
+  "look.bar.clock.stacked-24h": {
+    "label": "14 — 30"
+  },
+  "look.bar.clock.stacked-12h": {
+    "label": "2 — 30 PM"
+  },
+  "look.bar.clock.stacked-date": {
+    "label": "03 mai S18 '26"
+  },
+  "look.bar.clock.stacked-time": {
+    "label": "14 30"
+  },
+  "look.windows": {
+    "label": "Ferestre"
+  },
+  "look.windows.opaque": {
+    "label": "Ferestre opace"
+  },
+  "look.windows.transparent": {
+    "label": "Ferestre transparente"
+  },
+  "look.windows.glassy": {
+    "label": "Ferestre sticloase"
+  },
+  "look.workspaces.windows": {
+    "label": "Plutitor"
+  },
+  "look.workspaces.tiles": {
+    "label": "Mozaic"
+  },
+  "look.workspaces.columns": {
+    "label": "Defilant"
+  },
+  "programs.browsers": {
+    "label": "Browser"
+  },
+  "programs.editors": {
+    "label": "Editor"
+  },
+  "programs.terminals": {
+    "label": "Terminal"
+  },
+  "programs.games": {
+    "label": "Jocuri"
+  },
+  "programs.services": {
+    "label": "Serviciu"
+  },
+  "programs.fonts": {
+    "label": "Font"
+  },
+  "settings.network": {
+    "label": "Rețea"
+  },
+  "settings.network.name": {
+    "label": "Nume gazdă"
+  },
+  "settings.input-methods": {
+    "label": "Metode de introducere"
+  },
+  "settings.language": {
+    "label": "Limbă"
+  },
+  "settings.region.timezone": {
+    "label": "Fus orar"
+  },
+  "settings.region.formats": {
+    "label": "Formate"
+  },
+  "settings.plugins": {
+    "label": "Pluginuri"
+  },
+  "settings.security": {
+    "label": "Securitate"
+  },
+  "settings.git": {
+    "label": "Git"
+  },
+  "capture.screenshot": {
+    "label": "Captură de ecran"
+  },
+  "capture.record.silent": {
+    "label": "Fără audio"
+  },
+  "capture.record.microphone": {
+    "label": "Cu audio desktop + microfon"
+  },
+  "capture.record.camera": {
+    "label": "Cu audio desktop + microfon + webcam"
+  },
+  "tools.emoji": {
+    "label": "Emoji"
+  },
+  "tools.send.clipboard": {
+    "label": "Clipboard"
+  },
+  "tools.send.file": {
+    "label": "Fișier"
+  },
+  "help.keys": {
+    "label": "Scurtături"
+  },
+  "help.about": {
+    "label": "Despre"
+  },
+  "leave.lock": {
+    "label": "Blochează"
+  },
+  "leave.hibernate": {
+    "label": "Hibernare"
+  },
+  "leave.screensaver": {
+    "label": "Economizor ecran"
+  }
+}

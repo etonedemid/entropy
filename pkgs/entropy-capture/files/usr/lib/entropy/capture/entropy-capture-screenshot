@@ -1,0 +1,9 @@
+#!/bin/bash
+
+# entropy:summary=Take a screenshot
+# entropy:group=capture
+# entropy:args=[smart|region|windows|fullscreen|scroll] [copy|save]
+# entropy:examples=entropy screenshot | entropy capture screenshot region
+# entropy:aliases=entropy screenshot
+
+exec entropy-capture shot "$@"

@@ -1,0 +1,7 @@
+#!/usr/lib/entropy/entropy-programs
+# entropy:summary=Install and remove the programs of the menu
+# entropy:args=add NAME | remove NAME | list [--json] | state [NAME] [--json]
+# entropy:examples=entropy programs list | entropy programs add vim | entropy programs remove vim
+
+# The line below is for those who start this file with bash.
+exec /usr/lib/entropy/entropy-programs "$0" "$@"

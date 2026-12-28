@@ -1,0 +1,6 @@
+#!/usr/bin/entropy-start
+# entropy:summary=Check whether Entropy has turned off system sleep on this machine.
+# entropy:hidden=true
+
+# Entropy's own program does this (docs/start.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-start "$0" "$@"

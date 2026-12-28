@@ -1,0 +1,6 @@
+#!/usr/bin/entropy-theme
+# entropy:summary=Draw the current icon set in the current theme's colors
+# entropy:hidden=true
+
+# Entropy's own program does this (docs/theme.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-theme "$0" "$@"

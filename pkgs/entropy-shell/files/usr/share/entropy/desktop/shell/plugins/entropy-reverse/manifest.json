@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "entropy.reverse",
+  "name": "Go back",
+  "version": "1.0.0",
+  "author": "Entropy",
+  "description": "The timeline of checkpoints: see what changed and take a folder or the system back",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "Panel.qml" },
+  "barWidget": {
+    "displayName": "Go back",
+    "description": "The timeline of checkpoints: see what changed and take a folder or the system back",
+    "category": "System",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

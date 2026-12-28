@@ -1,0 +1,167 @@
+{
+  "root": {
+    "label": "Buka"
+  },
+  "look": {
+    "label": "Tampilan"
+  },
+  "look.theme": {
+    "label": "Tema"
+  },
+  "look.wallpaper": {
+    "label": "Latar Belakang"
+  },
+  "look.font": {
+    "label": "Font"
+  },
+  "look.icons": {
+    "label": "Ikon"
+  },
+  "look.bar.clock": {
+    "label": "Jam"
+  },
+  "look.bar.clock.sunday-24h": {
+    "label": "Minggu 14:30"
+  },
+  "look.bar.clock.sunday-12h": {
+    "label": "Minggu 2:30 PM"
+  },
+  "look.bar.clock.sunday-seconds-24h": {
+    "label": "Minggu 14:30:05"
+  },
+  "look.bar.clock.sunday-seconds-12h": {
+    "label": "Minggu 2:30:05 PM"
+  },
+  "look.bar.clock.time-24h": {
+    "label": "14:30"
+  },
+  "look.bar.clock.time-12h": {
+    "label": "2:30 PM"
+  },
+  "look.bar.clock.date-24h": {
+    "label": "Min 3 Mei 14:30"
+  },
+  "look.bar.clock.date-12h": {
+    "label": "Min 3 Mei 2:30 PM"
+  },
+  "look.bar.clock.week": {
+    "label": "3 Mei W18 2026"
+  },
+  "look.bar.clock.iso": {
+    "label": "2026-05-03 14:30"
+  },
+  "look.bar.clock.stacked-24h": {
+    "label": "14 — 30"
+  },
+  "look.bar.clock.stacked-12h": {
+    "label": "2 — 30 PM"
+  },
+  "look.bar.clock.stacked-date": {
+    "label": "03 Mei W18 '26"
+  },
+  "look.bar.clock.stacked-time": {
+    "label": "14 30"
+  },
+  "look.windows": {
+    "label": "Jendela"
+  },
+  "look.windows.opaque": {
+    "label": "Jendela Pekat"
+  },
+  "look.windows.transparent": {
+    "label": "Jendela Transparan"
+  },
+  "look.windows.glassy": {
+    "label": "Jendela Kaca"
+  },
+  "look.workspaces.windows": {
+    "label": "Melayang"
+  },
+  "look.workspaces.tiles": {
+    "label": "Ubin"
+  },
+  "look.workspaces.columns": {
+    "label": "Gulir"
+  },
+  "programs.browsers": {
+    "label": "Peramban"
+  },
+  "programs.editors": {
+    "label": "Editor"
+  },
+  "programs.terminals": {
+    "label": "Terminal"
+  },
+  "programs.games": {
+    "label": "Game"
+  },
+  "programs.services": {
+    "label": "Layanan"
+  },
+  "programs.fonts": {
+    "label": "Font"
+  },
+  "settings.network": {
+    "label": "Jaringan"
+  },
+  "settings.network.name": {
+    "label": "Nama host"
+  },
+  "settings.input-methods": {
+    "label": "Metode Masukan"
+  },
+  "settings.language": {
+    "label": "Bahasa"
+  },
+  "settings.region.timezone": {
+    "label": "Zona Waktu"
+  },
+  "settings.region.formats": {
+    "label": "Format"
+  },
+  "settings.plugins": {
+    "label": "Plugin"
+  },
+  "settings.security": {
+    "label": "Keamanan"
+  },
+  "settings.git": {
+    "label": "Git"
+  },
+  "capture.screenshot": {
+    "label": "Tangkapan Layar"
+  },
+  "capture.record.silent": {
+    "label": "Tanpa audio"
+  },
+  "capture.record.microphone": {
+    "label": "Dengan audio desktop + mikrofon"
+  },
+  "capture.record.camera": {
+    "label": "Dengan audio desktop + mikrofon + webcam"
+  },
+  "tools.emoji": {
+    "label": "Emoji"
+  },
+  "tools.send.clipboard": {
+    "label": "Papan Klip"
+  },
+  "tools.send.file": {
+    "label": "Berkas"
+  },
+  "help.keys": {
+    "label": "Pintasan Tombol"
+  },
+  "help.about": {
+    "label": "Tentang"
+  },
+  "leave.lock": {
+    "label": "Kunci"
+  },
+  "leave.hibernate": {
+    "label": "Hibernasi"
+  },
+  "leave.screensaver": {
+    "label": "Penghemat Layar"
+  }
+}

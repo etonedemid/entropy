@@ -1,0 +1,4 @@
+key() { [[ ! -e /etc/pacman.d/gnupg/pubring.gpg && ! -e /etc/pacman.d/gnupg/pubring.kbx ]] || /usr/bin/pacman-key --populate entropy; }     # else the first start makes them all
+post_install() { key && /usr/lib/entropy/updates-source on; }
+post_upgrade() { key && /usr/lib/entropy/updates-source renew; }
+pre_remove() { /usr/lib/entropy/updates-source off; }

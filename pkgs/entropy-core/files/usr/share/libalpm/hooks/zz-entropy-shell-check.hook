@@ -1,0 +1,11 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = qt6-base
+Target = entropy-quickshell
+
+[Action]
+Description = Checking that the desktop shell still fits its libraries...
+When = PostTransaction
+Exec = /usr/lib/entropy/pacman-hook after

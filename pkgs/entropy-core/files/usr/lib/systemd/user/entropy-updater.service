@@ -1,0 +1,19 @@
+# Author: etonedemid
+# It runs while there is something to do: a look for updates, an update, what follows one. At a login it sees whether one goes on.
+[Unit]
+Description=Entropy's updater
+After=graphical-session.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=exec
+ExecStart=/usr/lib/entropy/entropy-updater serve
+Restart=on-failure
+RestartSec=1
+# What it started goes on when it ends in the middle, and is found again.
+KillMode=process
+OOMPolicy=continue
+UMask=0077
+
+[Install]
+WantedBy=graphical-session.target

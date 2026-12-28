@@ -1,0 +1,97 @@
+#!/bin/bash
+
+# entropy:summary=Toggle nightlight screen temperature
+# entropy:args=[--on|--off|--status]
+# entropy:examples=entropy toggle nightlight
+
+ON_TEMP=4000
+OFF_TEMP=6500
+IDENTITY_TEMP=6000
+
+current_temp() {
+  local output
+
+  output=$(timeout 1 hyprctl hyprsunset temperature 2>/dev/null) || return
+  [[ $output =~ [0-9]+ ]] && printf '%s\n' "${BASH_REMATCH[0]}"
+}
+
+status_json() {
+  local temp enabled temp_json=null
+
+  temp=$(current_temp)
+  if [[ -n $temp ]]; then
+    temp_json=$((10#$temp))
+  fi
+  if [[ -n $temp ]] && (( temp_json < IDENTITY_TEMP )); then
+    enabled=true
+  else
+    enabled=false
+  fi
+
+  printf '{"enabled":%s,"temperature":%s}\n' "$enabled" "$temp_json"
+}
+
+if (( $# == 1 )) && [[ $1 == "-h" || $1 == "--help" ]]; then
+  echo "Usage: entropy-toggle-nightlight [--on|--off|--status]"
+  exit 0
+fi
+
+if (( $# > 1 )) || [[ ${1:-} != @(|--on|--off|--status) ]]; then
+  echo "Usage: entropy-toggle-nightlight [--on|--off|--status]" >&2
+  exit 1
+fi
+
+if [[ ${1:-} == "--status" ]]; then
+  status_json
+  exit 0
+fi
+
+# One change at a time: a second press while the first still waits for hyprsunset would start another one.
+exec {lock}>"${XDG_RUNTIME_DIR:-/tmp}/entropy-nightlight-$UID.lock"
+flock -w 3 "$lock"
+
+# hyprsunset answers on its socket a few ms after it starts, so ask every 20 ms, for a second at most.
+# The deadline is on the clock, not a number of tries: a hyprsunset that hangs would make each try last seconds.
+send() {
+  local end=$((${EPOCHREALTIME//[!0-9]/} + 1000000))
+  while :; do
+    timeout 1 hyprctl hyprsunset temperature "$1" >/dev/null 2>&1
+    [[ $(current_temp) == "$1" ]] && return 0
+    ((${EPOCHREALTIME//[!0-9]/} < end)) || return 1
+    sleep .02
+  done
+}
+
+running=false
+entropy-runs-hyprsunset && running=true
+
+# Decide first, start second. Without hyprsunset nothing tints the screen, so a press turns night light on. A
+# hyprsunset started here already answers 4000, and reading that back would turn night light off again.
+case ${1:-} in
+--on) TARGET_TEMP=$ON_TEMP ;;
+--off) TARGET_TEMP=$OFF_TEMP ;;
+*)
+  TARGET_TEMP=$ON_TEMP
+  if [[ $running == "true" ]]; then
+    CURRENT_TEMP=$(current_temp)
+    [[ -n $CURRENT_TEMP ]] && (( CURRENT_TEMP < IDENTITY_TEMP )) && TARGET_TEMP=$OFF_TEMP
+  fi
+  ;;
+esac
+
+if [[ $running == "true" ]]; then
+  send "$TARGET_TEMP"
+elif [[ $TARGET_TEMP == "$ON_TEMP" ]]; then
+  # -t wins over the profile that hyprsunset.conf has for this hour; later profiles still take over at their time.
+  setsid uwsm-app -- hyprsunset -t "$ON_TEMP" >/dev/null 2>&1 {lock}>&- &
+  send "$ON_TEMP"
+fi
+
+# Even 6500K tints the screen, so off also resets to the identity matrix;
+# hyprsunset keeps reporting 6500K, which --status reads as off
+if [[ $running == "true" && $TARGET_TEMP == "$OFF_TEMP" ]]; then
+  timeout 1 hyprctl hyprsunset identity >/dev/null 2>&1
+fi
+
+exec {lock}>&-
+entropy-shell -q nightlight refresh

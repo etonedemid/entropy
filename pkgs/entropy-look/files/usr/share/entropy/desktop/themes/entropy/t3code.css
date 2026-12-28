@@ -1,0 +1,115 @@
+/* The colors of the desktop for T3 Code. entropy-theme-set-t3code prepends
+   --entropy-radius from Hyprland's decoration:rounding, so corners follow the
+   theme and `entropy hyprland corners`. Colors mirror the shell's control
+   tokens: foreground over the background at 4/8/12/18/40%. */
+
+:root, .dark {
+  /* The fontconfig alias `entropy font set` writes. Naming it twice keeps
+     Chromium from shrinking a lone `monospace` to its 13px default. */
+  --font-sans: monospace, monospace;
+  --font-mono: monospace, monospace;
+  --default-font-family: var(--font-sans);
+  --radius: var(--entropy-radius);
+}
+html, body { font-family: var(--font-sans) !important; }
+
+/* One radius for every framed surface, as the shell draws them. */
+[data-slot="composer-host"],
+[data-slot="menu-popup"],
+[data-slot="popover-popup"],
+[data-slot="dialog-popup"],
+[data-slot="tooltip-popup"],
+[data-slot="button"],
+[data-slot="input"],
+[data-slot="select-trigger"],
+[data-thread-item],
+[data-thread-details-card],
+[data-user-message-bubble],
+.chat-markdown-codeblock {
+  border-radius: var(--entropy-radius) !important;
+}
+
+/* Menus and dialogs: flat, framed in the foreground. */
+[data-slot="menu-popup"],
+[data-slot="popover-popup"],
+[data-slot="dialog-popup"] {
+  background: #040202 !important;
+  border: 2px solid #ff6a60 !important;
+  box-shadow: none !important;
+}
+[data-slot="tooltip-popup"] {
+  background: #0e0606 !important;
+  color: #ff6a60 !important;
+  border: 1px solid #682c28 !important;
+  box-shadow: none !important;
+}
+
+/* Controls: the shell's normal border, the accent while focused. */
+[data-slot="input"],
+[data-slot="select-trigger"] {
+  border-color: #682c28 !important;
+  box-shadow: none !important;
+}
+[data-slot="input"]:focus-within,
+[data-slot="select-trigger"]:focus-visible {
+  border-color: #e01414 !important;
+}
+
+/* Attached banners draw their own frame with the composer card. */
+[data-slot="composer-host"]:not(:has([data-composer-banner-surface="attached"])) {
+  background: #040202 !important;
+  border: 1px solid #682c28 !important;
+  box-shadow: none !important;
+}
+[data-slot="composer-host"]:not(:has([data-composer-banner-surface="attached"])):focus-within {
+  border-color: #e01414 !important;
+  box-shadow: inset 0 0 0 1px #e01414 !important;
+}
+
+/* Segmented groups: separate framed buttons, as the shell's button group. */
+[data-slot="toggle-group"][data-variant="segmented"] {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  gap: 6px !important;
+}
+[data-slot="toggle-group"][data-variant="segmented"] [data-slot="separator"] {
+  display: none !important;
+}
+[data-slot="toggle-group"][data-variant="segmented"] [data-slot="toggle"] {
+  background: #0e0606 !important;
+  color: #ff6a60 !important;
+  border: 1px solid #682c28 !important;
+  border-radius: var(--entropy-radius) !important;
+  box-shadow: none !important;
+}
+[data-slot="toggle-group"][data-variant="segmented"] [data-slot="toggle"]::before {
+  box-shadow: none !important;
+}
+[data-slot="toggle-group"][data-variant="segmented"] [data-slot="toggle"]:hover:not([data-pressed]) {
+  background: #180a0a !important;
+  border-color: #431c1a !important;
+}
+[data-slot="toggle-group"][data-variant="segmented"] [data-slot="toggle"][data-pressed] {
+  background: #311513 !important;
+  border-color: #311513 !important;
+  font-weight: 700;
+}
+
+[data-user-message-bubble] {
+  border: 1px solid #431c1a !important;
+}
+.chat-markdown-codeblock,
+[data-thread-details-card] {
+  border: 1px solid #220e0d !important;
+  box-shadow: none !important;
+}
+
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #a83c3a; border-radius: var(--entropy-radius); }
+::-webkit-scrollbar-thumb:hover { background: #a83c3a; }
+[data-slot="scroll-area-thumb"] { background: #a83c3a !important; }
+
+::selection { background: #5c1f22; color: #ffe8e0; }

@@ -1,0 +1,10 @@
+#%PAM-1.0
+# greetd's login screen, which greetd runs under this service when it exists:
+# greetd's own stack, and the boot splash's progress for the startup cover
+# (default/splash/stop) goes, as a login from here has no splash to continue.
+# The prompt is one program on the console and has no services: without a user manager of its own it is there sooner.
+auth      include   greetd
+account   include   greetd
+session   optional  pam_env.so envfile=/usr/lib/entropy/boot/greeter.env
+session   include   greetd
+session   optional  pam_exec.so quiet /usr/bin/rm -f /run/entropy-splash-progress /run/entropy-splash-scale

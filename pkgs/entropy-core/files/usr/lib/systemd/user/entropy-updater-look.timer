@@ -1,0 +1,15 @@
+# Author: etonedemid
+# The program itself knows whether six hours have passed and whether now is a good moment. Asked this often, it is soon there after a
+# long sleep, a game or a time without a network; most of the times it is gone after a few milliseconds.
+[Unit]
+Description=Look for updates every six hours
+ConditionKernelCommandLine=!entropy.live
+ConditionKernelCommandLine=!entropy.rewind
+
+[Timer]
+OnStartupSec=3min
+OnCalendar=*:0/20
+AccuracySec=2min
+
+[Install]
+WantedBy=graphical-session.target

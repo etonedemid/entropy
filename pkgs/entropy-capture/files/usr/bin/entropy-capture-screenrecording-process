@@ -1,0 +1,7 @@
+#!/usr/bin/entropy-capture
+# entropy:summary=Check or signal the current user's recording processes
+# entropy:args=[--pid <pid>] [--signal INT|KILL]
+# entropy:hidden=true
+
+# Entropy's own program does this (docs/capture.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-capture "$0" "$@"

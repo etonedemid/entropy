@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=Muse Code
+Comment=Start Muse Code in a terminal
+Exec=entropy-agent --agent muse --app-id=org.entropy.muse
+Icon=entropy-agent-muse
+X-Entropy-Titlebar-Icon=entropy-agent-muse-logo
+StartupWMClass=org.entropy.muse
+Terminal=false
+Type=Application
+Categories=Development;
+X-Entropy-Dock-Click=new

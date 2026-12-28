@@ -1,0 +1,8 @@
+#!/bin/bash
+
+# entropy:summary=Toggle single-window square aspect ratio.
+
+case $(entropy-hyprland-toggle single-window-aspect-ratio) in
+  on) entropy-notification-send -g  "$(entropy-i18n window.squareOn)" ;;
+  off) entropy-notification-send -g  "$(entropy-i18n window.squareOff)" ;;
+esac

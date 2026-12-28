@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "entropy.tasks",
+  "name": "Taskbar",
+  "version": "1.0.0",
+  "author": "Entropy",
+  "description": "Icon-only taskbar: pinned and running apps",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": { "displayName": "Taskbar", "description": "Icon-only taskbar: pinned and running apps", "category": "Windows", "allowMultiple": false, "defaultSection": "left" }
+}

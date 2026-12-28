@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=Claude Code
+Comment=Start Claude Code in a terminal
+Exec=entropy-agent --agent claude --app-id=org.entropy.claude
+Icon=entropy-agent-claude
+X-Entropy-Titlebar-Icon=entropy-agent-claude-logo
+StartupWMClass=org.entropy.claude
+Terminal=false
+Type=Application
+Categories=Development;
+X-Entropy-Dock-Click=new

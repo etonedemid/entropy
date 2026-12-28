@@ -1,0 +1,9 @@
+# lazygit in this system: square frames, the chosen line in reverse video. ~/.config/lazygit/config.yml comes after it.
+gui:
+  border: single
+  theme:
+    activeBorderColor: ["white"]
+    inactiveBorderColor: ["#5c1f22"]
+    searchingActiveBorderColor: ["yellow"]
+    selectedLineBgColor: ["reverse"]
+    optionsTextColor: ["red"]

@@ -1,0 +1,9 @@
+#!/bin/bash
+# The rewind image: instead of mounting the system, ask which checkpoint to start (entropy-console rewind).
+build() {
+  add_binary /usr/lib/entropy/boot/entropy-console /usr/bin/entropy-console
+  [[ ! -x /usr/lib/entropy/entropy-move-home ]] || add_binary /usr/lib/entropy/entropy-move-home /usr/bin/entropy-move-home
+  add_systemd_unit entropy-rewind.service
+  add_symlink /usr/lib/systemd/system/initrd-root-fs.target.requires/entropy-rewind.service ../entropy-rewind.service
+}
+help() { echo "Starts Entropy from an earlier checkpoint."; }

@@ -1,0 +1,25 @@
+# Author: etonedemid
+# The commands for windows, workspaces and default programs, in one program in place of many scripts (docs/moves.md).
+pkgname=entropy-moves
+pkgver=1.0
+pkgrel=4
+pkgdesc="Entropy moves: windows, workspaces, default programs, the screensaver and the lock before sleep"
+arch=(x86_64)
+license=(MIT)
+# entropy-keys brings the words and notices, entropy-windows the layouts.
+depends=(glibc bash entropy-theme entropy-keys entropy-windows hyprland)
+optdepends=('v4l-utils: the camera in a recording' 'tmux: its list of keys' 'herdr: its list of keys')
+options=(!debug)
+build() {
+  # As entropy-keys: static, because a key starts it.
+  CXXFLAGS="${CXXFLAGS//-march=native/-march=x86-64-v3} -O2 -fhardened -Wno-hardened"
+  cd "$startdir/src"
+  local lib=/src/pkgs/lib; [[ -d $lib ]] || lib=$startdir/../lib
+  g++ $CXXFLAGS -std=c++23 -Wall -Wextra -Wconversion -Wshadow -Wnon-virtual-dtor -Werror -I"$lib" -static-pie -o entropy-moves *.cpp $LDFLAGS
+}
+package() {
+  cp -a --no-preserve=ownership "$startdir/files/." "$pkgdir/"
+  install -Dm755 -t "$pkgdir/usr/lib/entropy" "$startdir/src/entropy-moves"
+  mkdir -p "$pkgdir/usr/bin"
+  ln -s ../lib/entropy/entropy-moves "$pkgdir/usr/bin/entropy-moves"
+}

@@ -1,0 +1,20 @@
+# Author: etonedemid
+# Root's part of an update that was asked for in the window; %i is the person's number. It lives apart from the desktop, so the
+# shell, a logout and the updater itself may come and go meanwhile. /usr/lib/entropy/entropy-update-start starts it.
+[Unit]
+Description=Update the system
+ConditionKernelCommandLine=!entropy.live
+
+[Service]
+Type=exec
+ExecStart=/usr/lib/entropy/entropy-py update as-root --yes --no-rehearsal
+Environment=PKEXEC_UID=%i ENTROPY_WINDOW=1 LC_ALL=C.UTF-8 HOME=/root
+StandardInput=null
+StandardOutput=append:/var/log/entropy-update.log
+StandardError=inherit
+UMask=0022
+# A stop asks the program alone, which finishes what may not stop in the middle. A pacman whose parent was killed goes on.
+KillMode=process
+TimeoutStopSec=30min
+OOMPolicy=continue
+OOMScoreAdjust=-900

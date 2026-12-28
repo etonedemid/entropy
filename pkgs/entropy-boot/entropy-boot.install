@@ -1,0 +1,5 @@
+post_install() {
+  # The session starter is Python and runs at every login: compiled once here instead of each time.
+  [[ ! -d usr/share/uwsm/modules/uwsm ]] || python -m compileall -q usr/share/uwsm/modules/uwsm
+}
+post_upgrade() { post_install; }

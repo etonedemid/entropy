@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN" "http://www.freedesktop.org/standards/PolicyKit/1.0/policyconfig.dtd">
+<!-- The updater's one step up: the password each time, and what runs then takes no word from whoever asked (docs/updater.md). -->
+<policyconfig>
+  <vendor>Entropy</vendor>
+  <icon_name>system-software-update</icon_name>
+  <action id="org.entropy.update">
+    <description>Update the system</description>
+    <message>Update the system</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/entropy/entropy-update-start</annotate>
+  </action>
+</policyconfig>

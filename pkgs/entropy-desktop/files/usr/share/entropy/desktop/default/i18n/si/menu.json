@@ -1,0 +1,167 @@
+{
+  "root": {
+    "label": "යන්න"
+  },
+  "look": {
+    "label": "පෙනුම"
+  },
+  "look.theme": {
+    "label": "තේමාව"
+  },
+  "look.wallpaper": {
+    "label": "පසුබිම"
+  },
+  "look.font": {
+    "label": "ෆොන්ටය"
+  },
+  "look.icons": {
+    "label": "අයිකන"
+  },
+  "look.bar.clock": {
+    "label": "ඔරලෝසුව"
+  },
+  "look.bar.clock.sunday-24h": {
+    "label": "ඉරිදා 14:30"
+  },
+  "look.bar.clock.sunday-12h": {
+    "label": "ඉරිදා 2:30 PM"
+  },
+  "look.bar.clock.sunday-seconds-24h": {
+    "label": "ඉරිදා 14:30:05"
+  },
+  "look.bar.clock.sunday-seconds-12h": {
+    "label": "ඉරිදා 2:30:05 PM"
+  },
+  "look.bar.clock.time-24h": {
+    "label": "14:30"
+  },
+  "look.bar.clock.time-12h": {
+    "label": "2:30 PM"
+  },
+  "look.bar.clock.date-24h": {
+    "label": "ඉරි 3 මැයි 14:30"
+  },
+  "look.bar.clock.date-12h": {
+    "label": "ඉරි 3 මැයි 2:30 PM"
+  },
+  "look.bar.clock.week": {
+    "label": "3 මැයි W18 2026"
+  },
+  "look.bar.clock.iso": {
+    "label": "2026-05-03 14:30"
+  },
+  "look.bar.clock.stacked-24h": {
+    "label": "14 — 30"
+  },
+  "look.bar.clock.stacked-12h": {
+    "label": "2 — 30 PM"
+  },
+  "look.bar.clock.stacked-date": {
+    "label": "03 මැයි W18 '26"
+  },
+  "look.bar.clock.stacked-time": {
+    "label": "14 30"
+  },
+  "look.windows": {
+    "label": "කවුළු"
+  },
+  "look.windows.opaque": {
+    "label": "අපාරදෘශ්‍ය කවුළු"
+  },
+  "look.windows.transparent": {
+    "label": "පාරදෘශ්‍ය කවුළු"
+  },
+  "look.windows.glassy": {
+    "label": "වීදුරු කවුළු"
+  },
+  "look.workspaces.windows": {
+    "label": "පාවෙන"
+  },
+  "look.workspaces.tiles": {
+    "label": "ටයිල් කිරීම"
+  },
+  "look.workspaces.columns": {
+    "label": "අනුචලනය"
+  },
+  "programs.browsers": {
+    "label": "බ්‍රවුසරය"
+  },
+  "programs.editors": {
+    "label": "සංස්කාරකය"
+  },
+  "programs.terminals": {
+    "label": "ටර්මිනලය"
+  },
+  "programs.games": {
+    "label": "ක්‍රීඩා"
+  },
+  "programs.services": {
+    "label": "සේවාව"
+  },
+  "programs.fonts": {
+    "label": "ෆොන්ටය"
+  },
+  "settings.network": {
+    "label": "ජාලය"
+  },
+  "settings.network.name": {
+    "label": "ධාරක නාමය"
+  },
+  "settings.input-methods": {
+    "label": "ආදාන ක්‍රම"
+  },
+  "settings.language": {
+    "label": "භාෂාව"
+  },
+  "settings.region.timezone": {
+    "label": "වේලා කලාපය"
+  },
+  "settings.region.formats": {
+    "label": "ආකෘති"
+  },
+  "settings.plugins": {
+    "label": "ප්ලගීන"
+  },
+  "settings.security": {
+    "label": "ආරක්ෂාව"
+  },
+  "settings.git": {
+    "label": "Git"
+  },
+  "capture.screenshot": {
+    "label": "තිර රුව"
+  },
+  "capture.record.silent": {
+    "label": "ශ්‍රව්‍ය නොමැතිව"
+  },
+  "capture.record.microphone": {
+    "label": "ඩෙස්ක්ටොප් + මයික්‍රෝෆෝන ශ්‍රව්‍යය සමඟ"
+  },
+  "capture.record.camera": {
+    "label": "ඩෙස්ක්ටොප් + මයික්‍රෝෆෝන ශ්‍රව්‍යය + වෙබ්කැමය සමඟ"
+  },
+  "tools.emoji": {
+    "label": "ඉමෝජි"
+  },
+  "tools.send.clipboard": {
+    "label": "ක්ලිප්බෝඩය"
+  },
+  "tools.send.file": {
+    "label": "ගොනුව"
+  },
+  "help.keys": {
+    "label": "යතුරු බන්ධන"
+  },
+  "help.about": {
+    "label": "ගැන"
+  },
+  "leave.lock": {
+    "label": "අගුලු දාන්න"
+  },
+  "leave.hibernate": {
+    "label": "ශිශිරතරණය"
+  },
+  "leave.screensaver": {
+    "label": "තිර ආරක්ෂකය"
+  }
+}

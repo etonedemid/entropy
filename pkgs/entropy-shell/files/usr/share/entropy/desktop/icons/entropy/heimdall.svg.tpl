@@ -1,0 +1,1 @@
+fastboot.svg.tpl

@@ -1,0 +1,29 @@
+Start the session worker from /proc/self/exe
+
+An update replaces /usr/bin/greetd while it runs. The path that current_exe gives then ends in "(deleted)" and nobody could
+sign in again until greetd itself was started anew. This is upstream's b5dcb1a, made for 0.10.3.
+
+diff --git a/greetd/src/session/interface.rs b/greetd/src/session/interface.rs
+index 7e6c502..332e0d2 100644
+--- a/greetd/src/session/interface.rs
++++ b/greetd/src/session/interface.rs
+@@ -104,16 +104,14 @@ impl Session {
+         cur_flags.remove(FdFlag::FD_CLOEXEC);
+         fcntl(raw_child, FcntlArg::F_SETFD(cur_flags))?;
+ 
+-        let cur_exe = std::env::current_exe()?;
+-        let bin = CString::new(cur_exe.to_str().expect("unable to get current exe name"))?;
+-
++        // /proc/self/exe stays this very program after an update has put another file in its place; its name would not.
+         let child = match unsafe { fork() }.map_err(|e| format!("unable to fork: {}", e))? {
+             ForkResult::Parent { child, .. } => child,
+             ForkResult::Child => {
+                 execv(
+-                    &bin,
++                    &CString::new("/proc/self/exe").unwrap(),
+                     &[
+-                        &bin,
++                        &CString::new("greetd").unwrap(),
+                         &CString::new("--session-worker").unwrap(),
+                         &CString::new(format!("{}", raw_child as usize)).unwrap(),
+                     ],

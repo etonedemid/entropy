@@ -1,0 +1,7 @@
+#!/usr/bin/entropy-net
+# entropy:summary=Print the signal of the access points a Wi-Fi device sees
+# entropy:group=network
+# entropy:args=<interface>
+# entropy:hidden=true
+
+exec /usr/bin/entropy-net "$0" "$@"

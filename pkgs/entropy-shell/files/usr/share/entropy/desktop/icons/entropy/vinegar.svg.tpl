@@ -1,0 +1,1 @@
+org.vinegarhq.sober.svg.tpl

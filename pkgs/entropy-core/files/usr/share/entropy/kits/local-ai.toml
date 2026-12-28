@@ -1,0 +1,9 @@
+title = "Local AI"
+about = "language models, speech and images on your own card"
+packages = ["ollama-cuda", "llama-cpp", "whisper-cpp", "python-pytorch-opt-cuda", "python-huggingface-hub", "uv"]
+aur = ["lmstudio-bin"]
+services = ["ollama.service"]
+notes = """
+Ollama starts with the computer and takes no graphics memory until you use a model: ollama run qwen3
+ComfyUI runs from its own folder: git clone it, then  uv venv  and  uv pip install -r requirements.txt  in there.
+entropy gpu   shows which model holds the card, and   entropy gpu free   gets it back."""

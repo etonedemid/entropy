@@ -1,0 +1,18 @@
+# Author: etonedemid
+# The font of the whole system: the start-up console's letters, and the system's own pixel icons.
+pkgname=entropy-type
+pkgver=1.0
+pkgrel=4
+pkgdesc="Entropy Mono: the console's letters and Entropy's pixel icons as one font"
+arch=(any)
+license=(OFL-1.1)
+depends=(fontconfig entropy-fonts)
+makedepends=(python-fonttools python-pillow terminus-font noto-fonts)
+options=(!debug)
+build() { mkdir -p "$srcdir/fonts"; "$startdir/src/build.sh" "$srcdir/fonts"; }
+check() { python "$startdir/src/check.py" "$srcdir"/fonts/*.ttf; }
+package() {
+  cp -a --no-preserve=ownership "$startdir/files/." "$pkgdir/"
+  install -Dm644 -t "$pkgdir/usr/share/fonts/entropy" "$srcdir"/fonts/*.ttf
+  install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgname" "$startdir/LICENSES.txt" /usr/share/licenses/terminus-font/*
+}

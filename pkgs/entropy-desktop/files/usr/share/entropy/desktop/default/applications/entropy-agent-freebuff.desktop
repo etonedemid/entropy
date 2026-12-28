@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=Freebuff
+Comment=Start Freebuff in a terminal
+Exec=entropy-agent --agent freebuff --app-id=org.entropy.freebuff
+Icon=entropy-agent-freebuff
+X-Entropy-Titlebar-Icon=entropy-agent-freebuff-logo
+StartupWMClass=org.entropy.freebuff
+Terminal=false
+Type=Application
+Categories=Development;
+X-Entropy-Dock-Click=new

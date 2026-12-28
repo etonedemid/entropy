@@ -1,0 +1,22 @@
+Entropy, by etonedemid.
+
+Omarchy          the shell, commands and settings: Copyright (c) David Heinemeier Hansson and the Omacom Foundation, MIT License.
+                 The license: LICENSE.omarchy
+Omapager         what the notices began as: Copyright (c) 2026 Neil Jagdish Patel, MIT License. The license: LICENSE.omapager
+CachyOS, Arch    the kernel and the packages
+Hyprland         the window manager: Copyright (c) vaxerski and contributors, BSD 3-Clause
+Quickshell       what the shell runs on: Copyright (c) outfoxxed and contributors, LGPL-3.0. Changed here: pkgs/entropy-quickshell/patches/*.patch
+greetd           the login: Copyright (c) Kenny Levinsen and contributors, GPL-3.0. Changed here: pkgs/entropy-greetd/patches/*.patch
+qtengine         the theme in Qt programs: Copyright (c) 2026 koss, BSD 2-Clause. Changed here: pkgs/entropy-qtengine/patches/*.patch
+omarchy-pkgs     some of those changes: Copyright (c) David Heinemeier Hansson, MIT License
+Terminus Font    the letters: Copyright (c) 2020 Dimitar Toshkov Zhekov, SIL Open Font License 1.1
+Nerd Fonts       the icons in the font. The licenses: /usr/share/licenses/entropy-type/LICENSES.txt
+JetBrains Mono   the font of terminals and editors, with those icons: Copyright (c) JetBrains, SIL Open Font License 1.1
+Noto CJK         Chinese, Japanese and Korean letters: Copyright (c) Adobe, SIL Open Font License 1.1
+share picker     hyprland-preview-share-picker, the window that asks what to share: Copyright (c) 2025 WhySoBad, MIT License
+Simple Icons     the drawings of the brands' icons, CC0 1.0
+Brands           names, logos and icons of programs and websites belong to their owners
+Telegram Desktop the messenger: Copyright (c) 2014-2026 the Telegram Desktop authors, GPL-3.0 with OpenSSL exception
+Arch Linux       pkgs/entropy-telegram/tdesktop-rust.lib.rs: Copyright (c) Arch Linux contributors, 0BSD
+Hermes           the agent's mark: Copyright (c) 2025 Nous Research, MIT License, which stands in the drawing (hermes.svg)
+ALSA UCM         the sound of one HP laptop: Copyright (c) 2019 Advanced Linux Sound Architecture (ALSA) project, BSD 3-Clause, beside its files in usr/share/alsa/ucm2

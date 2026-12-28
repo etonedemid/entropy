@@ -1,0 +1,167 @@
+{
+  "root": {
+    "label": "מעבר"
+  },
+  "look": {
+    "label": "מראה"
+  },
+  "look.theme": {
+    "label": "ערכת נושא"
+  },
+  "look.wallpaper": {
+    "label": "רקע"
+  },
+  "look.font": {
+    "label": "גופן"
+  },
+  "look.icons": {
+    "label": "אייקונים"
+  },
+  "look.bar.clock": {
+    "label": "שעון"
+  },
+  "look.bar.clock.sunday-24h": {
+    "label": "ראשון 14:30"
+  },
+  "look.bar.clock.sunday-12h": {
+    "label": "ראשון 2:30 PM"
+  },
+  "look.bar.clock.sunday-seconds-24h": {
+    "label": "ראשון 14:30:05"
+  },
+  "look.bar.clock.sunday-seconds-12h": {
+    "label": "ראשון 2:30:05 PM"
+  },
+  "look.bar.clock.time-24h": {
+    "label": "14:30"
+  },
+  "look.bar.clock.time-12h": {
+    "label": "2:30 PM"
+  },
+  "look.bar.clock.date-24h": {
+    "label": "יום א' 3 במאי 14:30"
+  },
+  "look.bar.clock.date-12h": {
+    "label": "יום א' 3 במאי 2:30 PM"
+  },
+  "look.bar.clock.week": {
+    "label": "3 במאי שבוע 18 2026"
+  },
+  "look.bar.clock.iso": {
+    "label": "2026-05-03 14:30"
+  },
+  "look.bar.clock.stacked-24h": {
+    "label": "14 — 30"
+  },
+  "look.bar.clock.stacked-12h": {
+    "label": "2 — 30 PM"
+  },
+  "look.bar.clock.stacked-date": {
+    "label": "03 במאי שבוע 18 '26"
+  },
+  "look.bar.clock.stacked-time": {
+    "label": "14 30"
+  },
+  "look.windows": {
+    "label": "חלונות"
+  },
+  "look.windows.opaque": {
+    "label": "חלונות אטומים"
+  },
+  "look.windows.transparent": {
+    "label": "חלונות שקופים"
+  },
+  "look.windows.glassy": {
+    "label": "חלונות זכוכיתיים"
+  },
+  "look.workspaces.windows": {
+    "label": "צף"
+  },
+  "look.workspaces.tiles": {
+    "label": "ריצוף"
+  },
+  "look.workspaces.columns": {
+    "label": "גלילה"
+  },
+  "programs.browsers": {
+    "label": "דפדפן"
+  },
+  "programs.editors": {
+    "label": "עורך"
+  },
+  "programs.terminals": {
+    "label": "מסוף"
+  },
+  "programs.games": {
+    "label": "משחקים"
+  },
+  "programs.services": {
+    "label": "שירות"
+  },
+  "programs.fonts": {
+    "label": "גופן"
+  },
+  "settings.network": {
+    "label": "רשת"
+  },
+  "settings.network.name": {
+    "label": "שם מארח"
+  },
+  "settings.input-methods": {
+    "label": "שיטות קלט"
+  },
+  "settings.language": {
+    "label": "שפה"
+  },
+  "settings.region.timezone": {
+    "label": "אזור זמן"
+  },
+  "settings.region.formats": {
+    "label": "תבניות"
+  },
+  "settings.plugins": {
+    "label": "תוספים"
+  },
+  "settings.security": {
+    "label": "אבטחה"
+  },
+  "settings.git": {
+    "label": "Git"
+  },
+  "capture.screenshot": {
+    "label": "צילום מסך"
+  },
+  "capture.record.silent": {
+    "label": "ללא שמע"
+  },
+  "capture.record.microphone": {
+    "label": "עם שמע שולחן עבודה + מיקרופון"
+  },
+  "capture.record.camera": {
+    "label": "עם שמע שולחן עבודה + מיקרופון + מצלמת רשת"
+  },
+  "tools.emoji": {
+    "label": "אמוג'י"
+  },
+  "tools.send.clipboard": {
+    "label": "לוח"
+  },
+  "tools.send.file": {
+    "label": "קובץ"
+  },
+  "help.keys": {
+    "label": "קיצורי מקלדת"
+  },
+  "help.about": {
+    "label": "אודות"
+  },
+  "leave.lock": {
+    "label": "נעילה"
+  },
+  "leave.hibernate": {
+    "label": "תרדמת"
+  },
+  "leave.screensaver": {
+    "label": "שומר מסך"
+  }
+}

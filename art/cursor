@@ -1,0 +1,157 @@
+#!/usr/bin/env python3
+"""Makes the pointer theme "Entropy" out of cursor16.txt: 16 by 16 cells, 2x2 pixels each at the usual size.
+
+    art/cursor [--sheet FILE]        PKGS=FOLDER: into another copy of pkgs/
+
+Writes XCursor files (cursors/) for programs and the same for Hyprland (manifest.hl, hyprcursors/) into the icon theme's
+folder. Both are simple enough to write by hand, so this needs no tools but Python and Pillow.
+"""
+# Author: etonedemid
+import io, math, os, shutil, struct, sys, zipfile
+from PIL import Image, ImageDraw
+
+here = os.path.dirname(os.path.realpath(__file__))
+sys.path[:0] = [here]
+import galaxy
+
+out = os.path.join(os.environ.get("PKGS", os.path.join(here, "../pkgs")), "entropy-look/files/usr/share/icons/Entropy")
+PALE, RED, BLACK = "#ffe8e0", "#e01414", "#040202"
+N, FRAMES, DELAY = 16, 16, 60                                   # half a turn of the galaxy, after which it looks the same
+
+# DRAWING, the pixel of 32 it points with, and its other names: CSS, X11, GTK, Qt, and the hashes old programs use.
+SHAPES = """
+default         0,0    left_ptr arrow top_left_arrow wayland-cursor size-bdiag size-fdiag size-hor size-ver
+right_ptr       31,0   draft_large draft_small
+context-menu    0,0    dnd-ask
+help            0,0    left_ptr_help question_arrow whats_this 5c6cd98b3f3ebcb1f9c7f1c204630408 d9ce0ab605698f320427677b458ad60b
+pointer         11,1   hand hand1 hand2 pointing_hand 9d800788f1b08800ae810202380a0822 e29285e634086352946a0e7090d73106
+progress        0,0    half-busy left_ptr_watch 00000000000000020006000e7e9ffc3f 08e8e1c95fe2fc01f976f1e063a24ccd 3ecb610c1bf2410f44200f48c40d3599
+wait            16,16  watch
+cell            15,15  plus
+crosshair       15,15  cross tcross cross_reverse diamond_cross target dotbox
+text            15,15  ibeam xterm
+vertical-text   15,15
+alias           0,0    link dnd-link 3085a0e285430894940527032f8b26df 640fb0e74195791501fd1ed57b41487f a2a266d0498c3104214a47bd64ab0fc8
+copy            0,0    dnd-copy 1081e37283d90000800003c07f3ef6bf 6407b0e94181790501fd1e167b474872 b66166c04f8c3109214a4fbd64a50fc8
+all-scroll      15,15  move fleur size_all all-resize 4498f0e0c1937ffe01fd06f973665830 9081237383d90e509aa00f00170e968f fcf21c00b30f7e3f83fe0dfd12e71cff
+no-drop         0,0    dnd-no-drop dnd-none
+not-allowed     15,15  forbidden circle crossed_circle 03b6e0fcb3499374a867c041f52298f0
+grab            16,14  openhand
+grabbing        16,16  closedhand dnd-move
+n-resize        15,4   top_side
+s-resize        15,27  bottom_side
+e-resize        27,15  right_side
+w-resize        4,15   left_side
+ne-resize       27,4   top_right_corner ur_angle
+nw-resize       4,4    top_left_corner ul_angle
+se-resize       27,27  bottom_right_corner lr_angle
+sw-resize       4,27   bottom_left_corner ll_angle
+ew-resize       15,15  size_hor sb_h_double_arrow h_double_arrow 028006030e0e7ebffc7f7070c0600140 14fef782d02440884392942c11205230
+ns-resize       15,15  size_ver sb_v_double_arrow v_double_arrow double_arrow 00008160000006810000408080010102 2870a09082c103050810ffdffffe0204
+nesw-resize     16,15  size_bdiag fd_double_arrow fcf1c3c7cd4491d801f1e1c78f100000
+nwse-resize     15,15  size_fdiag bd_double_arrow c7088f0f3e6c8088236ef8e1e3e70000
+col-resize      15,15  split_h 043a9f68147c53184671403ffa811cc5
+row-resize      15,15  split_v c07385c7190e701020ff7ffffd08103c
+zoom-in         11,11
+zoom-out        11,11
+up-arrow        15,1   center_ptr sb_up_arrow
+down-arrow      15,30  sb_down_arrow
+left-arrow      1,15   sb_left_arrow
+right-arrow     30,15  sb_right_arrow
+pencil          1,27   draft
+color-picker    1,27
+x-cursor        13,13  X_cursor pirate kill
+"""
+
+
+def drawings(path):
+    """{name: {(x, y): mark}} of cursor16.txt."""
+    found, name = {}, None
+    for line in open(path).read().split("\n"):
+        if line.startswith("//"): continue
+        if line.startswith("@ "): name, y = line[2:].strip(), 0; found[name] = {}; continue
+        if name is None: continue
+        if line.startswith("= "):
+            other, *how = line[2:].split(); cells = dict(found[other])
+            for h in how: cells = {{"h": (N - 1 - x, y0), "v": (x, N - 1 - y0), "r": (N - 1 - y0, x)}[h]: m for (x, y0), m in cells.items()}
+            found[name].update(cells); y = 0; continue
+        for x, mark in enumerate(line):
+            if mark in "#rpb": found[name][x, y] = mark
+        y += 1
+    return found
+
+
+def around(cells):
+    return {(x + i, y + j) for x, y in cells for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1))} - set(cells)
+
+
+def picture(cells, stars=()):
+    """Cells to a picture: red and stars lie on a black edge, the black body has a pale one."""
+    im = Image.new("RGBA", (N, N)); kind = lambda *m: {p for p, k in cells.items() if k in m}
+    layers = [(around(kind("r") | {p for s, _ in stars for p in s}), BLACK), (around(kind("#")) | kind("p"), PALE), (kind("#"), BLACK), (kind("r", "b"), RED), *stars]
+    for pixels, color in layers:
+        for x, y in pixels:
+            if 0 <= x < N and 0 <= y < N: im.putpixel((x, y), galaxy.rgb(color) + (255,))
+    return im
+
+
+def whirl(n, turn, dx=0, dy=0):
+    """The galaxy as layers. Its darkest haze would look like dirt on a white page."""
+    rows = galaxy.small(n, turn)
+    return [({(x + dx, y + dy) for y, row in enumerate(rows) for x, v in enumerate(row) if v == level}, galaxy.RAMP[level]) for level in range(2, 7)]
+
+
+art = drawings(os.path.join(here, "cursor16.txt"))
+
+
+def pictures(name):
+    """One picture, or the frames of a turning galaxy."""
+    if name == "wait": return [picture({}, whirl(N, math.pi * f / FRAMES)) for f in range(FRAMES)]
+    if name == "progress": return [picture(art["_head"], whirl(9, math.pi * f / FRAMES, 7, 7)) for f in range(FRAMES)]
+    return [picture(art[name])]
+
+
+def xcursor(images):
+    """images: (nominal size, picture, hot x, hot y, delay), smallest first."""
+    head = 16 + 12 * len(images); toc = body = b""
+    for size, im, x, y, delay in images:
+        toc += struct.pack("<3I", 0xfffd0002, size, head + len(body))
+        r, g, b, a = im.split()                                 # all pixels are either solid or empty
+        body += struct.pack("<9I", 36, 0xfffd0002, size, 1, im.width, im.height, x, y, delay) + Image.merge("RGBA", (b, g, r, a)).tobytes()
+    return struct.pack("<4s3I", b"Xcur", 16, 0x10000, len(images)) + toc + body
+
+
+for d in ("cursors", "hyprcursors"): shutil.rmtree(os.path.join(out, d), ignore_errors=True); os.makedirs(os.path.join(out, d))
+sheet, names = [], 0
+for line in SHAPES.split("\n")[1:-1]:
+    name, at, *more = line.split(); names += 1 + len(more)
+    x, y = map(int, at.split(",")); cells = pictures(name); delay = DELAY if len(cells) > 1 else 0
+    sheet.append((name, cells[0], (x, y)))
+    big = lambda k: [im.resize((N * k,) * 2, Image.NEAREST) for im in cells]
+    # A program that asks for the usual 24 gets whole cells too, not a squeezed picture.
+    images = [(size, im, x * k // 2, y * k // 2, delay) for size, k in ((24, 2), (32, 2), (48, 3), (64, 4)) for im in big(k)]
+    with open(os.path.join(out, "cursors", name), "wb") as f: f.write(xcursor(images))
+    for n in more: os.symlink(name, os.path.join(out, "cursors", n))
+
+    meta = f"resize_algorithm = nearest\nhotspot_x = {(x + .02) / 32:.4f}\nhotspot_y = {(y + .02) / 32:.4f}\n"
+    meta += "".join(f"define_override = {n}\n" for n in more)
+    with zipfile.ZipFile(os.path.join(out, "hyprcursors", name + ".hlc"), "w") as z:
+        def add(file, data): z.writestr(zipfile.ZipInfo(file, (2026, 1, 1, 0, 0, 0)), data, zipfile.ZIP_DEFLATED)
+        for i, (size, im, _, _, _) in enumerate(i for i in images if i[0] != 24):
+            data = io.BytesIO(); im.save(data, "PNG", optimize=True); add(f"{i:02}.png", data.getvalue())
+            meta += f"define_size = {size}, {i:02}.png" + (f", {delay}" if delay else "") + "\n"
+        add("meta.hl", meta)
+with open(os.path.join(out, "manifest.hl"), "w") as f:
+    f.write("name = Entropy\ndescription = A pixel pointer\nversion = 1.0\ncursors_directory = hyprcursors\n")
+print(f"{len(sheet)} shapes under {names} names")
+
+if "--sheet" in sys.argv:      # each one large on the four grounds it has to be seen on, and once at its real size
+    K, C = 7, 6; W, H = 16 * K * 2 + 24, 16 * K * 2 + 34
+    page = Image.new("RGB", (C * W, -(-len(sheet) // C) * H), "#0d0607"); d = ImageDraw.Draw(page)
+    for i, (name, im, hot) in enumerate(sheet):
+        x, y = i % C * W + 6, i // C * H + 18; b = im.resize((N * K,) * 2, Image.NEAREST); real = im.resize((32, 32), Image.NEAREST)
+        for j, back in enumerate(("#040202", "#ffffff", "#7a1a1c", "#808080")):
+            at = (x + j % 2 * (N * K + 4), y + j // 2 * (N * K + 4)); d.rectangle((*at, at[0] + N * K, at[1] + N * K), fill=back); page.paste(b, at, b)
+            if j == 0: d.rectangle((at[0] + hot[0] * K / 2, at[1] + hot[1] * K / 2, at[0] + hot[0] * K / 2 + 3, at[1] + hot[1] * K / 2 + 3), fill="#40ff40")
+        d.text((x, y - 13), name, fill="#ff6a60")
+    page.save(sys.argv[sys.argv.index("--sheet") + 1])

@@ -1,0 +1,101 @@
+#!/bin/bash
+
+# entropy:summary=Install packages if they are missing, those of a short list from the AUR
+# entropy:args=<packages...>
+# entropy:examples=entropy pkg add jq ripgrep
+# entropy:requires-sudo=true
+
+if [[ ${ENTROPY_PKG_DEFER:-} == "1" && -n ${ENTROPY_PKG_QUEUE_FILE:-} ]]; then
+  (( $# == 0 )) && exit 0
+  printf '%s\n' "$@" >>"$ENTROPY_PKG_QUEUE_FILE" || exit 1
+  exit 0
+fi
+
+flushed_queue=0
+packages=()
+declare -A seen=()
+
+if (( $# > 0 )); then
+  # When every requested package is already installed, leave any deferred queue
+  # intact for the final flush instead of running pacman mid-pass.
+  entropy-pkg-missing "$@" || exit 0
+
+  missing_args=()
+  for pkg in "$@"; do
+    [[ -n $pkg && -z ${seen[$pkg]+x} ]] || continue
+    seen[$pkg]=1
+    if entropy-pkg-missing "$pkg"; then
+      missing_args+=("$pkg")
+    fi
+  done
+
+  if (( ${#missing_args[@]} == 0 )); then
+    exit 0
+  fi
+
+  seen=()
+fi
+
+if [[ -n ${ENTROPY_PKG_QUEUE_FILE:-} && -s $ENTROPY_PKG_QUEUE_FILE ]]; then
+  flushed_queue=1
+  while IFS= read -r pkg; do
+    [[ -n $pkg && -z ${seen[$pkg]+x} ]] || continue
+    seen[$pkg]=1
+    if ! pacman -Q -- "$pkg" &>/dev/null </dev/null; then
+      packages+=("$pkg")
+    fi
+  done <"$ENTROPY_PKG_QUEUE_FILE"
+fi
+
+if (( $# > 0 )); then
+  for pkg in "${missing_args[@]}"; do
+    [[ -z ${seen[$pkg]+x} ]] || continue
+    seen[$pkg]=1
+    packages+=("$pkg")
+  done
+fi
+
+if (( ${#packages[@]} == 0 )); then
+  if (( flushed_queue )); then
+    : >"$ENTROPY_PKG_QUEUE_FILE" || exit 1
+  fi
+  exit 0
+fi
+
+# No signed source has these few programs. Any other name that pacman does not
+# know stays an error: in the AUR it would belong to whoever took it first.
+from_aur=()
+signed=()
+for pkg in "${packages[@]}"; do
+  if grep -qxF -- "$pkg" /usr/share/entropy/aur.list 2>/dev/null && ! pacman -Si -- "$pkg" &>/dev/null </dev/null; then
+    from_aur+=("$pkg")
+  else
+    signed+=("$pkg")
+  fi
+done
+
+if (( ${#signed[@]} == 0 )); then
+  :
+elif (( EUID == 0 )); then
+  pacman -S --noconfirm --needed -- "${signed[@]}" || exit 1
+else
+  sudo pacman -S --noconfirm --needed -- "${signed[@]}" || exit 1
+fi
+
+if (( ${#from_aur[@]} )); then
+  entropy-pkg-aur-add "${from_aur[@]}" || exit 1
+fi
+
+for pkg in "${packages[@]}"; do
+  # Secondary check to handle states where pacman doesn't actually register an error
+  if ! pacman -Q -- "$pkg" &>/dev/null </dev/null; then
+    echo -e "\033[31mError: Package '$pkg' did not install\033[0m" >&2
+    exit 1
+  fi
+done
+
+if (( flushed_queue )); then
+  : >"$ENTROPY_PKG_QUEUE_FILE" || exit 1
+fi
+
+exit 0

@@ -1,0 +1,8 @@
+#!/usr/bin/entropy-net
+# entropy:summary=Show or pin the Wi-Fi band for the active connection
+# entropy:group=network
+# entropy:args=[auto|2.4|5|6]
+# entropy:examples=entropy network band | entropy network band 5 | entropy network band auto
+
+# Entropy's own program does this (docs/net.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-net "$0" "$@"

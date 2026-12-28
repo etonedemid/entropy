@@ -1,0 +1,8 @@
+#!/usr/bin/entropy-start
+# entropy:summary=Lock the computer and turn off the display
+# entropy:group=system
+# entropy:name=lock
+# entropy:examples=entropy system lock
+
+# Entropy's own program does this (docs/start.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-start "$0" "$@"

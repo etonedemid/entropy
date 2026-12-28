@@ -1,0 +1,16 @@
+#!/bin/bash
+# The switch for Entropy's own looks of other people's programs: entropy-clients NAME on|off|status
+# It knows nothing about any of them; each package brings /usr/lib/entropy/clients/NAME.
+dir=/usr/lib/entropy/clients
+if [[ $# -eq 0 || $1 == -h || $1 == --help ]]; then
+  echo "entropy-clients NAME on       use the Entropy look"
+  echo "entropy-clients NAME off      start the plain program"
+  echo "entropy-clients NAME status   say which one starts"
+  echo
+  for f in "$dir"/*; do [[ -x $f ]] && "$f" status; done
+  exit 0
+fi
+name=$1; shift
+if [[ $name != */* && -x $dir/$name ]]; then exec "$dir/$name" "${@:-status}"; fi
+echo "entropy-clients: no client called '$name'. Known: $(cd "$dir" 2>/dev/null && echo *)" >&2
+exit 1

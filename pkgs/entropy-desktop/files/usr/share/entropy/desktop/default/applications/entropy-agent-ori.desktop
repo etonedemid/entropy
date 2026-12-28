@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=Ori
+Comment=Start Ori in a terminal
+Exec=entropy-agent --agent ori --app-id=org.entropy.ori
+Icon=entropy-agent-ori
+X-Entropy-Titlebar-Icon=entropy-agent-ori-logo
+StartupWMClass=org.entropy.ori
+Terminal=false
+Type=Application
+Categories=Development;
+X-Entropy-Dock-Click=new

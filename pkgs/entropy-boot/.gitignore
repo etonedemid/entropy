@@ -1,0 +1,8 @@
+src/*.bin
+!src/whirl.bin
+src/*.ttf
+src/layer-shell.*
+src/xdg-shell.c
+src/entropy-cover
+src/entropy-console
+src/entropy-relay

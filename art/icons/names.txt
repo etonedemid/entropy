@@ -1,0 +1,387 @@
+// Which drawing answers to which names in the icon theme "Entropy".
+//   DRAWING: NAME NAME ...     each drawing also answers to its own name, and to NAME-symbolic
+// "*" stands for anything and is looked up among the names that other themes and the programs in the image know. A name written
+// out wins over a pattern, and an earlier pattern over a later one. Names of programs are in apps.txt.
+
+[places]
+user-home: go-home home gohome folder-user-home user-home-open gtk-home redhat-home folder_home
+user-desktop: desktop folder-desktop user-desktop-open gnome-fs-desktop emblem-desktop
+user-trash: folder-trash user-trash-empty trashcan_empty emptytrash
+user-trash-full: trashcan_full trash-full gnome-fs-trash-full
+folder-open: folder-drag-accept folder-visiting document-open-folder document-open fileopen folder-open-* stock_folder-open
+folder-new: folder_new folder-add bookmark-add-folder
+folder-download: folder-downloads folder-torrent emblem-downloads
+folder-documents: folder-text folder-txt folder-log folder-notes folder-document folder-book folder-library folder-presentation folder-chart folder-calculate folder-table folder-sign documents emblem-documents
+folder-music: folder-sound folder-podcast folder-audio library-music
+folder-pictures: folder-image folder-images folder-picture folder-image-people folder-photo folder-paint folder-drawing folder-design folder-comic
+folder-videos: folder-video emblem-videos
+folder-code: folder-development folder-projects folder-script folder-html folder_html folder-java folder-git folder-build folder-godot folder-docker folder-extension folder-database folder-language repository project-development folder-vscode
+folder-home:
+folder-remote: folder-network folder-remote-* folder-smb folder-nfs folder-ftp folder-ssh folder-mtp
+folder-cloud: folder-gdrive folder-onedrive folder-owncloud folder-dropbox folder-nextcloud folder-google-drive folder-sync-*
+folder-games: folder-steam folder-wine
+folder-publicshare: folder-public folder-shared folder-activities
+folder-templates: folder-template
+folder-recent: folder-saved-search document-open-recent-folder
+folder-favorites: folder-bookmark folder-bookmarks user-bookmarks favorites folder-favorite
+folder-locked: folder-encrypted folder-unlocked folder-decrypted folder-locked-*
+folder-root: folder-system
+folder-temp: folder-crash
+folder-mail: mail-folder-inbox mail-folder-outbox mail-folder-sent mail-outbox
+folder-important:
+folder: inode-directory stock_folder folder-* gtk-directory folder_* inode-mount-point
+network-server: server-database network-server-* certificate-server server
+network-workgroup: network-manager network neighborhood preferences-system-network network-share
+
+[mimetypes]
+text-x-generic: text-plain text-x-preview text-x-plain text text-x-generic-template text-enriched text-rtf application-rtf application-x-mswrite text-x-authors text-x-copying text-x-credits text-x-install text-x-readme text-x-nfo audiobook viewbib viewdvi application-x-*dvi text-directory text-x-ldif ascii txt txt2 application-text empty document application-x.sf3-text application-texinfo application-trig application-x-turtle application-sparql-query application-winhlp
+text-x-log: text-x-changelog text-x-katefilelist application-x-kgetlist text-x-apport application-x-core text-vnd.kde.kcrash-report application-x-perf-data application-x.sf3-log application-vnd.tcpdump.pcap application-x-pcapng application-x-kcachegrind application-x.systemd-journal
+text-x-script: text-x-shellscript application-x-shellscript application-x-executable-script application-x-perl application-x-ruby application-x-awk text-x-tcl application-x-php text-x-lua application-x-gdscript text-x-python text-x-python2 text-x-python3 text-x-r text-x-dockerfile text-dockerfile text-x-makefile text-x-cmake application-x-m4 shellscript
+text-x-source: text-x-c++src text-x-c++hdr text-x-csrc text-x-chdr text-x-csharp text-csharp text-x-java text-x-java-source text-x-javascript text-javascript application-javascript application-x-javascript text-x-rust text-rust text-x-go text-x-haskell text-x-kotlin text-x-scala text-x-pascal text-fortran text-x-fortran text-x-adasrc text-x-nim text-x-obj* text-x-qml application-x-designer application-x-godot-* text-css text-x-sass text-x-scss text-x-sql application-sql text-x-hex text-x-tex text-x-bibtex text-x-texinfo text-x-lilypond text-x-troff* text-troff application-x-troff-man text-vnd.typst application-x-lyx application-relaxng application-mathml+xml application-x-java application-vnd.nokia.xml.qt.resource text-x-rpm-spec application-x-qet-* application-vnd.dart application-x-code-workspace application-x-chip8-octo-source application-x-uml text-julia text-tcl text-x-asm text-x-cobol text-x-common-lisp text-x-crystal text-x-cython text-x-devicetree-* text-x-dsl text-x-eiffel text-x-elixir text-x-emacs-lisp text-x-erlang text-x-genie text-x-gradle* text-x-idl text-x-kaitai-struct text-x-literate-haskell text-x-matlab text-x-maven+xml text-x-meson text-x-modelica text-x-mof text-x-ms-visualstudio* text-x-nimscript text-x-nix text-x-nsis text-x-ocaml text-x-ocl text-x-ooc text-x-opencl-* text-x-sagemath text-x-scheme text-x-scons text-x-svhdr text-x-svsrc text-x-twig text-x-vala text-x-vb text-x-verilog text-x-vhdl text-x-vpy text-vnd.plantuml text-x-blueprint text-x-gherkin
+application-json: application-toml application-yaml application-x-yaml text-xml application-xml application-xsd application-xslt+xml text-x-dtd text-sgml text-rdf text-rdf+xml text-x-opml text-x-opml+xml application-x-kcsrc application-x-desktop application-x-theme application-x-plasma application-x-openvpn-profile application-x-cisco-vpn-settings application-atom+xml text-x-xslfo text-wiki application-cbor application-x-eris-link+cbor application-x.systemd-catalog application-x.systemd-hwdb application-vnd.cups-ppd application-x-cmakecache application-x-ns-proxy-autoconfig application-x-ksysguard text-x-systemd-unit text-x-dbus-service text-x-iptables text-x-ms-regedit text-x-xmi
+text-html: application-xhtml+xml html viewhtml application-x-mswinurl application-x-mimearchive text-vnd.wap.wml application-rss+xml application-x-chm uri-* application-vnd.google-earth.kml+xml
+text-markdown: text-x-markdown
+application-epub+zip: application-x-fictionbook+xml application-x-zip-compressed-fb2 application-x-mobipocket-ebook application-vnd.amazon.mobi* application-vnd.comicbook* application-x-cb? application-x-aportisdoc application-prs.plucker x-content-ebook-reader
+text-x-patch: text-x-diff application-x-patch application-x-*-patch application-x-bsdiff application-x-meld-comparison text-x-reject
+image-x-generic: image image-* folder-image-generic
+image-x-drawing: image-svg+xml image-svg+xml-compressed image-x-svg+xml application-illustrator application-postscript application-x-gzpostscript image-x-eps image-x-emf image-x-wmf application-x-wmf image-vnd.dwg image-vnd.dgn image-x-xfig image-x-xcf image-x-compressed-xcf image-x-krita application-x-krita image-x-psd image-x-psdimage-x-psd application-x-tgif viewps
+image-x-sprite: image-x-aseprite application-x-aseprite image-x-icon image-x-ico image-ico image-vnd.microsoft.icon application-x-tiled-*
+audio-x-generic: audio-* audio podcast x-media-podcast application-ogg application-x-cda application-x-audacity-project application-x-audacity-project+sqlite3 text-vnd.abc application-ram application-vnd.apple.mpegurl application-xspf+xml
+video-x-generic: video-* video application-vnd.rn-realmedia application-x-flash-video application-x-shockwave-flash application-x-kdenlive application-x-kdenlivetitle application-x-mplayer2 application-x-matroska application-smil+xml application-vnd.ms-wpl
+application-pdf: viewpdf application-x-bzpdf application-x-gzpdf gnome-mime-application-pdf
+x-office-document: application-msword application-msword-template application-vnd.ms-word* application-vnd.openxmlformats-officedocument.wordprocessingml.* application-vnd.oasis.opendocument.text* application-vnd.oasis.opendocument.web-template application-wps-office.do* application-vnd.sun.xml.writer* application-vnd.stardivision.writer* application-vnd.wordperfect application-x-abiword application-x-applix-word application-x-kword application-sxw application-msonenote application-msoutlook application-vnd.ms-publisher vnd.ms-publisher application-vnd.scribus libreoffice-text* libreoffice-oasis-text* libreoffice-master-document libreoffice-oasis-master-document libreoffice-oasis-web-template x-office-document-template odf application-vnd.ms-infopath application-x-siag
+x-office-spreadsheet: application-vnd.ms-excel* application-vnd.openxmlformats-officedocument.spreadsheetml.* application-vnd.oasis.opendocument.spreadsheet* application-wps-office.xl* application-vnd.sun.xml.calc* application-vnd.stardivision.calc application-x-gnumeric application-x-applix-spreadsheet application-x-quattropro libreoffice-spreadsheet* libreoffice-oasis-spreadsheet* x-office-spreadsheet-template text-csv application-x-kmymoney application-x-skg* application-x-labplot2 application-x.sf3-table
+x-office-presentation: application-vnd.ms-powerpoint* application-vnd.openxmlformats-officedocument.presentationml.* application-vnd.oasis.opendocument.presentation* application-wps-office.p* application-vnd.sun.xml.impress* application-vnd.stardivision.impress libreoffice-presentation* libreoffice-oasis-presentation* x-office-presentation-template application-vnd.oasis.opendocument.chart
+x-office-drawing: application-vnd.oasis.opendocument.graphics* application-vnd.oasis.opendocument.draw* application-vnd.oasis.opendocument.image application-vnd.sun.xml.draw* application-vnd.stardivision.draw application-vnd.visio libreoffice-drawing* libreoffice-oasis-drawing* x-office-drawing-template application-x-kontour application-xmind application-x-egon application-x-kplato libreoffice-formula libreoffice-oasis-formula application-vnd.oasis.opendocument.formula* application-vnd.sun.xml.math application-vnd.stardivision.math application-x-kformula application-vnd.ms-visio*
+x-office-calendar: text-calendar text-vcalendar
+x-office-address-book: x-office-addressbook x-office-contact address-book-new
+text-vcard: text-x-vcard x-mail-distribution-list
+message-rfc822: message message-* application-vnd.stardivision.mail multipart-*
+font-x-generic: font-* application-x-font-* fonts-package font font-face
+application-certificate: application-x-x509-* application-pkcs7-* application-x-pkcs7-certificates application-pgp-signature application-pkcs12 application-x-pkcs12 mail-signed mail-signed-verified license application-pkcs* application-pkix-* application-x-pem-file application-vnd.ms-pki.* application-x-spkac*
+application-x-key: application-pgp-keys application-x-pem-key application-pgp application-pgp-encrypted encrypted application-vnd.kde.kleopatra.keygroup application-x-java-*keystore application-x-kwallet text-x-ssh-* application-x.systemd-credential
+application-x-archive: application-zip application-gzip application-x-gzip application-x-bzip* application-x-tar application-x-tarz application-x-compress* application-x-7z-compressed application-x-rar application-vnd.rar application-x-ace application-x-ar application-x-arc application-x-arj application-x-cpio application-x-lha application-x-lz* application-x-tzo application-x-xz* application-x-zoo application-x-zstd* application-zstd application-x-pak application-mac-binhex40 application-x-macbinary application-x-lzma* application-vnd.squashfs folder-tar application-x-asar application-x-webarchive application-x.sf3-archive application-x-openzim application-vnd.kde.okular-archive
+package-x-generic: application-x-deb application-vnd.debian.binary-package application-x-rpm application-x-source-rpm application-vnd.flatpak* application-vnd.snap application-vnd.appimage application-x-iso9660-appimage application-vnd.android.* android-package-archive application-x-jar application-x-java-archive application-x-java-applet application-x-xpinstall application-x-addon application-x-appliance virtualbox-ova virtualbox-ovf virtualbox-vbox-extpack libreoffice-extension application-vnd.openofficeorg.extension x-package-repository application-vnd.apple.pkpass* apple-vnd.apple.pkpasses application-x-xz-pkg application-x-ktheme application-x-superkaramba application-x-e-theme application-x-kns application-x-kopete-emoticons application-vnd.kde.fontspackage
+application-x-executable: application-x-ms-dos-executable application-x-msdownload application-x-ms-shortcut application-vnd.microsoft.portable-executable exec binary-executable application-executable application-x-pie-executable emblem-generic
+application-x-sharedlib: application-x-object application-x-firmware application-x-it87 application-x-python-bytecode application-x-java-class libs application-x-class-file application-wasm application-x-coff
+application-octet-stream: application-x-zerosize application-x-rdata application-x-root application-x-partial-download application-x-trash none binary
+application-x-cd-image: application-x-iso application-vnd.efi.iso application-vnd.efi.img application-x-raw-disk-image application-x-apple-diskimage application-x-compressed-iso application-x-cue application-x-k3b application-x-qemu-disk application-x-vdi-disk application-x-vmdk-disk application-x-ms-wim virtualbox-* application-x-sif application-x-vhd* application-x-qed-disk application-x-raw-disk-image* x-content-* application-x.systemd-*
+model-x-generic: model model-* text-x.gcode text-x-gcode-gx application-vnd.gerber application-x-excellon application-x-gerber-job
+application-x-blender:
+application-x-game: application-x-*-rom application-vnd.nintendo.* application-x-gameboy-rom application-x-retroarch* application-x-spectrum-* application-x-chip8-program application-x-fds-disk application-x-nintendo-* application-x-pico8-source application-x-tic80-item application-x-lowresnx-program application-x-amiga-disk-format application-x-kolf application-x-tuberling
+application-x-database: application-vnd.sqlite3 application-x-sqlite* application-vnd.oasis.opendocument.database application-vnd.ms-access application-x-kexi* libreoffice-database libreoffice-oasis-database application-x-gdbm application-x-spss-*
+application-x-bittorrent: application-x-nzb application-metalink* torrents
+application-x-subrip: application-x-srt application-x-srtrip application-x-sami text-x-ssa text-x-subviewer text-x-microdvd text-x-mpsub text-vtt add-subtitle media-view-subtitles
+inode-symlink: emblem-symbolic-link-file
+inode-fifo: inode-socket inode-chardevice
+unknown: x-kde-nsplugin-generated multipart-x-generic x-content-x-generic chemical-x-generic x-epoc-x-generic
+application-json: application-*+json application-*+yaml application-*+xml
+text-x-generic: text-*
+application-octet-stream: application-x-generic application-*
+
+[devices]
+drive-harddisk: drive drive-harddisk-* drive-multi* drive-partition inode-blockdevice gnome-dev-harddisk harddrive preferences-system-disks preferences-devices-* disk-quota*
+drive-removable-media-usb: drive-removable-media drive-removable-media-* media-removable gnome-dev-harddisk-usb usb device-notifier
+media-optical: media-default-album media-optical-* drive-optical media-write-* gtk-cdrom cdrom tools-media-optical-* disc
+media-flash: media-flash-* media-zip auth-sim auth-smartcard gcr-smart-card auth-sim-*
+media-floppy: floppy
+media-tape:
+computer: computer-fail preferences-devices-tree
+computer-laptop: laptop osd-shutd-laptop
+video-display: monitor video-single-display display display-projector video-joined-displays preferences-desktop-display* preferences-desktop-virtual video-display-brightness osd-* preferences-virtualization-* preferences-desktop-remote-desktop screen-shared
+input-keyboard: input-keyboard-* keyboard-* input-dialpad preferences-desktop-keyboard* configure-shortcuts input-caps-on input-num-on input-combo-on ime-* fcitx* org.fcitx.Fcitx5* keyboard
+input-mouse: input-mouse-* preferences-desktop-mouse preferences-desktop-peripherals mouse
+input-gaming: input-gamepad preferences-desktop-gaming retro-gaming preferences-desktop-gaming-*
+input-tablet: preferences-desktop-tablet
+input-touchpad: touchpad* preferences-desktop-touchpad touch-disabled input-touchscreen preferences-desktop-touchscreen input-touchpad-*
+camera-photo: camera
+camera-web: webcam auth-face camera-disabled camera-off camera-hardware-disabled camera-switch camera-on
+camera-video: camera-ready video-off
+audio-card: preferences-desktop-sound audio-card-* preferences-desktop-multimedia thunderbolt* preferences-desktop-thunderbolt
+audio-headphones: audio-headphones-* headphone headphones
+audio-headset: audio-headset-* headset handset irc-voice
+audio-speakers: audio-speakers-* speaker
+audio-input-microphone: microphone internal audio-input-* microphone-sensitivity-high microphone-sensitivity-medium microphone-sensitivity-low mic-on mic-ready
+phone: smartphone phone-* pda tablet computer-apple-* kdeconnect* preferences-kde-connect input-tvremote ebook-reader multimedia-player-apple-* portable
+printer: printer-* document-print gtk-print cups* printer-printing preferences-devices-printer
+scanner: preferences-devices-scanner
+network-wired: network-wired-* network-card network-rj* network-transmit network-receive network-transmit-receive network-wired-activated* nm-device-wired
+network-wireless: network-wireless-connected* network-wireless-100* network-wireless-80* network-wireless-signal-excellent network-wireless-signal-good network-wireless-hotspot network-wireless-on network-wireless-available network-wireless-encrypted network-wireless-acquiring network-wireless-symbolic network-wireless-high* preferences-system-network-wireless nm-signal-75 nm-signal-100
+modem: network-modem audio-radio radio-device router
+battery: battery-good battery-level-60 battery-level-70 battery-level-80 battery-060* battery-070* battery-080* battery-ups uninterruptible-power-supply phone-battery battery-good-* battery-action
+battery-full: battery-level-90 battery-level-100 battery-090* battery-100* battery-full-charged battery-level-100-*
+battery-low: battery-level-20 battery-level-30 battery-level-40 battery-level-50 battery-020* battery-030* battery-040* battery-050* power-profile-power-saver
+battery-caution: battery-level-10 battery-010*
+battery-empty: battery-level-0 battery-000*
+battery-charging: battery-*-charging* battery-*-plugged-in ac-adapter
+processor: cpu preferences-devices-cpu preferences-system-linux yast-kernel
+memory: media-memory
+multimedia-player: multimedia-player-*
+tv: video-television
+
+[actions]
+document-new: filenew document-new-from-template gtk-new list-add-document add-files-to-archive document-page-new
+document-close: fileclose
+document-properties: documentinfo gtk-properties document-page-setup preferences-document showinfo
+document-revert: gtk-revert-to-saved
+document-print-preview: filequickprint gtk-print-preview
+document-edit: edit edit-entry gtk-edit editor story-editor document-sign entry-edit
+document-export: export document-export-* open-link internet-services external-link
+document-import: import document-import-*
+document-send: mail-send send-to mail-sent mail-send-receive im-telegram document-send-*
+document-share: emblem-shared share preferences-system-sharing preferences-system-network-share*
+document-save: filesave gtk-save document-save-template gtk-floppy
+document-save-as: filesaveas gtk-save-as
+document-save-all: save-all
+edit-copy: gtk-copy edit-duplicate edit-copy-path window-duplicate tab-duplicate edit-copy-* gtk-dnd gtk-dnd-multiple multiple osd-duplicate meld-change-copy
+edit-cut: gtk-cut
+edit-paste: gtk-paste edit-paste-* klipper* clipboard
+edit-delete: trash-empty gtk-delete delete user-trash-action meld-change-delete
+edit-delete-remove: edit-delete-shred shred edit-delete-permanently
+edit-undo: gtk-undo undo gtk-undelete edit-undo-history
+edit-redo: gtk-redo redo
+edit-clear: edit-clear-locationbar-* gtk-clear edit-clear-rtl
+edit-clear-all: edit-clear-history edit-clear-list trash-clear
+edit-find: gtk-find find search system-search preferences-system-search preferences-desktop-search folder-search edit-web-search preview baloo krunner plasma-search preferences-desktop-baloo
+edit-find-replace: gtk-find-and-replace
+edit-select-all: edit-select selection-mode select selection gtk-select-all
+edit-select-none: edit-none edit-select-invert edit-select-lasso
+edit-rename: edit-entry-rename text-field
+archive-extract: ark-extract extract-archive archive-extract-* utilities-file-archiver-extract
+archive-insert: archive-insert-* add-files archive-add
+insert-link: link edit-link linear link-*
+mail-attachment: attachment
+go-previous: gtk-go-back back previous go-previous-skip go-previous-view draw-arrow-back meld-change-apply-left
+go-next: gtk-go-forward forward next go-jump go-next-skip go-next-view go-jump-* meld-change-apply-right
+x-office-calendar: go-jump-today view-calendar-*
+go-up: gtk-go-up up go-parent-folder
+go-down: gtk-go-down down
+go-first: gtk-goto-first go-first-view arrow-left-double
+go-last: gtk-goto-last go-last-view arrow-right-double
+go-top: gtk-goto-top arrow-up-double
+go-bottom: gtk-goto-bottom arrow-down-double
+pan-start: arrow-left go-previous-context draw-arrow-left
+pan-end: arrow-right arrow expand draw-arrow-right
+pan-up: arrow-up collapse draw-arrow-up collapse-all
+pan-down: arrow-down draw-arrow-down expand-all
+view-refresh: gtk-refresh reload restoration repeat reload_*
+process-stop: gtk-stop stop error exception data-error emblem-error dialog-error-* action-unavailable
+view-list-icons: view-grid view-app-grid view-grid-* view-icon gtk-index category
+view-list-details: view-list view-list-bullet view-list-text gtk-justify-list window-list enumerate itemize description
+view-list-compact: view-dual
+view-list-tree: structure node containment contents subsystem composition aggregation association view-group hierarchy
+view-split-left-right: view-split-* view-left-new view-right-new view-left-close view-right-close split
+view-split-top-bottom: view-split-top-* view-bottom-new view-paged view-continuous
+view-file-columns: view-column* view-table-of-contents*
+view-visible: view-reveal password-show-on view-preview-hidden visibility hint
+view-hidden: view-conceal password-show-off
+view-filter: preferences-desktop-filter filter kt-set-max-*
+view-sort-ascending: view-sort-ascending-*
+view-sort-descending: view-sort-descending-*
+view-sort: sort handle-sort sort-* view-sort-*
+view-fullscreen: gtk-fullscreen fullscreen focus-windows
+view-restore: gtk-leave-fullscreen
+view-more: overflow-menu view-more-vertical
+view-more-horizontal: overflow-menu-* content-loading
+view-pin: window-pin window-unpin pin document-pin
+view-statistics: office-chart-* speedometer preferences-smart-status disk-usage-chart utilities-system-monitor view-object-histogram* chart power-profile-balanced battery-profile-*
+sidebar-show: sidebar-expand-left sidebar-collapse-left view-sidetree view-sidebar* sidebar-*-left
+sidebar-show-right: sidebar-expand-right sidebar-collapse-right sidebar-*-right
+zoom-in: gtk-zoom-in
+zoom-out: gtk-zoom-out
+zoom-original: gtk-zoom-100
+zoom-fit-best: gtk-zoom-fit zoom-fit-* zoom-fit-page zoom-select* view-paged-fit
+zoom-fit-width:
+zoom-fit-height:
+list-add: gtk-add value-increase add emblem-added dialog-positive contact-new-action
+list-remove: gtk-remove value-decrease remove list-remove-all list-remove-user emblem-remove archive-remove
+window-close: gtk-close dialog-close tab-close-other mobile-close-app gtk-no
+window-minimize:
+window-maximize: window
+window-restore: window-duplicate-restore
+window-new: plasma-window-new
+tab-new: tab-new-background tab
+tab-close:
+open-menu: application-menu show-menu gtk-justify-fill-menu view-list-menu list-drag-handle
+configure: settings-configure gtk-preferences preferences preferences-other settings configure-toolbars adjust* preferences-desktop preferences-plugin preferences-system-services offline-settings
+preferences-system: applications-system emblem-system system-settings preferences-* systemsettings services gtk-execute
+tools: applications-utilities applications-engineering preferences-desktop-* toolbox tools-* gtk-convert convert
+bookmarks: bookmark bookmarks-organize bookmark-* gnome-bookmark tag tag-*
+bookmark-new: bookmark-add star-new address-book-new-bookmark
+starred: trophy-* rating emblem-favorite-star star
+non-starred: trophy-* rating-unrated
+semi-starred: trophy-* rating-half rating-half-rtl
+favorite: emblem-favorite emote-love love emoji-symbols donate like
+favorite-empty: favorite-off
+system-run: utilities-terminal-run run
+system-lock-screen: lock object-locked emblem-locked emblem-readonly changes-prevent channel-secure* emblem-encrypted-locked rotation-locked preferences-desktop-screensaver gpg
+object-unlocked: unlock changes-allow emblem-unlocked emblem-encrypted-unlocked channel-insecure* rotation-allowed document-decrypt gtk-disconnect-lock
+system-log-out: application-exit gtk-quit exit system-log-out-* preferences-system-login
+system-reboot: system-restart view-refresh-restart
+system-shutdown: gnome-shutdown preferences-system-power-management power preferences-system-session-services
+system-suspend: system-hibernate system-suspend-* weather-clear-night night-light night-light-* face-tired
+system-users: system-switch-user system-user-list preferences-system-users group im-invisible-user user-group-* user-group-new resource-group preferences-desktop-user
+avatar-default: user user-identity identity system-user-prompt user-info contact-new im-user user-* actor addressbook-details
+help-about: gtk-about gtk-info info help-info
+help-contents: help-browser system-help help-faq gtk-help help help-* question documentation
+help-contextual: help-whatsthis
+dialog-ok: dialog-ok-* gtk-apply gtk-ok gtk-yes object-select checkmark emblem-ok emblem-default emblem-checked emblem-success emblem-mounted task-complete state-ok approved data-success answer gtk-connect error-correct installed
+dialog-cancel: gtk-cancel dialog-cancel-* im-ban-user
+call-start: call-incoming call-outgoing call-start-*
+call-stop: call-end call-missed
+color-picker: gtk-color-picker color-select color gtk-select-color color-management color-profile preferences-desktop-color preferences-color preferences-desktop-display-color colorimeter-* pattern
+color-fill: fill-color format-fill-color
+draw-freehand: draw-brush draw-path calligraphy draw-calligraphic waveform
+draw-line: draw-line-* relation relationship
+draw-rectangle: draw-rectangle-* shapes draw-square* region checkbox radio
+draw-ellipse: draw-ellipse-* draw-circle*
+draw-arrow: draw-arrow-*
+draw-text: insert-text text-* typewriter verbatim strong format-text-*
+draw-eraser: draw-eraser-*
+draw-highlight: draw-highlight-* draw-marker format-text-highlight
+color-gradient: gradient contrast blur color-gradient-*
+transform-crop: transform-crop-* crop
+transform-scale: transform-* object-group measure
+transform-move: transform-move-* move handle-move grab
+object-rotate-right: rotate osd-rotate-cw object-rotate-* orientation-*
+object-rotate-left: osd-rotate-ccw
+object-flip-horizontal: object-flip-* view-mirror osd-rotate-flip
+object-flip-vertical:
+format-text-bold: gtk-bold
+format-text-italic: gtk-italic emph slanted
+format-text-underline: gtk-underline format-text-underline-*
+format-text-strikethrough: gtk-strikethrough
+format-text-color: format-stroke-color
+format-font-size-more:
+format-font-size-less:
+format-justify-left: gtk-justify-left format-text-direction-ltr align-horizontal-left align-*-left distribute-horizontal-left
+format-justify-right: gtk-justify-right format-text-direction-rtl align-horizontal-right distribute-horizontal-right
+format-justify-center: gtk-justify-center align-* distribute-*
+format-justify-fill: gtk-justify-fill
+format-indent-more: gtk-indent
+format-indent-less: gtk-unindent
+format-list-unordered:
+format-list-ordered: view-list-ordered
+insert-table: table edit-table-* cell_layout insert-table-*
+insert-horizontal-rule: newline
+text-wrap: view-wrapped format-text-wrap
+tools-check-spelling: checkbox-spelling
+media-playback-start: media-playback-playing gtk-media-play media-play player-play
+media-playback-pause: media-playback-paused gtk-media-pause emblem-pause state-pause
+media-playback-stop: media-playback-stopped gtk-media-stop
+media-record: gtk-media-record media-recording kt-start-record
+media-skip-forward: gtk-media-next media-skip-*
+media-skip-backward: gtk-media-previous
+media-seek-forward: gtk-media-forward media-seek-*
+media-seek-backward: gtk-media-rewind
+media-eject: media-mount-eject emblem-unmounted media-unmount
+media-playlist-repeat: media-repeat-all media-repeat*
+media-playlist-repeat-song: media-repeat-single
+media-playlist-shuffle: shuffle randomize media-random*
+media-playlist-consecutive: media-playlist-* playlist view-media-playlist media-playlist
+view-media-track: view-media-*
+music-note: emblem-music player-volume*
+mail-message-new: message-new mail-new chat-message-new list-add-mail
+mail-reply-sender: mail-replied mail-reply-*
+mail-reply-all:
+mail-forward: mail-forwarded*
+mail-read: mail-mark-read mail-open
+mail-mark-junk: mail-mark-*
+message-rfc822: mail-unread mail-mark-unread mail-unread-new mail-message mail-message-* mail mail-mark-notjunk google-messages emblem-mail
+cloud-download: cloud-download-*
+cloud-upload: cloud-upload-* backup preferences-system-backup
+folder-sync: emblem-synchronizing view-refresh-sync sync synchronize state-sync state-sync-* software-updates-updates bluetooth-acquiring vcs-update-required
+run-build: run-build-* build
+debug-run: debug debug-* run-debug
+debug-step-over:
+debug-step-into:
+debug-step-out:
+tools-report-bug: apport bug report-bug kbugbuster edit-bomb
+code-context: completion-* lang-* code-block code-function code-class code-* class interface entity enum component datatype artifact mode1 mode2 mode3 mode4 mode5
+vcs-commit: milestone keyframe initial_state
+vcs-branch: branch fork vcs-branch-* preferences-git git
+vcs-merge: merge join junction
+vcs-pull: download vcs-pull-* state-download
+vcs-push: upload vcs-push-*
+vcs-diff: vcs-diff-* view-diff
+network-connect: network-connect-*
+network-disconnect: offline gtk-disconnect
+
+[status]
+dialog-information: data-information emblem-information state-information emblem-documents-info
+dialog-question: emblem-question user-status-pending data-question
+dialog-warning: emblem-warning emblem-important data-warning state-warning mail-mark-important task-attention weather-severe-alert emblem-unreadable emblem-unavailable computer-fail-warning dialog-warning-* vcs-conflicting earthquake
+dialog-error: state-error task-reject plasmavault_error script-error
+dialog-password: gcr-password gcr-key gcr-key-pair password-generate password preferences-desktop-cryptography preferences-desktop-user-password gcr-gnupg preferences-system-user-sudo fingerprint auth-fingerprint key secrets password-* kgpg
+image-missing: none-image image-missing-*
+image-loading: chronometer task-ongoing task-process-*
+user-available: user-online online im-status-message-edit
+user-offline: user-invisible user-not-tracked state-offline
+user-busy: user-block
+user-away: user-idle user-away-*
+security-high: preferences-security preferences-security-* emblem-security preferences-system-privacy preferences-web-browser-ssl preferences-system-parental-controls firewall-applet*
+security-medium: software-updates-security preferences-security-firewall
+security-low: kpackagekit-security
+audio-volume-muted: audio-off player-volume-muted
+audio-volume-low: audio-volume-low-*
+audio-volume-medium: audio-volume-medium-*
+audio-volume-high: audio-volume-overamplified audio-volume-high-* player-volume multimedia-volume-control kmix preferences-desktop-text-to-speech audio-on
+microphone-sensitivity-muted: microphone-disabled microphone-hardware-disabled mic-off microphone-sensitivity-muted-*
+network-wireless-offline: network-wireless-off network-wireless-disabled network-wireless-hardware-disabled network-wireless-disconnected network-wireless-no-route
+network-wireless-signal-none: network-wireless-0* network-wireless-connected-00 network-wireless-00* nm-signal-00
+network-wireless-signal-weak: network-wireless-20* network-wireless-40* network-wireless-connected-20 network-wireless-connected-25 network-wireless-connected-40 network-wireless-low* nm-signal-25
+network-wireless-signal-ok: network-wireless-60* network-wireless-connected-50 network-wireless-connected-60 network-wireless-connected-75 network-wireless-medium* nm-signal-50
+network-offline: network-error network-unavailable network-no-route network-wired-disconnected network-wired-unavailable network-wired-no-route nm-no-connection network-limited
+network-idle: network-activities
+network-vpn: network-vpn-* preferences-system-network-vpn
+network-cellular: network-cellular-* network-mobile-*
+bluetooth: bluetooth-active preferences-system-bluetooth preferences-system-bluetooth-activated network-bluetooth bluetooth-connected network-wireless-bluetooth bluetooth-paired network-bluetooth-activated*
+bluetooth-disabled: bluetooth-hardware-disabled bluetooth-disconnected preferences-system-bluetooth-inactive bluetooth-inactive network-bluetooth-inactive*
+airplane-mode: flightmode-on flightmode-off airplane-mode-disabled network-flightmode-*
+display-brightness: brightness-high brightness-low keyboard-brightness weather-clear display-brightness-* daytime-sun* flash preferences-desktop-feedback flashlight-*
+battery-missing:
+notifications: notification-active notification-inactive notification-empty notification-progress-* preferences-desktop-notification* preferences-system-notifications notification notification-new
+notifications-disabled: notification-disabled
+appointment-soon: clock preferences-system-time appointment-new view-history document-open-recent emoji-recent task-due player-time gtk-recent chronometer-* history appointment-recurring task-recurring
+alarm: appointment-missed task-past-due kalarm kalarm-* appointment-reminder task-reminder
+x-office-calendar: view-calendar view-calendar-* office-calendar day month
+find-location: mark-location gps location-services-active location-services-disabled location compass coordinate city country crosshairs
+software-update-available: software-updates-* software-update-* system-software-update kpackagekit-* system-software-install get-hot-new-stuff install package-install package-upgrade newer update-none update-low update-medium update-high update-busy
+package-x-generic: package package-* installed-package box boxes noninstalled outdated uninstall emblem-package
+printer-error: printer-warning
+weather-overcast: weather-clouds* weather-many-clouds* weather-windy weather-tornado cloud weather-overcast-* weather-none-available
+weather-few-clouds: weather-few-clouds-*
+weather-showers: weather-showers-* weather-freezing-rain* weather-hail
+weather-snow: weather-snow-*
+weather-storm: weather-storm-* weather-freezing-*
+weather-fog: weather-mist atmosphere
+weather-clear: weather-clear-*
+weather-clear-night:
+snowflake: weather-freezing
+
+[categories]
+applications-all: applications-other start-applications preferences-desktop-apps preferences-desktop-default-applications plugins preferences-system-startup applications-* gnome-applications
+applications-internet: applications-network web-browser internet-web-browser gnome-globe globe network-web preferences-web-browser-* preferences-system-network-server-web preferences-system-network-proxy map-globe text-html-globe emblem-web
+applications-graphics: applications-painting preferences-desktop-appearance preferences-desktop-theme-* preferences-desktop-icons graphics
+applications-science: applications-education-science applications-chemistry
+applications-education: applications-education-* university class-education
+applications-toys: insert-object preferences-extension application-x-extension extension
+input-gaming: applications-games applications-games-*
+text-x-source: applications-development applications-development-*
+x-office-document: applications-office applications-office-*
+video-x-generic: applications-multimedia applications-multimedia-*
+tools: applications-accessories accessories-*
+preferences-desktop-accessibility: accessibility preferences-desktop-accessibility-* kaccess accessibility-* orca
+preferences-desktop-locale: accessories-character-map languages language preferences-desktop-locale-* translate accessories-dictionary text-vnd.trolltech.linguist crow-translate application-x-gettext-translation text-x-gettext-translation text-x-po application-x-xliff im-status-language label
+preferences-desktop-font: gtk-select-font font-select preferences-desktop-font-* gtk-font
+preferences-desktop-wallpaper: insert-image photo view-preview emblem-photos picture
+preferences-desktop-theme: color-theme
+preferences-system-power: power-profile-performance flash-on quick boost preferences-system-performance gnome-power-manager tools-wizard
+emoji-smile: face-* emoji-people preferences-desktop-emoticons im-* smiley stickers emoji-smile-*
+emoji-body: hand pointer preferences-desktop-gestures-* preferences-desktop-cursors
+emoji-nature: animal
+emoji-food: food
+emoji-travel: car
+emoji-activities: activities preferences-activities
+emoji-objects: emoji-objects-* know
+emoji-flags: flag flag-* emblem-flag

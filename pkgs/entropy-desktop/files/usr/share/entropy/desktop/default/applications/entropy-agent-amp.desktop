@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=Amp
+Comment=Start Amp in a terminal
+Exec=entropy-agent --agent amp --app-id=org.entropy.amp
+Icon=entropy-agent-amp
+X-Entropy-Titlebar-Icon=entropy-agent-amp-logo
+StartupWMClass=org.entropy.amp
+Terminal=false
+Type=Application
+Categories=Development;
+X-Entropy-Dock-Click=new

@@ -1,0 +1,6 @@
+#!/usr/bin/entropy-panels
+# entropy:summary=Enable, disable, toggle, or recover mirroring the internal display to every external monitor
+# entropy:args=<on|off|toggle|recover>
+
+# Entropy's own program does this (docs/panels.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-panels "$0" "$@"

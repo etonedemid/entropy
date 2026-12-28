@@ -1,0 +1,70 @@
+# Steam's vector icons and the drawings of our font that stand in for them (16 px, one color).
+# CODE  .CLASS or the beginning of the drawing's path  what it is        CODE 0 hides it, CODE+ takes the 24 px drawing (for boxes from 28 px on).
+# Icons that are not listed here stay Valve's, in our colors. A path keeps its beginning over updates, a class name of an icon does too.
+f1b6  'M17.974 3C10.0'                       steam
+f0a1  'M10.1111 0.722'                       news
+f0f3  'M32 24V26H4V24L8 19V12C8 9.34784 9'   bell
+0     'M18 34C19.2396'                       the bell's tongue
+f078  'M17.5316 18.09'                       more
+f26c  'M18.8891 3.166'                       big picture
+f00d  .SVGIcon_X_Line                        close
+f2d0  .SVGIcon_Maximize                      whole screen
+f2d1  .SVGIcon_Minimize                      away
+f061  'M9.75467 6.5L5'                       forward, back
+f078  .SVGIcon_DownArrowContextMenu          open a list
+f077  .SVGIcon_Arrow                         arrow
+f17c  .SVGIcon_LinuxLogo2                    runs here
+f017  .SVGIcon_SortBy                        sort by
+f04b  .SVGIcon_ReadyToPlay                   ready to play
+f0b0  'M34 7V11H2V7H3'                       filter
+f0e7  .SVGIcon_DynamicCollection             fills itself
+f007  .SVGIcon_FriendIcon                    friend
+f071  'M21.0001 4.463'                       cloud trouble
+f013  .SVGIcon_Settings                      settings
+f053  .SVGIcon_DoubleArrow                   on and back along a shelf
+f0c9  rect[x="0"][y="10"][width="40"]        menu
+f0ac  'M18 3C15.0333 3 12.1332 3.87973 9.'   web
+f085  'M27.9837 23.94'                       at work
+f0fe  'M1 0C0.447715 0 0 0.447715 0 1V11C'   add
+f04b  .SVGIcon_Play                          play
+f0c2  'M25.2377 7.093'                       cloud
+f0ee  'M25.2376 7.093'                       cloud, on its way
+f017  'M18 3C26.2843'                        play time
+f004  'm600 1086 449.'                       favorite
+f002  .SVGIcon_MagnifyingGlass               search
+f11b  'M31.5,9.6c-0.3-0.3-0.7-0.6-1.1-1V8'   controller
+f141  circle[cx="126"][cy="134"]             more
+f080  'M6 18L6 34H10V'                       bars
+f019  'M29 23V27H7V23'                       download
+f063  'M20 14.1716L24'                       down
+f04c  'M14.5 30.5a1 1'                       pause
+f0c9  'M34 10H2V6H34V10ZM34 1'               list
+f013  'M33 20.38V15.6'                       settings
+f00d  'M32.12 7.41L28'                       close
+f067  'M16 34V21H3V16'                       add
+0     defs>radialGradient                    glow
+f2bd  .SVGIcon_FriendRequest                 wants to be friends
+f234  .SVGIcon_AddFriend                     add a friend
+f0e5  .SVGIcon_NewChatGroup                  group chat
+f142  circle[cx="51.8"][cy="22.5"]           more
+f234  .SVGIcon_Invite                        invite
+f1d8  .SVGIcon_Submit                        send
+f0c6  'M25.1181 30.19'                       file
+f130  .SVGIcon_VoiceRoom                     voice
+f2c2  'M2 6.04999V30.'                       account
+f0c0  'M18 26V31H2V26'                       friends
+f015  'M11.73 23C9.35'                       family
+f132  'M6.05882 7.050'                       security
+f06a  'M5.37033 3.071'                       notices
+f108  'M34 6H2V28H10.'                       interface
+f07a  'M33.63 8.05005'                       store
+f009  'M16 4H4V16H16V'                       library
+f0a0  'M33 19.9286H3L'                       storage
+f11b  'M27.6606 9H5.4'                       in game
+f29a  'm600 60c-298.0'                       accessibility
+f03d  'M35 3H1V33H35V'                       recording
+f130  'M30.65 20.6201'                       voice
+f26c  'M34 6V30H17V26'                       remote play
+f012  'M8.80859 10.32'                       broadcast
+f001  'M31.3191 25.87'                       music
+f132  'M12.1092 5.084'                       guard

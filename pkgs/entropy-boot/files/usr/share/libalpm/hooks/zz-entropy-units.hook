@@ -1,0 +1,20 @@
+# Author: etonedemid
+# After zz-entropy-overlay: the files have to be the ones the shell will really load.
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = entropy-desktop
+Target = entropy-desktop
+Target = entropy-*
+Target = qt6-declarative
+
+[Trigger]
+Operation = Remove
+Type = Package
+Target = entropy-*
+
+[Action]
+Description = Compiling the shell for a faster start...
+When = PostTransaction
+Exec = /usr/lib/entropy/boot/entropy-units /usr/share/entropy/desktop/shell /var/lib/entropy/desktop.units

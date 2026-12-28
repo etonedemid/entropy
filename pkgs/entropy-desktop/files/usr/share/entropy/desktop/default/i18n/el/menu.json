@@ -1,0 +1,167 @@
+{
+  "root": {
+    "label": "Μετάβαση"
+  },
+  "look": {
+    "label": "Εμφάνιση"
+  },
+  "look.theme": {
+    "label": "Θέμα"
+  },
+  "look.wallpaper": {
+    "label": "Φόντο"
+  },
+  "look.font": {
+    "label": "Γραμματοσειρά"
+  },
+  "look.icons": {
+    "label": "Εικονίδια"
+  },
+  "look.bar.clock": {
+    "label": "Ρολόι"
+  },
+  "look.bar.clock.sunday-24h": {
+    "label": "Κυριακή 14:30"
+  },
+  "look.bar.clock.sunday-12h": {
+    "label": "Κυριακή 2:30 PM"
+  },
+  "look.bar.clock.sunday-seconds-24h": {
+    "label": "Κυριακή 14:30:05"
+  },
+  "look.bar.clock.sunday-seconds-12h": {
+    "label": "Κυριακή 2:30:05 PM"
+  },
+  "look.bar.clock.time-24h": {
+    "label": "14:30"
+  },
+  "look.bar.clock.time-12h": {
+    "label": "2:30 PM"
+  },
+  "look.bar.clock.date-24h": {
+    "label": "Κυρ 3 Μαΐ 14:30"
+  },
+  "look.bar.clock.date-12h": {
+    "label": "Κυρ 3 Μαΐ 2:30 PM"
+  },
+  "look.bar.clock.week": {
+    "label": "3 Μαΐ Ε18 2026"
+  },
+  "look.bar.clock.iso": {
+    "label": "2026-05-03 14:30"
+  },
+  "look.bar.clock.stacked-24h": {
+    "label": "14 — 30"
+  },
+  "look.bar.clock.stacked-12h": {
+    "label": "2 — 30 PM"
+  },
+  "look.bar.clock.stacked-date": {
+    "label": "03 Μαΐ Ε18 '26"
+  },
+  "look.bar.clock.stacked-time": {
+    "label": "14 30"
+  },
+  "look.windows": {
+    "label": "Παράθυρα"
+  },
+  "look.windows.opaque": {
+    "label": "Αδιαφανή παράθυρα"
+  },
+  "look.windows.transparent": {
+    "label": "Διάφανα παράθυρα"
+  },
+  "look.windows.glassy": {
+    "label": "Γυάλινα παράθυρα"
+  },
+  "look.workspaces.windows": {
+    "label": "Αιωρούμενα"
+  },
+  "look.workspaces.tiles": {
+    "label": "Πλακιδωτή"
+  },
+  "look.workspaces.columns": {
+    "label": "Κύλιση"
+  },
+  "programs.browsers": {
+    "label": "Περιηγητής"
+  },
+  "programs.editors": {
+    "label": "Επεξεργαστής"
+  },
+  "programs.terminals": {
+    "label": "Τερματικό"
+  },
+  "programs.games": {
+    "label": "Παιχνίδια"
+  },
+  "programs.services": {
+    "label": "Υπηρεσία"
+  },
+  "programs.fonts": {
+    "label": "Γραμματοσειρά"
+  },
+  "settings.network": {
+    "label": "Δίκτυο"
+  },
+  "settings.network.name": {
+    "label": "Όνομα υπολογιστή"
+  },
+  "settings.input-methods": {
+    "label": "Μέθοδοι εισαγωγής"
+  },
+  "settings.language": {
+    "label": "Γλώσσα"
+  },
+  "settings.region.timezone": {
+    "label": "Ζώνη ώρας"
+  },
+  "settings.region.formats": {
+    "label": "Μορφές"
+  },
+  "settings.plugins": {
+    "label": "Πρόσθετα"
+  },
+  "settings.security": {
+    "label": "Ασφάλεια"
+  },
+  "settings.git": {
+    "label": "Git"
+  },
+  "capture.screenshot": {
+    "label": "Στιγμιότυπο"
+  },
+  "capture.record.silent": {
+    "label": "Χωρίς ήχο"
+  },
+  "capture.record.microphone": {
+    "label": "Με ήχο συστήματος + μικροφώνου"
+  },
+  "capture.record.camera": {
+    "label": "Με ήχο συστήματος + μικροφώνου + κάμερα"
+  },
+  "tools.emoji": {
+    "label": "Emoji"
+  },
+  "tools.send.clipboard": {
+    "label": "Πρόχειρο"
+  },
+  "tools.send.file": {
+    "label": "Αρχείο"
+  },
+  "help.keys": {
+    "label": "Συντομεύσεις"
+  },
+  "help.about": {
+    "label": "Σχετικά"
+  },
+  "leave.lock": {
+    "label": "Κλείδωμα"
+  },
+  "leave.hibernate": {
+    "label": "Αδρανοποίηση"
+  },
+  "leave.screensaver": {
+    "label": "Προφύλαξη οθόνης"
+  }
+}

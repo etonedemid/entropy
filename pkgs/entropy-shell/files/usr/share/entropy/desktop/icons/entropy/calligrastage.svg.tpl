@@ -1,0 +1,1 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path fill="{{ foreground }}" d="M2 3h20v14h-9v1h1v1h2v1h1v2h-2v-1h-1v-1h-4v1h-1v1h-2v-2h1v-1h2v-1h1v-1h-9zM5 5h-1v10h16v-10zM11 7h2v6h-2zM15 8h2v5h-2zM7 9h2v4h-2z"/></svg>

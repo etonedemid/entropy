@@ -1,0 +1,6 @@
+#!/usr/bin/entropy-moves
+# entropy:summary=Check whether Hyprland's animations are off, by the toggle or because the session renders on the CPU
+# entropy:hidden=true
+
+# Entropy's own program does this (docs/moves.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-moves "$0" "$@"

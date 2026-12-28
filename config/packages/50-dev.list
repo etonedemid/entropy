@@ -1,0 +1,5 @@
+# Enough to build C++, SDL and Rust programs on day one. Console and phone toolchains are kits.
+clang lld llvm gdb cmake ninja meson ccache mold
+sdl3 sdl3_image sdl3_ttf sdl3_mixer glslang shaderc spirv-tools
+android-tools android-udev heimdall go rustup
+qemu-img

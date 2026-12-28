@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=Oh My Pi
+Comment=Start Oh My Pi in a terminal
+Exec=entropy-agent --agent omp --app-id=org.entropy.omp
+Icon=entropy-agent-omp
+X-Entropy-Titlebar-Icon=entropy-agent-omp-logo
+StartupWMClass=org.entropy.omp
+Terminal=false
+Type=Application
+Categories=Development;
+X-Entropy-Dock-Click=new

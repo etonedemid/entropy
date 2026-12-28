@@ -1,0 +1,9 @@
+[Trigger]
+Type = Path
+Operation = Install
+Operation = Upgrade
+Target = usr/share/uwsm/modules/uwsm/*.py
+[Action]
+Description = Compiling the session starter, which runs at every login...
+When = PostTransaction
+Exec = /usr/bin/python -m compileall -q /usr/share/uwsm/modules/uwsm

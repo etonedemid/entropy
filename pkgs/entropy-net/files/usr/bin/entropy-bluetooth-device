@@ -1,0 +1,8 @@
+#!/usr/bin/entropy-net
+# entropy:summary=Control a Bluetooth device
+# entropy:group=bluetooth
+# entropy:args=[pair|connect|disconnect|forget] <address>
+# entropy:examples=entropy bluetooth device connect 00:11:22:33:44:55
+
+# Entropy's own program does this (docs/net.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-net "$0" "$@"

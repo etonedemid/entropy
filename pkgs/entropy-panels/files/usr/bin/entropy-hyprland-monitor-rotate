@@ -1,0 +1,7 @@
+#!/usr/bin/entropy-panels
+# entropy:summary=Show or set a Hyprland monitor's rotation (the focused one by default)
+# entropy:args=[--monitor NAME] [0|90|180|270]
+# entropy:examples=entropy hyprland monitor rotate | entropy hyprland monitor rotate 90 | entropy hyprland monitor rotate --monitor DP-2 270
+
+# Entropy's own program does this (docs/panels.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-panels "$0" "$@"

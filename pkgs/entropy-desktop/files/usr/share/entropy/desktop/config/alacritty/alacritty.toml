@@ -1,0 +1,33 @@
+general.import = [ "~/.local/state/entropy/current/theme/alacritty.toml" ]
+
+[env]
+TERM = "xterm-256color"
+
+[terminal]
+osc52 = "CopyPaste"
+
+[font]
+normal = { family = "Entropy Mono", style = "Regular" }
+bold = { family = "Entropy Mono", style = "Bold" }
+italic = { family = "Entropy Mono", style = "Italic" }
+size = 15
+
+[cursor]
+style = { shape = "Block", blinking = "Always" }
+blink_interval = 530
+blink_timeout = 0
+
+[window]
+padding.x = 10
+padding.y = 10
+decorations = "None"
+
+[keyboard]
+bindings = [
+{ key = "Insert", mods = "Shift", action = "Paste" },
+{ key = "Insert", mods = "Control", action = "Copy" },
+# Send Shift+Return as CSI-u so TUIs can distinguish it from Return without treating it as Alt+Return.
+{ key = "Return", mods = "Shift", chars = "\u001B[13;2u" },
+# Legacy encoding sends Alt+Shift+Return the same as Alt+Return; send CSI-u so tmux can match M-S-Enter.
+{ key = "Return", mods = "Alt|Shift", chars = "\u001B[13;4u" }
+]

@@ -1,0 +1,26 @@
+#!/bin/bash
+
+# entropy:summary=Remove a coding agent's CLI
+# entropy:args=<agent>
+# entropy:examples=entropy remove ai cli codex
+# entropy:requires-sudo=true
+
+# Sign-ins, history and settings in the agent's own folders (~/.claude,
+# ~/.codex, ...) stay, so installing it again picks up where it left off.
+
+set -euo pipefail
+
+agent=${1:-}
+package=$(entropy-install-ai-cli --package "$agent") || exit 1
+
+echo "Removing $package..."
+entropy-pkg-drop "$package"
+rm -f "$HOME/.local/share/applications/entropy-agent-$agent.desktop"
+entropy-agent-account-dispatch "$agent"
+
+# A default agent that's gone would leave the AI hotkey with nothing to open,
+# so it asks for a new one instead.
+agent_file="$HOME/.config/entropy/defaults/agent"
+if [[ -f $agent_file ]] && grep -qx "$agent" "$agent_file"; then
+  rm -f "$agent_file"
+fi

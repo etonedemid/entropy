@@ -1,0 +1,8 @@
+title = "Creative"
+about = "drawing, pixel art, 3D, photos and video"
+packages = ["blender", "gimp", "krita", "inkscape", "kdenlive", "darktable", "tiled", "imagemagick", "oxipng", "fontforge", "ffmpeg", "handbrake"]
+aur = ["aseprite", "blockbench-bin"]
+services = []
+notes = """
+Aseprite is built from its source on this computer, which takes several minutes. The Steam version needs no build.
+In Blender, choose OptiX under Preferences, System to render on the NVIDIA card."""

@@ -1,0 +1,8 @@
+# The themes the picker shows, one folder name of /usr/share/entropy/desktop/themes on each line. Your own (~/.config/entropy/themes) always show.
+# The others are still there: add a line, for example nord, or delete this file to see all of them.
+entropy
+vantablack
+tokyo-night
+gruvbox
+everforest
+catppuccin-latte

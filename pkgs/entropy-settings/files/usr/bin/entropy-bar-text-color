@@ -1,0 +1,6 @@
+#!/usr/bin/entropy-settings
+# entropy:summary=Choose a legible transparent bar text color
+# entropy:hidden=true
+
+# Entropy's own program does this (docs/settings.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-settings "$0" "$@"

@@ -1,0 +1,5 @@
+#!/usr/bin/entropy-settings
+# entropy:summary=Open the Entropy theme switcher
+
+# Entropy's own program does this (docs/settings.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-settings "$0" "$@"

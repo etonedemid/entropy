@@ -1,0 +1,6 @@
+#!/usr/bin/entropy-facts
+# entropy:summary=Returns true when a fingerprint reader is present
+# entropy:hidden=true
+
+# Entropy's own program does this (docs/facts.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-facts "$0" "$@"

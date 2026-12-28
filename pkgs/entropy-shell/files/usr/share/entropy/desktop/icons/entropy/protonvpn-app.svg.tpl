@@ -1,0 +1,1 @@
+proton.vpn.app.gtk.svg.tpl

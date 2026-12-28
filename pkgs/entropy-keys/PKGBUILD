@@ -1,0 +1,26 @@
+# Author: etonedemid
+# The program for keys: what every key, panel and menu row starts, in place of 36 scripts (docs/keys.md).
+pkgname=entropy-keys
+pkgver=1.0
+pkgrel=8
+pkgdesc="Entropy keys: one program for volume, brightness, notices, switches and calls into the shell"
+arch=(x86_64)
+license=(MIT)
+# The rest is for the scripts in /usr/lib/entropy/keys, which do what is rare.
+depends=(glibc bash entropy-theme jq libpulse brightnessctl)
+optdepends=('ddcutil: a second way to monitors on a cable that do not answer the first')
+options=(!debug)
+build() {
+  # As entropy-theme: for any computer with this kind of processor, hardened, and static, because it starts at every key press. No two
+  # sums in one step (fp-contract): a level of brightness could come out one off from brightnessctl's.
+  CXXFLAGS="${CXXFLAGS//-march=native/-march=x86-64-v3} -O2 -fhardened -Wno-hardened"
+  cd "$startdir/src"
+  local lib=/src/pkgs/lib; [[ -d $lib ]] || lib=$startdir/../lib
+  g++ $CXXFLAGS -std=c++23 -Wall -Wextra -Wconversion -Wshadow -Wnon-virtual-dtor -Werror -ffp-contract=off -I"$lib" -static-pie -o entropy-keys *.cpp $LDFLAGS
+}
+package() {
+  cp -a --no-preserve=ownership "$startdir/files/." "$pkgdir/"
+  install -Dm755 -t "$pkgdir/usr/lib/entropy" "$startdir/src/entropy-keys"
+  mkdir -p "$pkgdir/usr/bin"
+  ln -s ../lib/entropy/entropy-keys "$pkgdir/usr/bin/entropy-keys"
+}

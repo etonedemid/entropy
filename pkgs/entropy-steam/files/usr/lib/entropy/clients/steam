@@ -1,0 +1,34 @@
+#!/bin/bash
+# Entropy's look of Steam:  steam on|off|status  (entropy-clients steam ...), and for the launcher:  steam why
+# "why" prints why the plain program has to start, or nothing when the look may be put on.
+ours=/usr/lib/entropy/steam/look
+state=${XDG_STATE_HOME:-$HOME/.local/state}/entropy/clients/steam
+off=$state/off
+note=${XDG_RUNTIME_DIR:-/run/user/$UID}/entropy/steam
+
+running() { local pid name; { read -r pid < "$HOME/.steam/steam.pid" && read -r name < "/proc/$pid/comm"; } 2>/dev/null && [[ $name == steam ]]; }
+
+# What the helper beside the running Steam last said: worn, off, waiting, failed; nothing when there is none.
+helper() { local pid said; read -r pid said 2>/dev/null < "$note" || return; if [[ $said == failed ]] || [[ -e /proc/$pid ]]; then echo "$said"; fi; }
+
+why() {
+  local plain=${ENTROPY_PLAIN_CLIENTS:-0}
+  [[ $plain == 0 || -z $plain ]] || { echo "ENTROPY_PLAIN_CLIENTS is set"; return; }
+  [[ -e $off ]] && { echo "switched off"; return; }
+  [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]] || { echo "this is not the Entropy session"; return; }
+  [[ -x $ours ]] || { echo "our helper is not there"; return; }
+}
+
+case ${1:-status} in
+  why) why ;;
+  on) rm -f "$off"
+      echo "steam: the Entropy look$(running && { [[ -n $(helper) ]] && echo ', now' || echo ', from the next start (quit Steam first)'; })" ;;
+  off) mkdir -p "$state" && : > "$off"
+       echo "steam: the plain program$(running && { [[ -n $(helper) ]] && echo ', now' || echo ', from the next start'; })" ;;
+  status) reason=$(why)
+          if [[ -n $reason ]]; then echo "steam: plain ($reason)"
+          elif running && [[ -z $(helper) ]]; then echo "steam: plain until the next start (this Steam was started without the look)"
+          elif [[ $(helper) == failed ]]; then echo "steam: plain (the helper stopped, see journalctl -t entropy-steam)"
+          else echo "steam: the Entropy look"; fi ;;
+  *) echo "usage: entropy-clients steam on|off|status" >&2; exit 2 ;;
+esac

@@ -1,0 +1,7 @@
+# The login prompt when /etc/greetd/config.toml is missing: plain text on the console. "entropy login" writes the real one.
+[terminal]
+vt = 1
+
+[default_session]
+command = "agreety --cmd /bin/bash"
+user = "greeter"

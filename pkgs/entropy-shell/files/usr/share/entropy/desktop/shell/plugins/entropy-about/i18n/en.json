@@ -1,0 +1,21 @@
+{
+  "title": "About",
+  "version": "version",
+  "author": "author",
+  "kernel": "kernel",
+  "desktop": "desktop",
+  "computer": "computer",
+  "processor": "processor",
+  "graphics": "graphics",
+  "memory": "memory",
+  "disk": "disk",
+  "up": "up since",
+  "installed": "installed since",
+  "used": "%1 of %2 %3",
+  "gb": "GB",
+  "tb": "TB",
+  "licenses": "licenses",
+  "close": "close",
+  "copy": "copy the text",
+  "copied": "copied"
+}

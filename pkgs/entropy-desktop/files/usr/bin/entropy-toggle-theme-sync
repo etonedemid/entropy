@@ -1,0 +1,21 @@
+#!/bin/bash
+
+# entropy:summary=Toggle mirroring theme changes to and from your herdr machines
+
+if (( $# == 1 )) && [[ $1 == "-h" || $1 == "--help" ]]; then
+  echo "Usage: entropy-toggle-theme-sync"
+  exit 0
+fi
+
+if (( $# > 0 )); then
+  echo "Usage: entropy-toggle-theme-sync" >&2
+  exit 1
+fi
+
+entropy-toggle herdr-theme-sync
+
+if entropy-toggle-enabled herdr-theme-sync; then
+  entropy-notification-send -g 󰸌 "$(entropy-i18n themeSync.enabled)"
+else
+  entropy-notification-send -g 󰸌 "$(entropy-i18n themeSync.disabled)"
+fi

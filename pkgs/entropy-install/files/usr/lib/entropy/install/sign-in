@@ -1,0 +1,14 @@
+#!/bin/bash
+# Says who the login prompt signs in, and whether the computer signs them in by itself at start: sign-in NAME [auto]
+# Writes greetd's whole configuration. "entropy login" reads and changes the same file.
+set -eu
+id "$1" >/dev/null
+# The prompt and the session it starts are scripts the desktop's engine names; entropy-boot lays ours in their place.
+prompts=/usr/share/entropy/desktop/default/splash
+{ printf '# The login prompt. Change it with "entropy login".\n\n[terminal]\nvt = 1\ntext_mode = false\n'
+  [[ ! -f /etc/pam.d/entropy-login ]] || printf '\n[general]\nservice = "entropy-login"\n'
+  printf '\n[default_session]\ncommand = "%s/greeter %s"\nuser = "greeter"\n' "$prompts" "$1"
+  [[ ${2:-} != auto ]] || printf '\n[initial_session]\ncommand = "%s/login-session"\nuser = "%s"\n' "$prompts" "$1"
+} >/etc/greetd/config.toml.new
+chmod 644 /etc/greetd/config.toml.new
+mv -f /etc/greetd/config.toml.new /etc/greetd/config.toml

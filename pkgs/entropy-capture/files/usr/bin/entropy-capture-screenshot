@@ -1,0 +1,9 @@
+#!/usr/bin/entropy-capture
+# entropy:summary=Take a screenshot
+# entropy:group=capture
+# entropy:args=[smart|region|windows|fullscreen|scroll] [copy|save]
+# entropy:examples=entropy screenshot | entropy capture screenshot region
+# entropy:aliases=entropy screenshot
+
+# Entropy's own program does this (docs/capture.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-capture "$0" "$@"

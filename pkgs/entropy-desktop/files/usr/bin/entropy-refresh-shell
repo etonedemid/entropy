@@ -1,0 +1,11 @@
+#!/bin/bash
+
+# entropy:summary=Reset shell.json to Entropy defaults
+# entropy:examples=entropy refresh shell
+
+set -euo pipefail
+
+entropy-refresh-config entropy/shell.json
+entropy-bar defaults
+
+entropy-restart-shell

@@ -1,0 +1,21 @@
+# Author: etonedemid
+# The shell's look: the parts every surface is made of, and the surfaces drawn with them.
+pkgname=entropy-hud
+pkgver=1.0
+pkgrel=17
+pkgdesc="Entropy shell in the look of the start-up log"
+arch=(x86_64)
+license=(MIT)
+depends=(entropy-desktop entropy-core entropy-type entropy-feed)
+makedepends=(qt6-shadertools glslang qt6-declarative)
+options=(!debug)
+build() {
+  "$startdir/src/build.sh" "$srcdir/shaders"
+  CXXFLAGS="${CXXFLAGS//-march=native/-march=x86-64-v3} -O2 -fhardened -Wno-hardened" "$startdir/src/pictures/build.sh" "$srcdir/qml"
+}
+package() {
+  cp -a --no-preserve=ownership "$startdir/files/." "$pkgdir/"
+  install -Dm644 -t "$pkgdir/usr/share/entropy/desktop/shell/Hud/shaders" "$srcdir"/shaders/*.qsb
+  install -Dm755 -t "$pkgdir/usr/lib/qt6/qml/Entropy/Pictures" "$srcdir/qml/Entropy/Pictures/libentropy-pictures.so"
+  install -Dm644 -t "$pkgdir/usr/lib/qt6/qml/Entropy/Pictures" "$srcdir/qml/Entropy/Pictures/qmldir"
+}

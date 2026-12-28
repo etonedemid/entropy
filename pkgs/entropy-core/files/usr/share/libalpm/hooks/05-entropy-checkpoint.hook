@@ -1,0 +1,10 @@
+[Trigger]
+Operation = Upgrade
+Operation = Remove
+Type = Package
+Target = *
+
+[Action]
+Description = Marking a checkpoint of the system...
+When = PreTransaction
+Exec = /usr/lib/entropy/pacman-hook before

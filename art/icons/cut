@@ -1,0 +1,30 @@
+#!/usr/bin/env python3
+"""Makes the program icons for the bar, the menus and the start menu from icons24.txt: NAME.png, 24 by 24, white on nothing,
+and NAME.svg for other sizes. The shell gives them their color (qs.Hud MonoIcon).
+    art/icons/cut [--sheet FILE]        PKGS=FOLDER: into another copy of pkgs/"""
+import os, sys
+from PIL import Image, ImageDraw
+from pixels import Sheet, path
+
+here = os.path.dirname(os.path.realpath(__file__))
+out = os.path.join(os.environ.get("PKGS", os.path.join(here, "../../pkgs")), "entropy-shell/files/usr/share/entropy/icons/apps")
+N = 24
+icons = Sheet(N, os.path.join(here, "icons24.txt"))
+os.makedirs(out, exist_ok=True)
+for old in os.listdir(out):
+    if old[:-4] not in icons.names: os.unlink(os.path.join(out, old))
+for name in icons.names:
+    im = Image.new("RGBA", (N, N), (255, 255, 255, 0))
+    for p in icons[name]: im.putpixel(p, (255, 255, 255, 255))
+    im.save(os.path.join(out, name + ".png"), optimize=True)
+    with open(os.path.join(out, name + ".svg"), "w") as f:
+        f.write(f'<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><path fill="#ffffff" d="{path(icons[name])}"/></svg>\n')
+print(f"{len(icons.names)} icons")
+if "--sheet" in sys.argv:
+    K, C = 3, 20; W, H = N * K + 18, N * K + 20
+    sheet = Image.new("RGB", (C * W, -(-len(icons.names) // C) * H), (4, 2, 2)); d = ImageDraw.Draw(sheet)
+    for i, name in enumerate(icons.names):
+        x, y = i % C * W + 8, i // C * H + 4
+        for px, py in icons[name]: d.rectangle((x + px * K, y + py * K, x + px * K + K - 1, y + py * K + K - 1), fill=(255, 106, 96))
+        d.text((x, y + N * K + 2), name[:13], fill=(168, 60, 58))
+    sheet.save(sys.argv[sys.argv.index("--sheet") + 1])

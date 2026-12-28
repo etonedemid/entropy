@@ -1,0 +1,7 @@
+#!/usr/bin/entropy-moves
+# entropy:summary=Lock before suspend and wait for the session lock to become secure
+# entropy:group=system
+# entropy:hidden=true
+
+# Entropy's own program does this (docs/moves.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-moves "$0" "$@"

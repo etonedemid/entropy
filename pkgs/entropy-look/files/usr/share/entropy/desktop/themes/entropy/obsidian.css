@@ -1,0 +1,103 @@
+/* Entropy's colors for Obsidian */
+
+.theme-dark, .theme-light {
+  /* Core colors */
+  --background-primary: #040202;
+  --background-primary-alt: #040202;
+  --background-secondary: #040202;
+  --background-secondary-alt: #040202;
+  --text-normal: #ff6a60;
+
+  /* Selection colors */
+  --text-selection: #ffe8e0;
+
+  /* Border color */
+  --background-modifier-border: #c25a56;
+
+  /* Semantic heading colors */
+  --text-title-h1: #ff4848;
+  --text-title-h2: #8fb35a;
+  --text-title-h3: #e0a040;
+  --text-title-h4: #8296dc;
+  --text-title-h5: #d8609a;
+  --text-title-h6: #d8609a;
+
+  /* Links and accents */
+  --text-link: #8296dc;
+  --text-accent: #e01414;
+  --text-accent-hover: #e01414;
+  --interactive-accent: #e01414;
+  --interactive-accent-hover: #e01414;
+
+  /* Muted text */
+  --text-muted: color-mix(in srgb, #ff6a60 70%, transparent);
+  --text-faint: color-mix(in srgb, #ff6a60 55%, transparent);
+
+  /* Code */
+  --code-normal: #4fb8b0;
+
+  /* Errors and success */
+  --text-error: #ff4848;
+  --text-error-hover: #ff4848;
+  --text-success: #8fb35a;
+
+  /* Tags */
+  --tag-color: #4fb8b0;
+  --tag-background: #c25a56;
+
+  /* Graph */
+  --graph-line: #c25a56;
+  --graph-node: #e01414;
+  --graph-node-focused: #8296dc;
+  --graph-node-tag: #4fb8b0;
+  --graph-node-attachment: #8fb35a;
+}
+
+/* Headers */
+.cm-header-1, .markdown-rendered h1 { color: var(--text-title-h1); }
+.cm-header-2, .markdown-rendered h2 { color: var(--text-title-h2); }
+.cm-header-3, .markdown-rendered h3 { color: var(--text-title-h3); }
+.cm-header-4, .markdown-rendered h4 { color: var(--text-title-h4); }
+.cm-header-5, .markdown-rendered h5 { color: var(--text-title-h5); }
+.cm-header-6, .markdown-rendered h6 { color: var(--text-title-h6); }
+
+/* Code blocks */
+.markdown-rendered code {
+  color: #4fb8b0;
+}
+
+/* Syntax highlighting */
+.cm-s-obsidian span.cm-keyword { color: #ff4848; }
+.cm-s-obsidian span.cm-string { color: #8fb35a; }
+.cm-s-obsidian span.cm-number { color: #e0a040; }
+.cm-s-obsidian span.cm-comment { color: #c25a56; }
+.cm-s-obsidian span.cm-operator { color: #8296dc; }
+.cm-s-obsidian span.cm-def { color: #8296dc; }
+
+/* Links */
+.markdown-rendered a {
+  color: var(--text-link);
+}
+
+/* Blockquotes */
+.markdown-rendered blockquote {
+  border-left-color: #e01414;
+}
+
+/* Active elements */
+.workspace-leaf.mod-active .workspace-leaf-header-title {
+  color: var(--interactive-accent);
+}
+
+.nav-file-title.is-active {
+  color: var(--interactive-accent);
+}
+
+/* Search results */
+.search-result-file-title {
+  color: var(--interactive-accent);
+}
+
+/* Entropy: one font, square corners, no shadows. */
+body { --font-interface-theme: "Entropy Mono"; --font-text-theme: "Entropy Mono"; --font-monospace-theme: "Entropy Mono";
+  --radius-s: 0px; --radius-m: 0px; --radius-l: 0px; --radius-xl: 0px; --shadow-s: none; --shadow-l: none; --input-shadow: none; --input-shadow-hover: none; }

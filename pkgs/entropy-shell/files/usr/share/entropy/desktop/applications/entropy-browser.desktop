@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=Browser
+Comment=Open the default browser
+Exec=entropy-launch-browser %U
+Icon=entropy-browser
+Terminal=false
+Type=Application
+# Brave and Foot are in the list under their own names; this one is what other programs ask for.
+NoDisplay=true
+Categories=Network;WebBrowser;
+MimeType=x-scheme-handler/http;x-scheme-handler/https;

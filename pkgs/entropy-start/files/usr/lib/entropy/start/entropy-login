@@ -1,0 +1,12 @@
+#!/bin/bash
+# Author: etonedemid
+# The desktop's start without entropy-start, for when that program does not start at all (autostart.lua). The shell's watcher beside
+# this file is the way back of the same kind.
+dbus-update-activation-environment --systemd --all &
+if [[ ${1:-} != --late ]] || ! ENTROPY_SHELL_IPC_TIMEOUT=1s entropy-shell shell ping >/dev/null 2>&1; then setsid "${0%/*}/entropy-launch-shell" & fi
+[[ -e ~/.local/state/entropy/done/first-run-user ]] || "${0%/*}/first-login" &
+entropy-powerprofiles-init &
+entropy-hyprland-software-rendering &
+{ sleep 2; setsid uwsm-app -- entropy-hook post-boot; } &
+[[ ! -e ~/.local/state/entropy/moved/tell ]] || { sleep 5; /usr/lib/entropy/entropy-move-home --tell; } &
+wait

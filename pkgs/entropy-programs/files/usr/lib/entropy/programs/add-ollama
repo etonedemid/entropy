@@ -1,0 +1,9 @@
+#!/bin/bash
+# Ollama has one package for each kind of graphics card.
+if entropy-cmd-present nvidia-smi; then package=ollama-cuda
+elif entropy-cmd-present rocminfo; then package=ollama-rocm
+elif entropy-hw-aarch64-apple; then package=ollama-vulkan
+else package=ollama
+fi
+echo "Installing Ollama..."
+entropy-pkg-add-curated "$package"

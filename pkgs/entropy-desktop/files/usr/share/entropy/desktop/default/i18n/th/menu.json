@@ -1,0 +1,167 @@
+{
+  "root": {
+    "label": "ไป"
+  },
+  "look": {
+    "label": "ลักษณะ"
+  },
+  "look.theme": {
+    "label": "ธีม"
+  },
+  "look.wallpaper": {
+    "label": "พื้นหลัง"
+  },
+  "look.font": {
+    "label": "ฟอนต์"
+  },
+  "look.icons": {
+    "label": "ไอคอน"
+  },
+  "look.bar.clock": {
+    "label": "นาฬิกา"
+  },
+  "look.bar.clock.sunday-24h": {
+    "label": "อาทิตย์ 14:30"
+  },
+  "look.bar.clock.sunday-12h": {
+    "label": "อาทิตย์ 2:30 PM"
+  },
+  "look.bar.clock.sunday-seconds-24h": {
+    "label": "อาทิตย์ 14:30:05"
+  },
+  "look.bar.clock.sunday-seconds-12h": {
+    "label": "อาทิตย์ 2:30:05 PM"
+  },
+  "look.bar.clock.time-24h": {
+    "label": "14:30"
+  },
+  "look.bar.clock.time-12h": {
+    "label": "2:30 PM"
+  },
+  "look.bar.clock.date-24h": {
+    "label": "อา. 3 พ.ค. 14:30"
+  },
+  "look.bar.clock.date-12h": {
+    "label": "อา. 3 พ.ค. 2:30 PM"
+  },
+  "look.bar.clock.week": {
+    "label": "3 พ.ค. W18 2026"
+  },
+  "look.bar.clock.iso": {
+    "label": "2026-05-03 14:30"
+  },
+  "look.bar.clock.stacked-24h": {
+    "label": "14 — 30"
+  },
+  "look.bar.clock.stacked-12h": {
+    "label": "2 — 30 PM"
+  },
+  "look.bar.clock.stacked-date": {
+    "label": "03 พ.ค. W18 '26"
+  },
+  "look.bar.clock.stacked-time": {
+    "label": "14 30"
+  },
+  "look.windows": {
+    "label": "หน้าต่าง"
+  },
+  "look.windows.opaque": {
+    "label": "หน้าต่างทึบ"
+  },
+  "look.windows.transparent": {
+    "label": "หน้าต่างใส"
+  },
+  "look.windows.glassy": {
+    "label": "หน้าต่างกระจก"
+  },
+  "look.workspaces.windows": {
+    "label": "ลอย"
+  },
+  "look.workspaces.tiles": {
+    "label": "เรียงหน้าต่าง"
+  },
+  "look.workspaces.columns": {
+    "label": "เลื่อน"
+  },
+  "programs.browsers": {
+    "label": "เบราว์เซอร์"
+  },
+  "programs.editors": {
+    "label": "ตัวแก้ไข"
+  },
+  "programs.terminals": {
+    "label": "เทอร์มินัล"
+  },
+  "programs.games": {
+    "label": "เกม"
+  },
+  "programs.services": {
+    "label": "บริการ"
+  },
+  "programs.fonts": {
+    "label": "ฟอนต์"
+  },
+  "settings.network": {
+    "label": "เครือข่าย"
+  },
+  "settings.network.name": {
+    "label": "ชื่อโฮสต์"
+  },
+  "settings.input-methods": {
+    "label": "วิธีป้อนข้อมูล"
+  },
+  "settings.language": {
+    "label": "ภาษา"
+  },
+  "settings.region.timezone": {
+    "label": "เขตเวลา"
+  },
+  "settings.region.formats": {
+    "label": "รูปแบบ"
+  },
+  "settings.plugins": {
+    "label": "ปลั๊กอิน"
+  },
+  "settings.security": {
+    "label": "ความปลอดภัย"
+  },
+  "settings.git": {
+    "label": "Git"
+  },
+  "capture.screenshot": {
+    "label": "ภาพหน้าจอ"
+  },
+  "capture.record.silent": {
+    "label": "ไม่มีเสียง"
+  },
+  "capture.record.microphone": {
+    "label": "พร้อมเสียงเดสก์ท็อป + ไมโครโฟน"
+  },
+  "capture.record.camera": {
+    "label": "พร้อมเสียงเดสก์ท็อป + ไมโครโฟน + เว็บแคม"
+  },
+  "tools.emoji": {
+    "label": "อิโมจิ"
+  },
+  "tools.send.clipboard": {
+    "label": "คลิปบอร์ด"
+  },
+  "tools.send.file": {
+    "label": "ไฟล์"
+  },
+  "help.keys": {
+    "label": "ปุ่มลัด"
+  },
+  "help.about": {
+    "label": "เกี่ยวกับ"
+  },
+  "leave.lock": {
+    "label": "ล็อก"
+  },
+  "leave.hibernate": {
+    "label": "จำศีล"
+  },
+  "leave.screensaver": {
+    "label": "พักหน้าจอ"
+  }
+}

@@ -1,0 +1,17 @@
+# Author: etonedemid
+# The key that Entropy's releases are signed with, and the source of packages they come from. ./forge publish key  makes the key.
+pkgname=entropy-keyring
+pkgver=1
+pkgrel=1
+pkgdesc="Entropy's updates: the key they are signed with, and their place in pacman's settings"
+arch=(any)
+license=(MIT)
+depends=(bash pacman)
+install=entropy-keyring.install
+options=(!debug)
+package() {
+  cp -a --no-preserve=ownership "$startdir/files/." "$pkgdir/"
+  source /src/entropy.conf
+  sed "s|@UPDATES@|$OS_UPDATES|" "$startdir/updates.conf" | install -Dm644 /dev/stdin "$pkgdir/usr/share/entropy/updates.conf"
+  sed "s|@UPDATES@|$OS_UPDATES|" "$startdir/new-key.txt" | install -Dm644 /dev/stdin "$pkgdir/usr/share/doc/entropy-keyring/new-key.txt"
+}

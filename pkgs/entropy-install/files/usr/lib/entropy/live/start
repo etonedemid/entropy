@@ -1,0 +1,10 @@
+#!/bin/bash
+# The live system's account: made at each start, straight from an archive, so the installed system never holds it.
+set -u
+id entropy >/dev/null 2>&1 && exit 0
+tar --zstd -C /home -xpf /usr/lib/entropy/live/home.tar.zst & unpack=$!
+groups=$(for g in wheel video audio input render storage lp network; do getent group "$g" >/dev/null && printf '%s,' "$g"; done)
+useradd -M -u 1000 -s /usr/bin/bash -c "Entropy live" -G "${groups%,}" -p '' entropy
+wait "$unpack"
+printf 'entropy ALL=(ALL:ALL) NOPASSWD: ALL\n' >/etc/sudoers.d/live && chmod 440 /etc/sudoers.d/live
+/usr/lib/entropy/install/sign-in entropy auto

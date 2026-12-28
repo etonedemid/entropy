@@ -1,0 +1,25 @@
+# Author: etonedemid
+# Logo, theme, wallpapers, and the look of programs (docs/programs.md).
+pkgname=entropy-look
+pkgver=1.0
+pkgrel=10
+pkgdesc="Entropy look: logo, theme, wallpapers, GTK theme and Qt style, all original"
+arch=(x86_64)
+license=(MIT)
+depends=(entropy-desktop entropy-fonts capitaine-cursors qt6-base entropy-qtengine)
+backup=(etc/entropy/themes)
+options=(!debug)
+build() {
+  # The builder compiles for this computer's processor; the packages have to run on others. -fhardened: fortify, stack and
+  # control flow protection, position independence, full relro. Its warning goes: the builder sets some of these itself.
+  CFLAGS="${CFLAGS//-march=native/-march=x86-64-v3} -O2 -fhardened -Wno-hardened"
+  CXXFLAGS="${CXXFLAGS//-march=native/-march=x86-64-v3} -O2 -fhardened -Wno-hardened"
+  # The Makefile takes CXXFLAGS after its own.
+  CXXFLAGS="$CXXFLAGS -Werror" LDFLAGS="$LDFLAGS" make -C "$startdir/src/qtstyle" OUT="$srcdir"
+}
+package() {
+  cp -a --no-preserve=ownership "$startdir/files/." "$pkgdir/"
+  install -Dm755 "$srcdir/entropy.so" -t "$pkgdir/usr/lib/qt6/plugins/styles"
+  # The desktop colors a browser only when its policy folder exists.
+  install -d -m 755 "$pkgdir/etc/brave/policies/managed"
+}

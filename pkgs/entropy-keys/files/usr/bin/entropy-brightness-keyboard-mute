@@ -1,0 +1,6 @@
+#!/usr/bin/entropy-keys
+# entropy:summary=Set the mic-mute indicator LED on laptops that expose a platform::micmute LED node.
+# entropy:args=<on|off>
+
+# Entropy's own program does this (docs/keys.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-keys "$0" "$@"

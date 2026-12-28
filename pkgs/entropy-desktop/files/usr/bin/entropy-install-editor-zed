@@ -1,0 +1,10 @@
+#!/bin/bash
+
+# entropy:summary=Install Zed Editor
+
+set -e
+
+echo "Installing Zed Editor..."
+entropy-pkg-add zed
+
+setsid uwsm-app -- gtk-launch dev.zed.Zed >/dev/null 2>&1 &

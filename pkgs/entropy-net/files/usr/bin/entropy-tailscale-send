@@ -1,0 +1,7 @@
+#!/usr/bin/entropy-net
+# entropy:summary=Send files to a machine on your tailnet with Taildrop
+# entropy:args=<machine> [file...]
+# entropy:examples=entropy tailscale send laptop | entropy tailscale send laptop ~/Downloads/notes.pdf
+
+# Entropy's own program does this (docs/net.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-net "$0" "$@"

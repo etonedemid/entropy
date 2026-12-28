@@ -1,0 +1,6 @@
+#!/usr/bin/entropy-moves
+# entropy:summary=Display annotated Tmux keybindings using an interactive search menu.
+# entropy:args=[--print|-p] [--config <path>]
+
+# Entropy's own program does this (docs/moves.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-moves "$0" "$@"

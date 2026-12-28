@@ -1,0 +1,7 @@
+#!/usr/bin/entropy-net
+# entropy:summary=Save incoming Taildrop files and announce them
+# entropy:args=[--once] [directory]
+# entropy:examples=entropy tailscale receive | entropy tailscale receive --once ~/Desktop
+
+# Entropy's own program does this (docs/net.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-net "$0" "$@"

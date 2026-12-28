@@ -1,0 +1,7 @@
+#!/usr/bin/entropy-facts
+# entropy:summary=Turn on BlueZ device privacy so Bluetooth LE controllers keep their pairing
+# entropy:requires-sudo=true
+# entropy:hidden=true
+
+# Entropy's own program does this (docs/facts.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-facts "$0" "$@"

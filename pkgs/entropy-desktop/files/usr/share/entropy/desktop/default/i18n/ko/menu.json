@@ -1,0 +1,167 @@
+{
+  "root": {
+    "label": "이동"
+  },
+  "look": {
+    "label": "모양"
+  },
+  "look.theme": {
+    "label": "테마"
+  },
+  "look.wallpaper": {
+    "label": "배경"
+  },
+  "look.font": {
+    "label": "글꼴"
+  },
+  "look.icons": {
+    "label": "아이콘"
+  },
+  "look.bar.clock": {
+    "label": "시계"
+  },
+  "look.bar.clock.sunday-24h": {
+    "label": "일요일 14:30"
+  },
+  "look.bar.clock.sunday-12h": {
+    "label": "일요일 2:30 PM"
+  },
+  "look.bar.clock.sunday-seconds-24h": {
+    "label": "일요일 14:30:05"
+  },
+  "look.bar.clock.sunday-seconds-12h": {
+    "label": "일요일 2:30:05 PM"
+  },
+  "look.bar.clock.time-24h": {
+    "label": "14:30"
+  },
+  "look.bar.clock.time-12h": {
+    "label": "2:30 PM"
+  },
+  "look.bar.clock.date-24h": {
+    "label": "일 5월 3일 14:30"
+  },
+  "look.bar.clock.date-12h": {
+    "label": "일 5월 3일 2:30 PM"
+  },
+  "look.bar.clock.week": {
+    "label": "5월 3일 W18 2026"
+  },
+  "look.bar.clock.iso": {
+    "label": "2026-05-03 14:30"
+  },
+  "look.bar.clock.stacked-24h": {
+    "label": "14 — 30"
+  },
+  "look.bar.clock.stacked-12h": {
+    "label": "2 — 30 PM"
+  },
+  "look.bar.clock.stacked-date": {
+    "label": "03 5월 W18 '26"
+  },
+  "look.bar.clock.stacked-time": {
+    "label": "14 30"
+  },
+  "look.windows": {
+    "label": "창"
+  },
+  "look.windows.opaque": {
+    "label": "불투명 창"
+  },
+  "look.windows.transparent": {
+    "label": "투명 창"
+  },
+  "look.windows.glassy": {
+    "label": "유리 창"
+  },
+  "look.workspaces.windows": {
+    "label": "플로팅"
+  },
+  "look.workspaces.tiles": {
+    "label": "타일링"
+  },
+  "look.workspaces.columns": {
+    "label": "스크롤"
+  },
+  "programs.browsers": {
+    "label": "브라우저"
+  },
+  "programs.editors": {
+    "label": "편집기"
+  },
+  "programs.terminals": {
+    "label": "터미널"
+  },
+  "programs.games": {
+    "label": "게임"
+  },
+  "programs.services": {
+    "label": "서비스"
+  },
+  "programs.fonts": {
+    "label": "글꼴"
+  },
+  "settings.network": {
+    "label": "네트워크"
+  },
+  "settings.network.name": {
+    "label": "호스트명"
+  },
+  "settings.input-methods": {
+    "label": "입력 방식"
+  },
+  "settings.language": {
+    "label": "언어"
+  },
+  "settings.region.timezone": {
+    "label": "시간대"
+  },
+  "settings.region.formats": {
+    "label": "형식"
+  },
+  "settings.plugins": {
+    "label": "플러그인"
+  },
+  "settings.security": {
+    "label": "보안"
+  },
+  "settings.git": {
+    "label": "Git"
+  },
+  "capture.screenshot": {
+    "label": "스크린샷"
+  },
+  "capture.record.silent": {
+    "label": "소리 없음"
+  },
+  "capture.record.microphone": {
+    "label": "데스크톱 + 마이크 소리 포함"
+  },
+  "capture.record.camera": {
+    "label": "데스크톱 + 마이크 소리 + 웹캠 포함"
+  },
+  "tools.emoji": {
+    "label": "이모지"
+  },
+  "tools.send.clipboard": {
+    "label": "클립보드"
+  },
+  "tools.send.file": {
+    "label": "파일"
+  },
+  "help.keys": {
+    "label": "단축키"
+  },
+  "help.about": {
+    "label": "정보"
+  },
+  "leave.lock": {
+    "label": "잠금"
+  },
+  "leave.hibernate": {
+    "label": "최대 절전"
+  },
+  "leave.screensaver": {
+    "label": "화면 보호기"
+  }
+}

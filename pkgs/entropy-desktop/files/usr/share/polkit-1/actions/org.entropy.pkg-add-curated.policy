@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<!--
+  One action per app Entropy curates: the coding agents, gh, and the AI desktop apps, as
+  far as CachyOS or Arch sign them. entropy-pkg-add-curated runs itself through pkexec
+  with one package, and pkexec picks the action whose exec.path and exec.argv1
+  match. The active local session installs without a password; anywhere else,
+  the dialog names the app, or sudo asks when there is a terminal, as over SSH.
+  entropy-pkg-add-curated also asks polkit about an action by its id, which is
+  the package name with underscores for dashes. These actions are also the list
+  of what the helper installs as root: one not named here, it refuses.
+-->
+<policyconfig>
+  <vendor>Entropy</vendor>
+  <action id="org.entropy.pkg-add-curated.claude_code">
+    <description>Install Claude Code</description>
+    <message>Authorize to install Claude Code</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/entropy-pkg-add-curated</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">claude-code</annotate>
+  </action>
+  <action id="org.entropy.pkg-add-curated.openai_codex">
+    <description>Install Codex</description>
+    <message>Authorize to install Codex</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/entropy-pkg-add-curated</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">openai-codex</annotate>
+  </action>
+  <action id="org.entropy.pkg-add-curated.opencode">
+    <description>Install OpenCode</description>
+    <message>Authorize to install OpenCode</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/entropy-pkg-add-curated</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">opencode</annotate>
+  </action>
+  <action id="org.entropy.pkg-add-curated.github_copilot_cli">
+    <description>Install GitHub Copilot</description>
+    <message>Authorize to install GitHub Copilot</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/entropy-pkg-add-curated</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">github-copilot-cli</annotate>
+  </action>
+  <action id="org.entropy.pkg-add-curated.antigravity_cli">
+    <description>Install Antigravity CLI</description>
+    <message>Authorize to install Antigravity CLI</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/entropy-pkg-add-curated</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">antigravity-cli</annotate>
+  </action>
+  <action id="org.entropy.pkg-add-curated.qwen_code">
+    <description>Install Qwen Code</description>
+    <message>Authorize to install Qwen Code</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/entropy-pkg-add-curated</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">qwen-code</annotate>
+  </action>
+  <action id="org.entropy.pkg-add-curated.github_cli">
+    <description>Install the GitHub CLI</description>
+    <message>Authorize to install the GitHub CLI</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/entropy-pkg-add-curated</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">github-cli</annotate>
+  </action>
+  <action id="org.entropy.pkg-add-curated.claude_desktop">
+    <description>Install Claude Desktop</description>
+    <message>Authorize to install Claude Desktop</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/entropy-pkg-add-curated</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">claude-desktop</annotate>
+  </action>
+  <action id="org.entropy.pkg-add-curated.opencode_desktop">
+    <description>Install OpenCode Desktop</description>
+    <message>Authorize to install OpenCode Desktop</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/entropy-pkg-add-curated</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">opencode-desktop</annotate>
+  </action>
+  <action id="org.entropy.pkg-add-curated.antigravity">
+    <description>Install Antigravity Desktop</description>
+    <message>Authorize to install Antigravity Desktop</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/entropy-pkg-add-curated</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">antigravity</annotate>
+  </action>
+</policyconfig>

@@ -1,0 +1,6 @@
+#!/usr/bin/entropy-start
+# entropy:summary=Display a "Done!" or "Failed!" message and wait for user to press any key.
+# entropy:args=[exit-code]
+
+# Entropy's own program does this (docs/start.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-start "$0" "$@"

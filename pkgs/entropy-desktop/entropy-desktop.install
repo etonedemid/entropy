@@ -1,0 +1,52 @@
+# The lock and the mark are shared with entropy-sudo-passwordless. The mark stays while the package goes, so that nobody gets
+# sudo without a password after the rule that takes it back at the next start is gone. A finished install clears it.
+_no_free_sudo() (
+  local lock rule
+  unset GLOBIGNORE; set +f; shopt -u failglob
+  for rule in /run /run/lock; do
+    [[ -d $rule && ! -L $rule && $(/usr/bin/stat -Lc %u "$rule") == 0 ]] && ! (( 8#$(/usr/bin/stat -Lc %a "$rule") & 022 )) || return 1
+  done
+  umask 077
+  [[ $1 == removed ]] || : >/run/entropy-sudo-passwordless-package-removing || return 1
+  exec {lock}>/run/lock/entropy-sudo-passwordless.lock || return 1
+  /usr/bin/flock -x -w 60 "$lock" || return 1       # a stuck holder must not hold up pacman
+  /usr/bin/rm -f -- /etc/sudoers.d/99-{entropy,omarchy}-nopasswd-* || return 1
+  [[ $1 == installed ]] || return 0
+  for rule in /etc/sudoers.d/99-entropy-nopasswd-*; do [[ ! -e $rule && ! -L $rule ]] || return 1; done
+  [[ -f /etc/tmpfiles.d/entropy-nopasswd-sudo.conf ]] || return 1
+  # The package this one takes the place of leaves its own mark behind.
+  /usr/bin/rm -f -- /run/{entropy,omarchy}-sudo-passwordless-package-removing
+)
+
+# Files of other packages that the desktop needs otherwise. As before, an update writes them anew.
+_other_packages_files() {
+  local from=/usr/share/entropy/desktop/etc-overrides bad=0
+  install -d /etc/plymouth /etc/security /etc/skel
+  install -m644 "$from/security-faillock.conf" /etc/security/faillock.conf &&
+    install -m644 "$from/nsswitch.conf" /etc/nsswitch.conf &&
+    install -m644 "$from/plymouth-plymouthd.conf" /etc/plymouth/plymouthd.conf &&
+    install -m644 "$from/dot.bashrc" /etc/skel/.bashrc || bad=1
+  # Printing is not on every computer; its files are changed only where they are.
+  [[ ! -f /etc/cups/cups-files.conf ]] || { systemd-sysusers cups.conf entropy-cups-browsed.conf && install -m640 -g cups "$from/cups-cups-files.conf" /etc/cups/cups-files.conf; } || bad=1
+  [[ ! -f /etc/cups/cups-browsed.conf ]] || install -m644 "$from/cups-cups-browsed.conf" /etc/cups/cups-browsed.conf || bad=1
+  # A power cut leaves a file that was written just now empty.
+  sync -f /etc
+  return $bad
+}
+
+pre_remove() { _no_free_sudo begin || { echo "entropy: the rules for sudo without a password could not be taken back; look at /etc/sudoers.d" >&2; return 1; }; }
+pre_upgrade() { pre_remove; }
+post_upgrade() {
+  local bad=0
+  _no_free_sudo installed || { echo "entropy: sudo without a password stays off until this package installs cleanly" >&2; bad=1; }
+  _other_packages_files || bad=1
+  return $bad
+}
+post_install() {
+  local bad=0
+  post_upgrade || bad=1
+  # In the place of the packages from before: the login screen's settings get our names. The rest follows when all packages are there.
+  /usr/bin/bash -c '. /usr/lib/entropy/change-over; change_over begin' || { echo "entropy: some settings in /etc still have their names from before; look at /etc/greetd/config.toml before you restart" >&2; bad=1; }
+  return $bad
+}
+post_remove() { /usr/bin/rm -f /etc/tmpfiles.d/entropy-{old-names,bridge}.conf; _no_free_sudo removed || { echo "entropy: rules for sudo without a password are left; look at /etc/sudoers.d" >&2; return 1; }; }

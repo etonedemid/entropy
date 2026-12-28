@@ -1,0 +1,6 @@
+#!/usr/bin/entropy-session
+# entropy:summary=Watch Hyprland monitor events and reconcile clamshell display state
+# entropy:hidden=true
+
+# Entropy's own program does this (docs/session.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-session "$0" "$@"

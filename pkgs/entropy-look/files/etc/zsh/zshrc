@@ -1,0 +1,5 @@
+# The prompt of this system, before ~/.zshrc: a prompt set there comes first.
+setopt prompt_subst
+_entropy_branch() { local b; b=$(command git branch --show-current 2>/dev/null); [[ -n $b ]] && print -rn -- "%F{8}${b//\%/%%} " }
+PROMPT='%(?..%F{9}[FAILED] %?%f
+)%F{1}$ %3~ $(_entropy_branch)%f'

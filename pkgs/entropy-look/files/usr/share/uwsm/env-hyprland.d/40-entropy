@@ -1,0 +1,2 @@
+# How programs look in this session, without a word in the home: docs/programs.md.
+export DCONF_PROFILE=entropy

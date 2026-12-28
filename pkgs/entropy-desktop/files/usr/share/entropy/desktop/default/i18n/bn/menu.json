@@ -1,0 +1,167 @@
+{
+  "root": {
+    "label": "যান"
+  },
+  "look": {
+    "label": "চেহারা"
+  },
+  "look.theme": {
+    "label": "থিম"
+  },
+  "look.wallpaper": {
+    "label": "পটভূমি"
+  },
+  "look.font": {
+    "label": "ফন্ট"
+  },
+  "look.icons": {
+    "label": "আইকন"
+  },
+  "look.bar.clock": {
+    "label": "ঘড়ি"
+  },
+  "look.bar.clock.sunday-24h": {
+    "label": "রবিবার 14:30"
+  },
+  "look.bar.clock.sunday-12h": {
+    "label": "রবিবার 2:30 PM"
+  },
+  "look.bar.clock.sunday-seconds-24h": {
+    "label": "রবিবার 14:30:05"
+  },
+  "look.bar.clock.sunday-seconds-12h": {
+    "label": "রবিবার 2:30:05 PM"
+  },
+  "look.bar.clock.time-24h": {
+    "label": "14:30"
+  },
+  "look.bar.clock.time-12h": {
+    "label": "2:30 PM"
+  },
+  "look.bar.clock.date-24h": {
+    "label": "রবি 3 মে 14:30"
+  },
+  "look.bar.clock.date-12h": {
+    "label": "রবি 3 মে 2:30 PM"
+  },
+  "look.bar.clock.week": {
+    "label": "3 মে W18 2026"
+  },
+  "look.bar.clock.iso": {
+    "label": "2026-05-03 14:30"
+  },
+  "look.bar.clock.stacked-24h": {
+    "label": "14 — 30"
+  },
+  "look.bar.clock.stacked-12h": {
+    "label": "2 — 30 PM"
+  },
+  "look.bar.clock.stacked-date": {
+    "label": "03 মে W18 '26"
+  },
+  "look.bar.clock.stacked-time": {
+    "label": "14 30"
+  },
+  "look.windows": {
+    "label": "উইন্ডো"
+  },
+  "look.windows.opaque": {
+    "label": "অস্বচ্ছ উইন্ডো"
+  },
+  "look.windows.transparent": {
+    "label": "স্বচ্ছ উইন্ডো"
+  },
+  "look.windows.glassy": {
+    "label": "কাচের মতো উইন্ডো"
+  },
+  "look.workspaces.windows": {
+    "label": "ভাসমান"
+  },
+  "look.workspaces.tiles": {
+    "label": "টাইলিং"
+  },
+  "look.workspaces.columns": {
+    "label": "স্ক্রলিং"
+  },
+  "programs.browsers": {
+    "label": "ব্রাউজার"
+  },
+  "programs.editors": {
+    "label": "এডিটর"
+  },
+  "programs.terminals": {
+    "label": "টার্মিনাল"
+  },
+  "programs.games": {
+    "label": "গেমিং"
+  },
+  "programs.services": {
+    "label": "সার্ভিস"
+  },
+  "programs.fonts": {
+    "label": "ফন্ট"
+  },
+  "settings.network": {
+    "label": "নেটওয়ার্ক"
+  },
+  "settings.network.name": {
+    "label": "হোস্টনেম"
+  },
+  "settings.input-methods": {
+    "label": "ইনপুট পদ্ধতি"
+  },
+  "settings.language": {
+    "label": "ভাষা"
+  },
+  "settings.region.timezone": {
+    "label": "সময় অঞ্চল"
+  },
+  "settings.region.formats": {
+    "label": "বিন্যাস"
+  },
+  "settings.plugins": {
+    "label": "প্লাগইন"
+  },
+  "settings.security": {
+    "label": "নিরাপত্তা"
+  },
+  "settings.git": {
+    "label": "Git"
+  },
+  "capture.screenshot": {
+    "label": "স্ক্রিনশট"
+  },
+  "capture.record.silent": {
+    "label": "অডিও ছাড়া"
+  },
+  "capture.record.microphone": {
+    "label": "ডেস্কটপ + মাইক্রোফোন অডিওসহ"
+  },
+  "capture.record.camera": {
+    "label": "ডেস্কটপ + মাইক্রোফোন অডিও + ওয়েবক্যামসহ"
+  },
+  "tools.emoji": {
+    "label": "ইমোজি"
+  },
+  "tools.send.clipboard": {
+    "label": "ক্লিপবোর্ড"
+  },
+  "tools.send.file": {
+    "label": "ফাইল"
+  },
+  "help.keys": {
+    "label": "কিবাইন্ডিং"
+  },
+  "help.about": {
+    "label": "সম্পর্কে"
+  },
+  "leave.lock": {
+    "label": "লক"
+  },
+  "leave.hibernate": {
+    "label": "হাইবারনেট"
+  },
+  "leave.screensaver": {
+    "label": "স্ক্রিনসেভার"
+  }
+}

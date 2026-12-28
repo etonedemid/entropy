@@ -1,0 +1,7 @@
+#!/usr/bin/entropy-picks
+# entropy:summary=Draw a theme background from its colors and the Entropy mark
+# entropy:args=<theme-dir>
+# entropy:hidden=true
+
+# Entropy's own program does this (docs/picks.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-picks "$0" "$@"

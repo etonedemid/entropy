@@ -1,0 +1,1 @@
+entropy-settings.svg.tpl

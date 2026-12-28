@@ -1,0 +1,6 @@
+#!/usr/bin/entropy-facts
+# entropy:summary=List the user-installed themes that came from a git clone
+# entropy:examples=entropy theme extras
+
+# Entropy's own program does this (docs/facts.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-facts "$0" "$@"

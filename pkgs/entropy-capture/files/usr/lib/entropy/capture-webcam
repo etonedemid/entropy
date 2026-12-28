@@ -1,0 +1,38 @@
+#!/bin/bash
+# Author: etonedemid
+# The camera's window in a film of the screen: the lines for it from entropy-capture-screenrecording. entropy-capture starts this,
+# and it does not stay.
+#   capture-webcam start TARGET SIZE [DEVICE]
+#   capture-webcam stop
+region=${XDG_RUNTIME_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/entropy}/entropy-screenrecord-region
+stop() { pkill -u "$UID" -f -- '-window_title WebcamOverlay'; rm -f -- "$region"; }
+
+case ${1:-} in
+start)
+  target=${2:-} size=${3:-medium} device=${4:-}
+  [[ $size =~ ^(small|medium|large)$ ]] || exit 1
+  stop
+  if [[ -z $device ]]; then
+    device=$(entropy-capture-webcam-list | sed -n '1s/[[:space:]].*//p')
+    [[ -n $device ]] || { entropy-notification-send -u critical -t 3000 "$(entropy-i18n capture.noWebcam)"; exit 1; }
+  fi
+  options=(-framerate 30) formats=$(v4l2-ctl --list-formats-ext -d "$device" 2>/dev/null)
+  for resolution in 640x360 1280x720 1920x1080; do
+    [[ $formats != *"$resolution"* ]] || { options=(-video_size "$resolution" "${options[@]}"); break; }
+  done
+  # The window rules match on the app id, which SDL takes from the environment.
+  SDL_VIDEO_WAYLAND_WMCLASS="WebcamOverlay-$size" SDL_APP_ID="WebcamOverlay-$size" setsid \
+    ffplay -f v4l2 "${options[@]}" -i "$device" -fflags nobuffer -flags low_delay -framedrop -sync ext \
+    -vf 'crop=ih*8/9:ih' -window_title WebcamOverlay -noborder -an -loglevel quiet &>/dev/null </dev/null &
+  # It has to stand in its corner before the recorder starts, or the film shows it sliding there.
+  for ((i = 0; i < 40; i++)); do
+    ! hyprctl clients -j | jq -e 'any(.[]; .title == "WebcamOverlay")' >/dev/null 2>&1 || break
+    sleep 0.05
+  done
+  [[ $target != region:* ]] || echo "${target#region:}" >"$region"
+  entropy-capture-webcam-resize "$size"
+  sleep 0.6 ;;
+stop) stop ;;
+*) echo "capture-webcam start TARGET SIZE [DEVICE] | stop" >&2; exit 2 ;;
+esac
+exit 0

@@ -1,0 +1,7 @@
+#!/usr/bin/entropy-theme
+# entropy:summary=Set the current background image or video
+# entropy:args=<path-to-media>
+# entropy:examples=entropy theme bg set ~/Pictures/background.png
+
+# Entropy's own program does this (docs/theme.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-theme "$0" "$@"

@@ -1,0 +1,7 @@
+#!/usr/bin/entropy-settings
+# entropy:summary=Show or set how see-through windows are: opaque, transparent, or glassy
+# entropy:args=[opaque|transparent|glassy]
+# entropy:examples=entropy hyprland window transparency | entropy hyprland window transparency glassy
+
+# Entropy's own program does this (docs/settings.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-settings "$0" "$@"

@@ -1,0 +1,7 @@
+#!/usr/bin/entropy-picks
+# entropy:summary=Pick files with the desktop file chooser
+# entropy:args=[--title <title>] [--multiple] [--directory] [--extensions "<ext ext...>"]
+# entropy:examples=entropy file select --title "Send with Tailscale" --multiple | entropy file select --title "Pick image" --extensions "png svg" | entropy file select --title "Share folder" --directory
+
+# Entropy's own program does this (docs/picks.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-picks "$0" "$@"

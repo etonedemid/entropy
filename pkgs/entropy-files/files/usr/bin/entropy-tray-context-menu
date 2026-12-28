@@ -1,0 +1,8 @@
+#!/usr/bin/entropy-files
+# entropy:summary=Open a tray item's own context menu at the pointer
+# entropy:args=<item-id>
+# entropy:examples=entropy tray context menu wine-0x200d4-0
+# entropy:hidden=true
+
+# Entropy's own program does this (docs/files.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-files "$0" "$@"

@@ -1,0 +1,13 @@
+[Unit]
+Description=Finish an update that was cut off
+ConditionPathExists=/var/lib/entropy/changing
+DefaultDependencies=no
+# What the next start takes away goes first: the settings make a new list of it.
+After=local-fs.target systemd-tmpfiles-setup.service
+Before=sysinit.target systemd-user-sessions.service shutdown.target
+Conflicts=shutdown.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/bash -c '. /usr/lib/entropy/change-over; change_over start'
+TimeoutStartSec=30

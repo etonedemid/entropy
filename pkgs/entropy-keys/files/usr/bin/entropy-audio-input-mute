@@ -1,0 +1,5 @@
+#!/usr/bin/entropy-keys
+# entropy:summary=Toggle microphone mute. Drives the hardware mic-mute LED on laptops that expose one.
+
+# Entropy's own program does this (docs/keys.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-keys "$0" "$@"

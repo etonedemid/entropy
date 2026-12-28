@@ -1,0 +1,9 @@
+[Unit]
+Description=Package keys, soon after the first start
+# The same two as in the service: without them here it never gets as far as that one's.
+ConditionPathExists=|!/etc/pacman.d/gnupg/trustdb.gpg
+ConditionPathExists=|/etc/pacman.d/entropy-keys-unfinished
+
+[Timer]
+OnActiveSec=8s
+AccuracySec=2s

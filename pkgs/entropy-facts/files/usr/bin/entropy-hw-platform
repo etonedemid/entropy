@@ -1,0 +1,6 @@
+#!/usr/bin/entropy-facts
+# entropy:summary=Print the hardware platform: x86, aarch64, aarch64-apple, aarch64-qualcomm, aarch64-n1x or aarch64-gb10.
+
+# Entropy's own program does this (docs/facts.md). The line below is for those who start this file with bash.
+[[ $- == *p* ]] || { echo "Refusing an unsafe Bash startup." >&2; exit 126; }
+exec /usr/bin/entropy-facts "$0" "$@"

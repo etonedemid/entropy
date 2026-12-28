@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=Grok Build
+Comment=Start Grok Build in a terminal
+Exec=entropy-agent --agent grok --app-id=org.entropy.grok
+Icon=entropy-agent-grok
+X-Entropy-Titlebar-Icon=entropy-agent-grok-logo
+StartupWMClass=org.entropy.grok
+Terminal=false
+Type=Application
+Categories=Development;
+X-Entropy-Dock-Click=new

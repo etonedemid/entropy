@@ -1,0 +1,35 @@
+# Entropy: near-black and blood red.
+mode = "dark"
+
+accent = "#e01414"
+selection = "#3a0f12"
+muted = "#6e3a3c"
+
+background = "#0d0607"
+dark_background = "#080404"
+darker_background = "#040202"
+lighter_background = "#1c0b0d"
+
+foreground = "#e8d8d8"
+dark_foreground = "#8e6c6e"
+light_foreground = "#f2e6e6"
+bright_foreground = "#ffffff"
+
+red = "#d92323"
+yellow = "#e0a040"
+orange = "#e8602c"
+green = "#8fb35a"
+cyan = "#4fb8b0"
+blue = "#7085c8"
+magenta = "#c8508a"
+brown = "#7a3320"
+
+bright_red = "#ff4848"
+bright_yellow = "#ffc966"
+bright_green = "#b2dc7c"
+bright_cyan = "#80e6dc"
+bright_blue = "#98aaf0"
+bright_magenta = "#ec70aa"
+
+splash_accent = "#cc0000"
+splash_foreground = "#e8d8d8"

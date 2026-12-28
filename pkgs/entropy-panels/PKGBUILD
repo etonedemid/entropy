@@ -1,0 +1,25 @@
+# Author: etonedemid
+# What the panels for screens, power and sound ask and do, in one program in place of 25 scripts (docs/panels.md).
+pkgname=entropy-panels
+pkgver=1.0
+pkgrel=5
+pkgdesc="Entropy panels: one program for screens, power, sound devices, reminders and the list of keys"
+arch=(x86_64)
+license=(MIT)
+# entropy-keys brings the notices, the on-screen display and the brightness.
+depends=(glibc bash entropy-theme entropy-keys libpulse wireplumber upower lua libxkbcommon fontconfig)
+optdepends=('power-profiles-daemon: power profiles' 'ddcutil: the brightness of monitors on a cable')
+options=(!debug)
+build() {
+  # As entropy-keys: hardened and static, because keys and panels start it.
+  CXXFLAGS="${CXXFLAGS//-march=native/-march=x86-64-v3} -O2 -fhardened -Wno-hardened"
+  cd "$startdir/src"
+  local lib=/src/pkgs/lib; [[ -d $lib ]] || lib=$startdir/../lib
+  g++ $CXXFLAGS -std=c++23 -Wall -Wextra -Wconversion -Wshadow -Wnon-virtual-dtor -Werror -I"$lib" -static-pie -o entropy-panels *.cpp $LDFLAGS
+}
+package() {
+  cp -a --no-preserve=ownership "$startdir/files/." "$pkgdir/"
+  install -Dm755 -t "$pkgdir/usr/lib/entropy" "$startdir/src/entropy-panels"
+  mkdir -p "$pkgdir/usr/bin"
+  ln -s ../lib/entropy/entropy-panels "$pkgdir/usr/bin/entropy-panels"
+}

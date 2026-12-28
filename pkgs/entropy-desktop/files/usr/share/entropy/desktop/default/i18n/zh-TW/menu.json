@@ -1,0 +1,167 @@
+{
+  "root": {
+    "label": "前往"
+  },
+  "look": {
+    "label": "外觀"
+  },
+  "look.theme": {
+    "label": "主題"
+  },
+  "look.wallpaper": {
+    "label": "背景"
+  },
+  "look.font": {
+    "label": "字型"
+  },
+  "look.icons": {
+    "label": "圖示"
+  },
+  "look.bar.clock": {
+    "label": "時鐘"
+  },
+  "look.bar.clock.sunday-24h": {
+    "label": "星期日 14:30"
+  },
+  "look.bar.clock.sunday-12h": {
+    "label": "星期日 2:30 PM"
+  },
+  "look.bar.clock.sunday-seconds-24h": {
+    "label": "星期日 14:30:05"
+  },
+  "look.bar.clock.sunday-seconds-12h": {
+    "label": "星期日 2:30:05 PM"
+  },
+  "look.bar.clock.time-24h": {
+    "label": "14:30"
+  },
+  "look.bar.clock.time-12h": {
+    "label": "2:30 PM"
+  },
+  "look.bar.clock.date-24h": {
+    "label": "週日 3 5月 14:30"
+  },
+  "look.bar.clock.date-12h": {
+    "label": "週日 3 5月 2:30 PM"
+  },
+  "look.bar.clock.week": {
+    "label": "3 5月 W18 2026"
+  },
+  "look.bar.clock.iso": {
+    "label": "2026-05-03 14:30"
+  },
+  "look.bar.clock.stacked-24h": {
+    "label": "14 — 30"
+  },
+  "look.bar.clock.stacked-12h": {
+    "label": "2 — 30 PM"
+  },
+  "look.bar.clock.stacked-date": {
+    "label": "03 5月 W18 '26"
+  },
+  "look.bar.clock.stacked-time": {
+    "label": "14 30"
+  },
+  "look.windows": {
+    "label": "視窗"
+  },
+  "look.windows.opaque": {
+    "label": "不透明視窗"
+  },
+  "look.windows.transparent": {
+    "label": "透明視窗"
+  },
+  "look.windows.glassy": {
+    "label": "玻璃視窗"
+  },
+  "look.workspaces.windows": {
+    "label": "浮動"
+  },
+  "look.workspaces.tiles": {
+    "label": "平鋪"
+  },
+  "look.workspaces.columns": {
+    "label": "捲動"
+  },
+  "programs.browsers": {
+    "label": "瀏覽器"
+  },
+  "programs.editors": {
+    "label": "編輯器"
+  },
+  "programs.terminals": {
+    "label": "終端機"
+  },
+  "programs.games": {
+    "label": "遊戲"
+  },
+  "programs.services": {
+    "label": "服務"
+  },
+  "programs.fonts": {
+    "label": "字型"
+  },
+  "settings.network": {
+    "label": "網路"
+  },
+  "settings.network.name": {
+    "label": "主機名稱"
+  },
+  "settings.input-methods": {
+    "label": "輸入法"
+  },
+  "settings.language": {
+    "label": "語言"
+  },
+  "settings.region.timezone": {
+    "label": "時區"
+  },
+  "settings.region.formats": {
+    "label": "格式"
+  },
+  "settings.plugins": {
+    "label": "外掛"
+  },
+  "settings.security": {
+    "label": "安全性"
+  },
+  "settings.git": {
+    "label": "Git"
+  },
+  "capture.screenshot": {
+    "label": "螢幕截圖"
+  },
+  "capture.record.silent": {
+    "label": "無音訊"
+  },
+  "capture.record.microphone": {
+    "label": "含桌面＋麥克風音訊"
+  },
+  "capture.record.camera": {
+    "label": "含桌面＋麥克風音訊＋網路攝影機"
+  },
+  "tools.emoji": {
+    "label": "表情符號"
+  },
+  "tools.send.clipboard": {
+    "label": "剪貼簿"
+  },
+  "tools.send.file": {
+    "label": "檔案"
+  },
+  "help.keys": {
+    "label": "快捷鍵"
+  },
+  "help.about": {
+    "label": "關於"
+  },
+  "leave.lock": {
+    "label": "鎖定"
+  },
+  "leave.hibernate": {
+    "label": "休眠"
+  },
+  "leave.screensaver": {
+    "label": "螢幕保護程式"
+  }
+}

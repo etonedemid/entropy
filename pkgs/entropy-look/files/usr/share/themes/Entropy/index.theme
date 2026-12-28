@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=Entropy
+Comment=The start-up log, for GTK programs
+
+[X-GNOME-Metatheme]
+GtkTheme=Entropy
+IconTheme=Entropy
+CursorTheme=Entropy

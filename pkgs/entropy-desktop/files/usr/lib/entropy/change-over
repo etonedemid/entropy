@@ -1,0 +1,243 @@
+# Author: etonedemid
+# When entropy-desktop takes the place of the two packages from before: what lies in /etc and /var under their names and belongs to no
+# package gets ours, and back. Two source this file: the package's own scriptlet, for `entropy update`, and lib/here.sh, whose
+# ./forge here --back takes it back. Everything here can be done twice. HERE_ROOT is the system, empty for this one.
+
+other_names() {  # TO: the text on stdin with those names
+  if [[ $1 == entropy ]]; then sed -E 's|/usr/share/omarchy/|/usr/share/entropy/desktop/|g; s|\bomarchy-(system-)?login\b|entropy-\1login|g; s|^# Omarchy: |# Entropy: |'
+  else sed -E 's|/usr/share/entropy/desktop/|/usr/share/omarchy/|g; s|\bentropy-(system-)?login\b|omarchy-\1login|g; s|^# Entropy: |# Omarchy: |'; fi
+}
+# FILE as it says on stdin, with the mode and owner of LIKE. It is on the disk before it has the name. A link stays one: what it leads
+# to is written.
+put_like() { local to; to=$(behind "$1"); cp -aL --remove-destination "$2" "$to.new" && cat >"$to.new" && sync "$to.new" && mv "$to.new" "$to"; }
+behind() { if [[ -L $1 && -f $1 ]]; then readlink -f "$1"; else printf '%s\n' "$1"; fi; }
+
+# The login screen's settings name a pam service and a program of the desktop.
+greeter_names() {  # TO
+  local conf=$HERE_ROOT/etc/greetd/config.toml
+  [[ -f $conf ]] || return 0
+  other_names "$1" <"$conf" | cmp -s - "$conf" || other_names "$1" <"$conf" | put_like "$conf" "$conf"
+}
+
+# The links of units that are switched on, as they are: LINK TARGET.
+unit_links() { find "$HERE_ROOT/etc"/systemd/{system,user} -type l \( -path '*.wants/*' -o -path '*.requires/*' \) -name "$1-*" -printf '%p\t%l\n' 2>/dev/null | cut -c$((${#HERE_ROOT} + 1))- || true; }
+
+# Taken back and here again, or the other way round, before a restart: what the next start was to take away is wanted after all.
+wanted_again() { rm -f "$HERE_ROOT"/etc/tmpfiles.d/entropy-{old-names,bridge}.conf{,.new,.files,.kept}; rm -rf "$HERE_ROOT/usr/lib/entropy/before"; }
+
+# What somebody laid over a unit or a setting of the desktop by its name: a mask, a folder with additions, a file that takes its place. It
+# gets the name that the one below has now. Files of packages stay, and so does what is about something that is gone.
+laid_over() {  # TO
+  local e=$HERE_ROOT/etc from=omarchy to=$1 f n below
+  [[ $to == entropy ]] || from=entropy
+  while IFS= read -r f; do
+    n=${f//$from/$to} below=${n%.d}
+    [[ -e $HERE_ROOT/usr/lib/$below || -e $HERE_ROOT/usr/lib/$n || -e $HERE_ROOT/usr/share/libalpm/${n#pacman.d/} || ( $n == *.d && -e $e/$below ) ]] || continue
+    ! grep -qsxF "etc/$f" "$HERE_ROOT"/var/lib/pacman/local/*/files && ! grep -qsxF "etc/$f/" "$HERE_ROOT"/var/lib/pacman/local/*/files || continue
+    if [[ ! -e $e/$n && ! -L $e/$n ]]; then mkdir -p "$e/${n%/*}"; mv -T "$e/$f" "$e/$n"
+    elif [[ -d $e/$f && ! -L $e/$f && -d $e/$n ]]; then find "$e/$f" -mindepth 1 -maxdepth 1 -exec mv -n -t "$e/$n" {} +; rmdir "$e/$f" 2>/dev/null || true; fi
+  done < <(cd "$e" && find systemd tmpfiles.d sysctl.d modprobe.d modules-load.d environment.d sysusers.d udev pacman.d/hooks \( -name '*.wants' -o -name '*.requires' \) -prune -o -name "*$from*" ! -name '*
+*' -print 2>/dev/null | LC_ALL=C sort)
+}
+# Files in /etc and /usr/local that are nobody's but the owner's and still name programs or files that go. They stay as they are: he is told.
+still_named() {  # TO
+  local from=omarchy; [[ $1 == entropy ]] || from=entropy
+  (cd "$HERE_ROOT/" && find etc usr/local -xdev \( -path etc/skel -o -path etc/pacman.d/gnupg -o -path etc/ssl -o -path etc/ca-certificates -o -path etc/tmpfiles.d/entropy-old-names.conf -o -path etc/tmpfiles.d/entropy-bridge.conf \) -prune -o \
+    -type f -size -200k ! -name '*.pacsave' ! -name '*.pacnew' ! -name '*.pacorig' -print0 2>/dev/null | xargs -0r grep -lsIE "/usr/share/$from/|(^|[^[:alnum:]_.-])$from-[a-z]+-[a-z]" -- 2>/dev/null | LC_ALL=C sort |
+    LC_ALL=C comm -23 - <(cat var/lib/pacman/local/*/files 2>/dev/null | LC_ALL=C sort -u) | grep -vxFf <(sed -nE 's|^r! "?/([^"]*)"?$|\1|p' etc/tmpfiles.d/entropy-old-names.conf 2>/dev/null; echo usr/local/share/applications/mimeinfo.cache) | sed 's|^|/|') || true
+}
+
+# carry TO [LINKS]: units, and copies of the files. The shell that runs still wants the files' old names; tmpfiles takes those away at
+# the next start, by a list that is written once the copies are there: after a power cut those would be the only ones. LINKS is what
+# unit_links said before: units that we have no more were switched on too.
+# The login screen that runs has read its settings, and asks for the service of before until the next start.
+both_services() {  # TO
+  local e=$HERE_ROOT/etc/pam.d from=omarchy; [[ $1 == entropy ]] || from=entropy
+  [[ ! -f $e/$1-login || -e $e/$from-login ]] || put_like "$e/$from-login" "$e/$1-login" <"$e/$1-login"
+}
+carry() {
+  local e=$HERE_ROOT/etc from=omarchy to=$1 f n t gone=()
+  [[ $to == entropy ]] || from=entropy
+  wanted_again
+  for f in "$e"/systemd/{system,user}/*.{wants,requires}/"$from"-*; do
+    [[ -L $f ]] || continue
+    # A link of the kind ../NAME is no package's, and was made for the system that comes: what gives the homes their names back.
+    t=$(readlink "$f"); [[ $t == /* && ! -e $HERE_ROOT$t ]] || continue
+    n=${t/$from-/$to-}; [[ ! -e $HERE_ROOT$n ]] || ln -sfn "$n" "${f%/*}/$to-${f##*/"$from"-}"
+    rm -f "$f"
+  done
+  [[ $to == entropy || ! -s ${2:-} ]] || while IFS=$'\t' read -r f t; do
+    [[ -L $HERE_ROOT$f || ! -e $HERE_ROOT$t ]] || { mkdir -p "$HERE_ROOT${f%/*}"; ln -s "$t" "$HERE_ROOT$f"; }
+  done <"$2"
+  laid_over "$to"
+  for f in pam.d/{}-lock-password ssh/ssh_config.d/20-{}-keepalive.conf {opt/chrome,chromium}/policies/{managed,recommended}/{}{,-extensions}.json; do
+    n=$e/${f/\{\}/$to}; f=$e/${f/\{\}/$from}
+    rm -f "$n.new" "$f.new"         # of a run that was cut off
+    [[ -f $f ]] || continue
+    gone+=("r! ${f#"$HERE_ROOT"}")
+    [[ -e $n ]] || other_names "$to" <"$f" | put_like "$n" "$f"
+  done
+  # The path that a program has which ssh starts: a line of ours in another package's file.
+  f=$e/security/pam_env.conf
+  [[ ! -f $f ]] || ! grep -q "^PATH DEFAULT=.*/$from/agent-accounts/bin" "$f" ||
+    sed "/^PATH DEFAULT=/s|/$from/agent-accounts/bin|/$to/agent-accounts/bin|; s|^# ${from^}: give SSH commands|# ${to^}: give SSH commands|" "$f" | put_like "$f" "$f"
+  # On the way back this program is where it waits for the homes.
+  for f in "$HERE_ROOT"/{usr/lib/entropy,var/lib/entropy/home-back}/entropy-move-home; do
+    [[ -x $f ]] || continue
+    while IFS= read -r n; do gone+=("r! \"$n\""); done < <("$f" --programs "${HERE_ROOT:-/}" $([[ $to == entropy ]] || echo --back)); break
+  done
+  f=$e/pam.d/$from-login; [[ ! -f $e/pam.d/$to-login ]] || gone+=("r! ${f#"$HERE_ROOT"}")
+  both_services "$to"
+  # The theme's colors on the login screen and its picture at shutdown: written when a theme is set, and not again until the next one.
+  f=$HERE_ROOT/var/lib/$from/login; [[ ! -d $f ]] || { mkdir -p "$HERE_ROOT/var/lib/$to"; cp -a "$f" "$HERE_ROOT/var/lib/$to/"; }
+  [[ $to == omarchy || ! -d $HERE_ROOT/var/lib/omarchy ]] || gone+=("r! /var/lib/omarchy/login/"{colors,shutdown.png} "r! /var/lib/omarchy/login" "r! /var/lib/omarchy")
+  # The shell of before, compiled. It may start once more until then.
+  f=shell; [[ $to == entropy ]] || f=desktop
+  [[ ! -f $HERE_ROOT/var/lib/entropy/$f.units ]] || gone+=("r! /var/lib/entropy/$f.units")
+  [[ $to == omarchy ]] || rm -rf "$HERE_ROOT"/var/lib/entropy/overlay/usr/{bin/omarchy-*,share/omarchy}      # originals of what is gone
+  (( ! ${#gone[@]} )) || { mkdir -p "$e/tmpfiles.d"; sync -f "$e"; printf '%s\n' "${gone[@]}" "r! /etc/tmpfiles.d/entropy-old-names.conf" >"$e/tmpfiles.d/entropy-old-names.conf"; }
+}
+
+# Settings of theirs that the person had edited. pacman put them aside when the package went, as FILE.pacsave: they get our name and
+# take the place of the delivered ones, which stay beside them as FILE.pacnew. LAID are the sums of files that lay over theirs: those
+# were ours and no edit. SAID, if given, gets a line for each: NAME SUM.
+edited_settings() {  # LAID [SAID]
+  local lock=$HERE_ROOT/var/lib/pacman/db.lck f file sum to rel
+  # Only what this very transaction put aside. The lock is as old as that; without it, ./forge here says since when.
+  local since=${3:-$lock}; [[ -e $since ]] || return 0
+  while IFS= read -r -d '' f; do
+    # After a power cut `entropy update` goes on, and an empty one may be from that. ./forge here goes back first.
+    [[ -s $f || -n ${2:-} ]] || continue
+    file=${f%.pacsave} rel=${f#"$HERE_ROOT"} rel=${rel%.pacsave}
+    sum=$(sha256sum <"$f"); sum=${sum%% *}
+    if grep -qxF "$sum  $rel" "$1" 2>/dev/null; then rm -- "$f"; continue; fi
+    [[ $rel != @(/etc/pam.d/*|/etc/mkinitcpio.conf.d/*|/etc/limine-entry-tool.d/*|/etc/initcpio/*|/etc/skel/*) ]] || continue
+    to=$HERE_ROOT${rel//omarchy/entropy}
+    # What has no place with us stays put aside.
+    [[ -f $to ]] && ! other_names entropy <"$f" | cmp -s - "$to" || continue
+    cp -a "$to" "$to.pacnew"
+    other_names entropy <"$f" | put_like "$to" "$f"
+    [[ -z ${2:-} ]] || printf '%s %s\n' "${to#"$HERE_ROOT"}" "$(sha256sum <"$to" | cut -d' ' -f1)" >>"$2"
+  done < <(find "$HERE_ROOT/etc" -name '*.pacsave' -type f -cnewer "$since" -print0 2>/dev/null)
+}
+# And on the way back pacman puts those aside: they are copies.
+edited_away() {  # SAID
+  local file sum
+  [[ ! -s $1 ]] || while read -r file sum; do
+    file=$HERE_ROOT$file; rm -f "$file.pacnew"
+    [[ ! -f $file.pacsave || $(sha256sum <"$file.pacsave") != "$sum "* ]] || rm -f "$file.pacsave"
+  done <"$1"
+}
+
+# The desktop that runs meanwhile goes on until the next start, and calls its programs and reads its files by the names of before. So
+# what goes with a package stays for that long: stay_keep takes it before pacman begins (hard links, which cost nothing), stay_put
+# puts back what is missing afterwards, and the next start takes it away again. FROM is a system to take it from: a checkpoint.
+stay_list() {  # ROOT PACKAGE...
+  local root=$1 f; shift
+  for f; do for f in "$root/var/lib/pacman/local/$f"-*-*/files; do [[ ! -f $f ]] || awk '/^%FILES%$/ { f = 1; next } /^$/ { f = 0 } f' "$f"; done; done |
+    grep -E '^usr/.*[^/]$' | grep -vE '^usr/(lib/(systemd|tmpfiles\.d|sysusers\.d|modules|udev|initcpio|mkinitcpio)|share/(libalpm|man|doc|licenses|wayland-sessions|applications|dbus-1|polkit-1|omarchy/(migrations|install)|entropy/overlay(\.sums\.d)?))/' | LC_ALL=C sort -u
+}
+stay_keep() {  # FOLDER PACKAGE...
+  local to=$1; shift
+  rm -rf "$to"; mkdir -p "$to"
+  stay_list "$HERE_ROOT" "$@" | (cd "$HERE_ROOT/" && while IFS= read -r f; do [[ ! -f $f && ! -L $f ]] || printf '%s\0' "$f"; done | xargs -0r cp -al --parents -t "$to" 2>/dev/null) || true
+}
+# The shell that runs watches files in these folders, its texts and shortcuts, and loses sight of one whose folder goes. pacman leaves
+# a folder that has a file it does not know.
+watched() { (cd "$HERE_ROOT/usr/share" && find omarchy/{default,config,shell} entropy/desktop "$@" 2>/dev/null) || true; }
+watched_stay() { local d; while read -r d; do : >"$HERE_ROOT/usr/share/$d/.entropy-stays"; done < <(watched -type d); }
+watched_go() {
+  local d; while read -r d; do d=$HERE_ROOT/usr/share/$d; rm -f "$d/.entropy-stays"; rmdir "$d" 2>/dev/null || true; done < <(watched -name .entropy-stays -printf '%h\n' | LC_ALL=C sort -r)
+}
+stay_put() {  # FROM [PACKAGE...]    all of FROM, or these packages' files in it
+  local from=$1 f d top conf=$HERE_ROOT/etc/tmpfiles.d/entropy-bridge.conf; shift
+  local -A new=()
+  # Of the folders that stayed for the shell, those with nothing else in them are new, too.
+  local -A full=()
+  while read -r d; do while [[ $d == */* && -z ${full[$d]:-} ]]; do full[$d]=1 d=${d%/*}; done; done < <(watched ! -type d ! -name .entropy-stays -printf '%h\n' | sort -u)
+  while read -r d; do
+    [[ -z ${full[$d]:-} ]] || continue
+    new[usr/share/$d]=1; [[ -n ${new[usr/share/${d%/*}]:-} ]] || echo "R! /usr/share/$d" >>"$conf.kept"
+  done < <(watched -name .entropy-stays -printf '%h\n' | LC_ALL=C sort)
+  while IFS= read -r f; do
+    [[ ! -e $HERE_ROOT/$f && ! -L $HERE_ROOT/$f ]] && [[ -f $from/$f || -L $from/$f ]] || continue
+    # The highest folder that is not there any more goes as a whole, else the file.
+    top=$f d=${f%/*}
+    while [[ ! -d $HERE_ROOT/$d || -n ${new[$d]:-} ]]; do top=$d; [[ $d == */* ]] || break; d=${d%/*}; done
+    [[ $top == "$f" ]] && echo "r! /$f" || { [[ -n ${new[$top]:-} ]] || echo "R! /$top"; new[$top]=1; d=${f%/*}; while [[ $d != "$top" ]]; do new[$d]=1; d=${d%/*}; done; }
+    printf '%s\0' "$f" >&3
+  done < <(if (( $# )); then stay_list "$from" "$@"; else cd "$from" && find usr \( -type f -o -type l \) | LC_ALL=C sort; fi) 3>"$conf.files" >"$conf.new"
+  # Many commands are a line that names a program of ours, and that one knows only the names of its own time. So the program stays, too.
+  local before=/usr/lib/entropy/before program
+  { echo "R! $before"; [[ ! -s $conf.kept ]] || cat "$conf.kept"; echo "r! /etc/tmpfiles.d/entropy-bridge.conf"; } >>"$conf.new"
+  # The list is on the disk before the first of the files: what a power cut leaves goes at the next start, too.
+  sync "$conf.new"; mv "$conf.new" "$conf"; sync -f "$conf"
+  (cd "$from" && xargs -0r cp -a --reflink=auto --parents -t "$HERE_ROOT/" <"$conf.files") || true
+  while IFS= read -r -d '' f; do
+    [[ $f == usr/bin/* && -f $HERE_ROOT/$f && ! -L $HERE_ROOT/$f ]] || continue
+    IFS= read -r top <"$HERE_ROOT/$f" 2>/dev/null || true
+    [[ $top =~ ^#!/usr/bin/(entropy-[a-z-]+)(.*)$ ]] || continue
+    program=${BASH_REMATCH[1]} top=${BASH_REMATCH[2]}; [[ -f $from/usr/bin/$program ]] || continue
+    [[ -e $HERE_ROOT$before/$program ]] || { mkdir -p "$HERE_ROOT$before"; cp -aL --reflink=auto "$from/usr/bin/$program" "$HERE_ROOT$before/$program"; }
+    sed -i "1s|.*|#!$before/$program$top|" "$HERE_ROOT/$f"
+  done <"$conf.files" 2>/dev/null
+  rm -f "$conf.files" "$conf.kept"; watched_go
+}
+# Who signs in anew before that gets the new desktop and not half of the old one.
+new_sign_ins() {
+  local f=$HERE_ROOT/usr/share/omarchy/default/splash/login-session to=/usr/share/entropy/desktop/default/splash/login-session
+  [[ ! -f $f || ! -f $HERE_ROOT$to ]] || ln -sfn "$to" "$f"
+}
+
+# Hyprland read its settings while the files were away, and does not look again.
+desktops_again() {
+  local run
+  for run in /run/user/*/hypr/*/; do
+    [[ -S $run.socket.sock ]] || continue
+    run=${run%/}; XDG_RUNTIME_DIR=${run%/hypr/*} timeout 5 hyprctl --instance "${run##*/}" reload >/dev/null 2>&1 || true
+  done
+}
+
+# The updater that brings this is the one of before, and tries it on a copy first. Its check of the copy knows less of the login than
+# ours, but it looks at the greeter that greetd's settings name: in the copy, those name what ours finds missing.
+refused_on_a_copy() {
+  local what
+  [[ $(findmnt -no FSROOT /) == */entropy/rehearsal ]] || return 0
+  what=$(/usr/lib/entropy/check-system --login | cut -f2 | head -1)
+  [[ -z $what ]] || printf '[general]\nservice = "login"\n[default_session]\ncommand = "%s"\n' "$what" >/etc/greetd/config.toml
+}
+
+# What `entropy update` needs. ./forge here does the same from outside, with a plain prompt as the login screen while pacman works.
+#   begin     in the package's scriptlet: somebody can sign in from here on, also when the power goes
+#   finish    in the hook at the end of the transaction, when every package is there
+#   start     at the next start, for a transaction that was cut off before that. Packages may still be missing: then finish comes, too,
+#             with the update that brings them
+change_over() {  # begin | finish | start
+  local HERE_ROOT="" laid=/var/lib/entropy/overlay.laid note=/var/lib/entropy/changing at last= f=default/hypr/bootstrap.lua
+  [[ -z ${ENTROPY_KEPT:-} ]] || return 0
+  if [[ $1 == begin ]]; then
+    [[ -e $note || -n $(unit_links omarchy) || -e /etc/pam.d/omarchy-lock-password || -d /var/lib/omarchy ]] || grep -qs omarchy /etc/greetd/config.toml "$laid" || return 0
+    greeter_names entropy; both_services entropy
+    [[ -e $note ]] || { [[ ! -f $laid ]] || cp "$laid" "$note.new"; touch "$note.new"; sync "$note.new"; mv "$note.new" "$note"; }
+    sync -f /etc; return 0
+  fi
+  [[ -e $note ]] || return 0
+  greeter_names entropy; carry entropy; edited_settings "$note"
+  # The look's own list still names what lay over their files. It forgets those now, or its hook would undo the look of the files that
+  # come back here.
+  [[ $1 != finish || ! -x /usr/lib/entropy/overlay ]] || /usr/lib/entropy/overlay >/dev/null 2>&1 || true
+  # The desktop of before runs on, unless the computer was started since.
+  if [[ $1 == finish ]] && (( $(stat -c %Y "$note") >= $(sed -n 's/^btime //p' /proc/stat) )); then
+    # The checkpoint that the update began with has the files of before. A rehearsal has none; its check needs only the way to ours.
+    for at in $(ls -v /.snapshots 2>/dev/null); do at=/.snapshots/$at/snapshot; [[ ! -e $at/usr/share/omarchy/$f ]] || last=$at; done
+    [[ -z $last || -e /usr/share/omarchy/$f ]] || stay_put "$last" omarchy omarchy-settings $(cd "$last/var/lib/pacman/local" && printf '%s\n' entropy-*-*-* | sed -E 's/-[^-]+-[^-]+$//')
+    [[ -e /usr/share/omarchy/$f ]] || { mkdir -p /run/entropy-old-names/usr/share/omarchy/default/hypr && cp /usr/lib/entropy/old-names/$f /run/entropy-old-names/usr/share/omarchy/$f && stay_put /run/entropy-old-names; rm -rf /run/entropy-old-names; }
+    desktops_again
+    new_sign_ins
+  fi
+  [[ $1 != finish ]] || refused_on_a_copy
+  # This system may be one that somebody went back to, with what brought the homes' old names back.
+  [[ ! -x /usr/lib/entropy/entropy-move-home ]] || /usr/lib/entropy/entropy-move-home --out-of /
+  sync -f /etc
+  [[ $1 == start && ( -e /var/lib/pacman/db.lck || -e /var/lib/entropy/install ) ]] || rm -f "$note"
+}

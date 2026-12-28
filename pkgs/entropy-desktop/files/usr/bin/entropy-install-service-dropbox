@@ -1,0 +1,14 @@
+#!/bin/bash
+
+# entropy:summary=Install and start the Dropbox service. Must then be authenticated via the web.
+# entropy:requires-sudo=true
+
+echo "Installing all dependencies..."
+entropy-pkg-add dropbox dropbox-cli libappindicator python-gpgme
+
+echo "Adding Dropbox to the bar..."
+entropy-plugin-enable entropy.dropbox
+
+echo "Starting Dropbox..."
+uwsm-app -- dropbox-cli start &>/dev/null &
+echo "See Dropbox icon behind  hover tray in top right and right-click for setup."

@@ -1,0 +1,3 @@
+#channel-list-box #el > #el::before { content: ""; }
+#msg > * > * > * > #el > #el > div:not([id]) { background: transparent; padding: 0; }
+#guild-header > div > div:last-child, #channel-header-title { background: transparent; padding: 0; }

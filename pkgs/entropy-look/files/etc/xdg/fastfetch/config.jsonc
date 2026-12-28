@@ -1,0 +1,34 @@
+{
+  // What `fastfetch` prints in Entropy. Your own ~/.config/fastfetch/config.jsonc wins over this file.
+  // 39 and 37 are the terminal's own text colors: what is printed already changes with the theme.
+  "logo": {
+    "type": "file-raw",
+    "source": "/usr/share/entropy/logo/logo.ansi",
+    "width": 36,
+    "height": 18,
+    "padding": { "top": 1, "left": 2, "right": 4 }
+  },
+  "display": {
+    "separator": "  ",
+    "color": { "keys": "39", "title": "37", "output": "37" },
+    "key": { "width": 10 },
+    "size": { "binaryPrefix": "iec" },
+    "bar": { "char": { "elapsed": "#", "total": "-" }, "border": { "left": "[", "right": "]" }, "width": 20, "color": { "elapsed": "37", "total": "38;2;92;31;34", "border": "39" } },
+    "percent": { "type": ["num", "bar", "hide-others"], "color": { "green": "37", "yellow": "37", "red": "37" } }
+  },
+  "modules": [
+    "break",
+    "break",
+    { "type": "custom", "format": "{#48;2;224;20;20}{#38;2;4;2;2} entropy {#}" },
+    "break",
+    { "type": "os", "key": "OS", "format": "{name}" },
+    { "type": "kernel", "key": "Kernel", "format": "{release}" },
+    { "type": "uptime", "key": "Uptime" },
+    { "type": "packages", "key": "Packages", "format": "{all}" },
+    { "type": "wm", "key": "Desktop", "format": "{pretty-name} {version}" },
+    { "type": "cpu", "key": "CPU", "format": "{name}" },
+    { "type": "gpu", "key": "GPU", "format": "{name}" },
+    { "type": "memory", "key": "Memory", "format": "{percentage-bar} {percentage}" },
+    { "type": "disk", "key": "Disk", "folders": "/", "format": "{size-percentage-bar} {size-percentage}" }
+  ]
+}

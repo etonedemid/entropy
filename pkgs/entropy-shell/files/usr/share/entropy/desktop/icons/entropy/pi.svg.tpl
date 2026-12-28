@@ -1,0 +1,1 @@
+entropy-agent-pi.svg.tpl

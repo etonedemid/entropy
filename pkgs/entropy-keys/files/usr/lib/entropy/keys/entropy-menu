@@ -1,0 +1,52 @@
+#!/bin/bash
+
+# entropy:summary=Control the Entropy menu (toggle / summon / close / refresh)
+# entropy:args=[toggle|summon|close|refresh|ping] [route]
+# entropy:examples=entropy menu | entropy menu toggle system | entropy menu summon appearance.theme | entropy menu refresh
+
+# Thin wrapper around the standard plugin IPC surface. The menu is the
+# first-party `entropy.menu` plugin; routes are passed as JSON payload.
+
+set -euo pipefail
+
+verb="${1-toggle}"
+route="${2-root}"
+
+menu_payload() {
+  jq -nc --arg menu "$1" '{ menu: $menu }'
+}
+
+case "$verb" in
+  toggle)
+    exec entropy-shell shell toggle entropy.menu "$(menu_payload "$route")"
+    ;;
+  summon)
+    exec entropy-shell shell summon entropy.menu "$(menu_payload "$route")"
+    ;;
+  close)
+    exec entropy-shell shell hide entropy.menu
+    ;;
+  refresh | ping)
+    exec entropy-shell shell call entropy.menu "$verb" "{}"
+    ;;
+  -h | --help | help)
+    cat <<USAGE
+Usage: entropy menu [verb] [route]
+
+Verbs:
+  toggle [route]   Open the menu at <route>, or close it if already open. Default verb.
+  summon [route]   Always open the menu (no close-if-visible toggle).
+  close            Close the menu if it is visible.
+  refresh          Re-parse the menu JSONC files.
+  ping             Health check.
+
+Route is an item id (e.g. setup.power) or alias (e.g. power). Defaults to
+"root", which opens the top-level menu.
+USAGE
+    exit 0
+    ;;
+  *)
+    echo "entropy-menu: unknown verb '$verb'. Try 'entropy menu --help'." >&2
+    exit 2
+    ;;
+esac

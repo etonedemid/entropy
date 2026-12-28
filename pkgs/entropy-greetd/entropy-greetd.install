@@ -1,0 +1,10 @@
+# The settings of the login prompt belong to no package: "entropy login" and the installer write them. pacman puts them aside when
+# this package takes the place of greetd.
+own_settings() {
+  local at=etc/greetd/config.toml
+  [[ -e $at ]] || { [[ ! -e $at.pacsave ]] || mv "$at.pacsave" "$at"; }
+  [[ -e $at ]] || install -Dm644 usr/share/entropy/greetd/config.toml "$at"
+  sync -f "$at" 2>/dev/null || true
+}
+post_install() { own_settings; }
+post_upgrade() { own_settings; }

@@ -1,0 +1,1 @@
+com.notion.app.desktop.notion.svg.tpl

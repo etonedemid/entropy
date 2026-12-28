@@ -1,0 +1,37 @@
+#!/bin/bash
+# Writes Entropy's name into the files that say what system this is. A pacman hook runs it after upgrades of the
+# packages that write their own there. The values come from entropy.conf at the top of the repository.
+set -eu
+root=${1:-}
+source "$root/usr/share/entropy/entropy.conf"
+
+put() {
+  local file=$root$1 new; new=$(cat)
+  # A link points into another package's files; it gives way to a file of our own.
+  if [[ -L $file || $(cat "$file" 2>/dev/null) != "$new" ]]; then
+    printf '%s\n' "$new" >"$file.entropy"; chmod 644 "$file.entropy"; mv -fT "$file.entropy" "$file"
+  fi
+  rm -f "$file.pacnew"
+}
+
+put /etc/os-release <<E1
+NAME="$OS_NAME"
+PRETTY_NAME="$OS_NAME"
+ID=$OS_ID
+ID_LIKE=arch
+BUILD_ID=rolling
+VERSION_ID="$OS_VERSION"
+VERSION="$OS_VERSION ($OS_CODENAME)"
+VERSION_CODENAME="${OS_CODENAME// /-}"
+ANSI_COLOR="38;2;224;20;20"
+LOGO=entropyos
+DEFAULT_HOSTNAME=entropy
+E1
+put /etc/issue <<<"$OS_NAME $OS_VERSION \\r (\\l)
+"
+put /etc/lsb-release <<E1
+DISTRIB_ID="$OS_NAME"
+DISTRIB_RELEASE="$OS_VERSION"
+DISTRIB_CODENAME="${OS_CODENAME// /-}"
+DISTRIB_DESCRIPTION="$OS_NAME"
+E1

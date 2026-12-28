@@ -1,0 +1,8 @@
+# The launchers a fresh install gets, by file name in applications/ without
+# .desktop. Entropy leaves out the shortcuts to web sites.
+Activity Monitor
+foot
+entropy-agent
+entropy-browser
+entropy-launch-editor
+entropy-terminal

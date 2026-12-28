@@ -1,0 +1,3 @@
+module Entropy.Pictures
+plugin entropy-pictures
+classname Pictures

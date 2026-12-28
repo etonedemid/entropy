@@ -1,0 +1,61 @@
+#!/bin/bash
+# Lays our own versions of some files of other packages over the originals, after every upgrade, and keeps the plain shell.
+# /usr/share/entropy/overlay/PATH replaces /PATH, but only while the packaged file is a version it was made for: the lists in
+# /usr/share/entropy/overlay.sums.d have "sha256  /PATH" for each. A newer original stays as it is and is reported.
+set -u
+exec </dev/null   # pacman can stop at a question even when it is only asked something (seen while the keyring was made), and nobody would see it
+src=/usr/share/entropy/overlay sums=/usr/share/entropy/overlay.sums.d keep=/var/lib/entropy/overlay record=/var/lib/entropy/overlay.laid
+declare -A made_for laid now new ours
+say() { echo "entropy: $*" >&2; systemd-cat -t entropy-overlay echo "$*" 2>/dev/null; }
+
+shopt -s nullglob
+for list in "$sums"/*; do while read -r sum path; do [[ -z $path ]] || made_for["$sum $path"]=1; done <"$list"; done
+[[ ! -e $record ]] || while read -r sum path; do laid[$path]=$sum; done <"$record"
+while read -r sum file; do new[${file#"$src"}]=$sum; done < <(find "$src" -type f -exec sha256sum {} + 2>/dev/null)
+mapfile -t paths < <(printf '%s\n' "${!new[@]}" "${!laid[@]}" | sed '/^$/d' | sort -u)
+while read -r sum path; do now[$path]=$sum; done < <(for p in "${paths[@]}"; do [[ -f $p ]] && printf '%s\0' "$p"; done | xargs -0r sha256sum)
+# Laid once, and by now an ordinary file of a package of ours: there is no original to put back.
+for p in "${!laid[@]}"; do
+  [[ -n ${new[$p]:-} || -z ${now[$p]:-} || $(pacman -Qoq -- "$p" 2>/dev/null) != entropy-* ]] || ours[$p]=1
+done
+
+original_fits() {
+  local sum
+  [[ -f $keep$1 ]] || return 1
+  sum=$(sha256sum <"$keep$1"); [[ -n ${made_for["${sum%% *} $1"]:-} ]]
+}
+changed=0
+for p in "${paths[@]}"; do
+  n=${now[$p]:-} a=there
+  if [[ -z ${new[$p]:-} ]]; then                       # we no longer have a version of this one
+    a=forget; [[ $n != "${laid[$p]}" || -n ${ours[$p]:-} ]] || a=back
+  elif [[ $n == "${new[$p]}" ]]; then :
+  elif [[ -z $n || -n ${made_for["$n $p"]:-} ]]; then a=lay
+  elif [[ $n == "${laid[$p]:-}" ]] && original_fits "$p"; then a=again
+  else a=newer; say "$p changed upstream, keeping the original"; fi
+  case $a in
+    lay) [[ ! -e $p ]] || install -D -m "$(stat -c %a "$p")" "$p" "$keep$p" ;;&
+    lay | again) install -D -m "$(stat -c %a "$src$p")" "$src$p" "$p" && laid[$p]=${new[$p]} && changed=$((changed + 1)) ;;
+    there) laid[$p]=${new[$p]} ;;
+    back)
+      if [[ -f $keep$p ]]; then install -D -m "$(stat -c %a "$keep$p")" "$keep$p" "$p"; else rm -f -- "${p:?}"; fi
+      rm -f -- "$keep$p"; unset "laid[$p]"; changed=$((changed + 1)) ;;
+    forget) rm -f -- "$keep$p"; unset "laid[$p]" ;;
+    *) unset "laid[$p]" ;;
+  esac
+done
+[[ ! -d $keep ]] || find "$keep" -mindepth 1 -type d -empty -delete
+mkdir -p "${record%/*}"
+for p in "${!laid[@]}"; do printf '%s  %s\n' "${laid[$p]}" "$p"; done | sort -k2 >"$record.new" && mv "$record.new" "$record"
+((changed == 0)) || echo "entropy: $changed file(s) restyled"
+
+# The plain shell: ours, with the parts that we made anew as they were before. entropy-launch-shell starts this one when ours will not load.
+shell=/usr/share/entropy/desktop/shell plain=/usr/share/entropy/plain/shell stock=/var/lib/entropy/stock
+[[ -d $shell && -d $plain ]] || exit 0
+made=$(find "$shell" "$plain" -printf '%p %s %T@ %l\n' | LC_ALL=C sort | sha256sum)
+[[ ! -d $stock/shell || ! -f $stock/made-from || $(<"$stock/made-from") != "$made" ]] || exit 0
+rm -rf -- "${stock:?}/new"; mkdir -p "$stock/new"
+if cp -a --reflink=auto "$shell" "$stock/new/shell" && cp -a --reflink=auto "$plain/." "$stock/new/shell/"; then
+  rm -rf -- "${stock:?}/shell"; mv "$stock/new/shell" "$stock/shell" && echo "$made" >"$stock/made-from"
+fi
+rm -rf -- "${stock:?}/new"

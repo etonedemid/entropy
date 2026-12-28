@@ -1,0 +1,6 @@
+#!/usr/bin/entropy-facts
+# entropy:summary=Detect whether Hyprland renders on the CPU (llvmpipe or softpipe) instead of a GPU
+# entropy:args=[--print]
+
+# Entropy's own program does this (docs/facts.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-facts "$0" "$@"

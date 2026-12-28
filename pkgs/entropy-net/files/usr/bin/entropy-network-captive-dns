@@ -1,0 +1,8 @@
+#!/usr/bin/entropy-net
+# entropy:summary=Fall back transiently to DHCP DNS when pinned DNS is blocked behind a captive portal
+# entropy:group=network
+# entropy:args=<interface> <action>
+# entropy:hidden=true
+
+# Entropy's own program does this (docs/net.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-net "$0" "$@"

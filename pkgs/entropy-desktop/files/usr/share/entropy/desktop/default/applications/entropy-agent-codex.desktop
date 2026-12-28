@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=Codex
+Comment=Start Codex in a terminal
+Exec=entropy-agent --agent codex --app-id=org.entropy.codex
+Icon=entropy-agent-codex
+X-Entropy-Titlebar-Icon=entropy-agent-codex-logo
+StartupWMClass=org.entropy.codex
+Terminal=false
+Type=Application
+Categories=Development;
+X-Entropy-Dock-Click=new

@@ -1,0 +1,13 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = entropy-desktop
+Target = filesystem
+Target = lsb-release
+Target = entropy-core
+
+[Action]
+Description = Writing Entropy's name on the system...
+When = PostTransaction
+Exec = /usr/lib/entropy/identity

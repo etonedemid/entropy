@@ -1,0 +1,216 @@
+--- a/Telegram/SourceFiles/dialogs/dialogs_loading_skeleton.cpp
++++ b/Telegram/SourceFiles/dialogs/dialogs_loading_skeleton.cpp
+@@ -245,6 +245,8 @@
+ 	using Stage = ApiWrap::InitialDialogs;
+ 	if (session->api().initialDialogs().current() == Stage::FirstPage) {
+ 		return;
++	} else if (!qEnvironmentVariableIsEmpty("ENTROPY_TELEGRAM_MOCK")) {
++		return; // EntropyOS: invented chats for pictures; no server will ever send the first page.
+ 	}
+ 	const auto skeleton = Ui::CreateChild<LoadingSkeleton>(parent);
+ 	parent->sizeValue() | rpl::on_next([=](QSize size) {
+--- a/Telegram/SourceFiles/dialogs/ui/dialogs_layout.cpp
++++ b/Telegram/SourceFiles/dialogs/ui/dialogs_layout.cpp
+@@ -38,6 +38,7 @@
+ #include "ui/text/text_utilities.h"
+ #include "ui/empty_userpic.h"
+ #include "ui/painter.h"
++#include "ui/entropy.h"
+ #include "ui/power_saving.h"
+ #include "ui/rect.h"
+ #include "ui/unread_badge.h"
+@@ -497,6 +498,9 @@
+ 		p.translate(swipeMirrored ? swipeTranslation : -swipeTranslation, 0);
+ 	}
+ 	p.fillRect(geometry, bg);
++	if (Entropy::Active() && context.selected && !context.active) {
++		Entropy::PaintOutline(p, geometry, Entropy::Colors().pale);
++	}
+ 	if (!(flags & Flag::TopicJumpRipple)) {
+ 		auto ripple = context.active
+ 			? st::dialogsRippleBgActive
+--- a/Telegram/SourceFiles/history/view/history_view_message.cpp
++++ b/Telegram/SourceFiles/history/view/history_view_message.cpp
+@@ -64,6 +64,7 @@
+ #include "settings/sections/settings_premium.h"
+ #include "ui/text/text_options.h"
+ #include "ui/painter.h"
++#include "ui/entropy.h"
+ #include "ui/unread_badge.h"
+ #include "window/window_session_controller.h"
+ 
+@@ -2658,6 +2659,17 @@
+ 	const auto nameWidth = std::min(
+ 		nameText->maxWidth(),
+ 		nameAvailableWidth);
++	if (Entropy::Active()) {
++		// The name is the tag of the scrap: black letters on a pale box; the other way round on a chosen one.
++		const auto &colors = Entropy::Colors();
++		p.fillRect(
++			availableLeft - 4,
++			trect.top(),
++			nameWidth + 8,
++			st::msgNameFont->height,
++			context.selected() ? colors.box : colors.focus);
++		p.setPen(context.selected() ? colors.pale : colors.focusText);
++	}
+ 	if (!from) {
+ 		if (const auto tooltip = Get<HiddenSenderTooltip>()) {
+ 			tooltip->linkRect = QRect(
+--- a/Telegram/SourceFiles/ui/chat/chat_style.cpp
++++ b/Telegram/SourceFiles/ui/chat/chat_style.cpp
+@@ -14,6 +14,7 @@
+ #include "ui/text/text_custom_emoji.h"
+ #include "ui/color_contrast.h"
+ #include "ui/painter.h"
++#include "ui/entropy.h"
+ #include "ui/ui_utility.h"
+ #include "wallet/wallet_card_angle.h"
+ 
+@@ -826,6 +827,10 @@
+ int ChatStyle::colorPatternIndex(uint8 colorIndex) const {
+ 	Expects(colorIndex >= 0 && colorIndex < kColorIndexCount);
+ 
++	if (Entropy::Active()) {
++		return 0;
++	}
++
+ 	if (!_colorIndices.colors
+ 		|| colorIndex < kSimpleColorIndexCount) {
+ 		return 0;
+@@ -846,6 +851,16 @@
+ ColorIndexValues ChatStyle::computeColorIndexValues(
+ 		bool selected,
+ 		uint8 colorIndex) const {
++	if (Entropy::Active()) {
++		// Everybody's name is pale, and quotes hang from one plain bar.
++		const auto &colors = Entropy::Colors();
++		auto result = ColorIndexValues{
++			.name = selected ? colors.focusText : colors.pale,
++		};
++		result.bg = selected ? colors.focus : colors.box;
++		result.outlines = { selected ? colors.focusText : colors.dim, QColor(0, 0, 0, 0), QColor(0, 0, 0, 0) };
++		return result;
++	}
+ 	if (!_colorIndices.colors) {
+ 		colorIndex %= kSimpleColorIndexCount;
+ 	}
+@@ -1512,7 +1527,7 @@
+ 		bool selected,
+ 		uint8 colorIndex,
+ 		const std::shared_ptr<Ui::ColorCollectible> &colorCollectible) {
+-	return !colorCollectible
++	return (!colorCollectible || Entropy::Active())
+ 		? st->coloredValues(selected, colorIndex).name
+ 		: st->collectibleNameColor(colorCollectible, selected);
+ }
+--- a/Telegram/SourceFiles/ui/chat/message_bubble.cpp
++++ b/Telegram/SourceFiles/ui/chat/message_bubble.cpp
+@@ -9,6 +9,7 @@
+ 
+ #include "ui/chat/chat_style.h"
+ #include "ui/chat/torn_edge.h"
++#include "ui/entropy.h"
+ #include "ui/image/image_prepare.h"
+ #include "ui/cached_round_corners.h"
+ 
+@@ -263,6 +264,38 @@
+ 	p.setOpacity(wasOpacity);
+ }
+ 
++// EntropyOS: a message is a flat scrap. What one wrote oneself has a frame, what others wrote is a darker patch with
++// the broken line above. A chosen one is the pale box, as everywhere.
++void PaintFlatBubble(QPainter &p, const SimpleBubble &args) {
++	const auto &st = args.st->messageStyle(args.outbg, args.selected);
++	const auto &colors = Entropy::Colors();
++	const auto rect = args.geometry;
++	p.fillRect(rect, st.msgBg);
++	if (args.selected) {
++		return;
++	}
++	const auto top = (args.rounding.topLeft != Corner::None)
++		|| (args.rounding.topRight != Corner::None);
++	const auto bottom = (args.rounding.bottomLeft != Corner::None)
++		|| (args.rounding.bottomRight != Corner::None);
++	if (args.outbg) {
++		const auto &line = colors.faint;
++		p.fillRect(rect.x(), rect.y(), 2, rect.height(), line);
++		p.fillRect(rect.x() + rect.width() - 2, rect.y(), 2, rect.height(), line);
++		if (top) {
++			p.fillRect(rect.x(), rect.y(), rect.width(), 2, line);
++		}
++		if (bottom) {
++			p.fillRect(rect.x(), rect.y() + rect.height() - 2, rect.width(), 2, line);
++		}
++		return;
++	}
++	if (top) {
++		const auto seed = 3 + (rect.width() % 89);
++		Entropy::PaintDashes(p, rect.x(), rect.y(), rect.width(), colors.dim, seed);
++	}
++}
++
+ void PaintSolidBubble(QPainter &p, const SimpleBubble &args) {
+ 	const auto &st = args.st->messageStyle(args.outbg, args.selected);
+ 	const auto &bg = st.msgBg;
+@@ -354,7 +387,9 @@
+ }
+ 
+ void PaintBubble(QPainter &p, const SimpleBubble &args) {
+-	if (UsePatternBubble(args)) {
++	if (Entropy::Active()) {
++		PaintFlatBubble(p, args);
++	} else if (UsePatternBubble(args)) {
+ 		PaintPatternBubble(p, args);
+ 	} else {
+ 		PaintSolidBubble(p, args);
+@@ -412,7 +447,7 @@
+ 	const auto width = rect.width();
+ 	const auto top = rect.y();
+ 	const auto bottom = top + rect.height();
+-	const auto pattern = UsePatternBubble(args.simple);
++	const auto pattern = !Entropy::Active() && UsePatternBubble(args.simple);
+ 	const auto paintStrip = [&](
+ 			const QImage &mask,
+ 			QImage &patternCache,
+--- a/Telegram/SourceFiles/window/section_widget.cpp
++++ b/Telegram/SourceFiles/window/section_widget.cpp
+@@ -29,6 +29,7 @@
+ #include "ui/text/text_custom_emoji.h"
+ #include "ui/toast/toast.h"
+ #include "ui/painter.h"
++#include "ui/entropy.h"
+ #include "ui/ui_utility.h"
+ #include "window/themes/window_theme.h"
+ #include "window/section_memento.h"
+@@ -393,6 +394,11 @@
+ 		QSize fill,
+ 		QRect clip,
+ 		bool paused) {
++	if (Entropy::Active()) {
++		// Flat black, whatever wallpaper a chat or a theme brings.
++		p.fillRect(clip, Entropy::Colors().box);
++		return;
++	}
+ 	const auto &background = theme->background();
+ 	if (background.colorForFill) {
+ 		p.fillRect(clip, *background.colorForFill);
+--- a/Telegram/SourceFiles/window/window_session_controller.cpp
++++ b/Telegram/SourceFiles/window/window_session_controller.cpp
+@@ -28,6 +28,7 @@
+ #include "inline_bots/bot_attach_web_view.h"
+ #include "window/section_widget.h"
+ #include "window/window_chat_preview.h"
++#include "ui/entropy.h"
+ #include "window/window_chat_switch_process.h"
+ #include "window/window_columns.h"
+ #include "window/window_controller.h"
+@@ -3884,7 +3885,7 @@
+ 		data.id,
+ 		(type == Data::CloudThemeType::Dark),
+ 	};
+-	if (!themeKey && paper.isNull()) {
++	if ((!themeKey && paper.isNull()) || Entropy::Active()) {
+ 		return rpl::single(_defaultChatTheme);
+ 	}
+ 	const auto settings = data.settings.find(type);

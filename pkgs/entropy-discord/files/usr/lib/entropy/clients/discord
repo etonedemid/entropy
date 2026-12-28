@@ -1,0 +1,28 @@
+#!/bin/bash
+# Author: etonedemid
+# entropy-clients discord on|off|status
+state=${XDG_STATE_HOME:-$HOME/.local/state}/entropy/discord
+prepare=/usr/lib/entropy/discord/prepare
+running() { pgrep -x discord-phoenix > /dev/null && echo "Discord is running: quit it and start it again."; }
+case ${1:-status} in
+on)
+  rm -f -- "$state/off"; "$prepare" || exit 1
+  echo "discord: the Entropy look is on"; running || : ;;
+off)
+  mkdir -p -- "$state" && touch -- "$state/off" && "$prepare" || exit 1
+  echo "discord: the Entropy look is off"; running ;;
+status)
+  if [[ ! -x /opt/discord-phoenix/usr/bin/discord-phoenix ]] && ! command -v discord-phoenix > /dev/null; then echo "discord: not installed (discord-phoenix-sunbird)"; exit 0; fi
+  if [[ ${ENTROPY_PLAIN_CLIENTS:-0} != 0 ]]; then echo "discord: plain (ENTROPY_PLAIN_CLIENTS is set)"; exit 0; fi
+  if [[ -e $state/off ]]; then echo "discord: plain (entropy-clients discord on)"; exit 0; fi
+  if [[ ${PHOENIX_HOME:-} != "$state/home" ]]; then echo "discord: the look is on, from your next login"; exit 0; fi
+  echo "discord: Entropy look"
+  log=$state/home/look.log
+  if [[ ! -f $log ]]; then echo "  not started with it yet"
+  else
+    grep -q "^entropy: ink: [0-9]* of" "$log" || echo "  shapes: this build of Discord is new to it, corners and shadows are Discord's"
+    grep -q "^entropy: scene: [1-9]" "$log" || echo "  letters on light boxes: not found in this build"
+    grep -q "^entropy: type: ready" "$log" || echo "  font: not found in this build, Discord's sizes and smoothing"
+  fi ;;
+*) echo "usage: entropy-clients discord on|off|status" >&2; exit 1 ;;
+esac

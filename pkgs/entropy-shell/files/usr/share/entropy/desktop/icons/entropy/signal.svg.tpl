@@ -1,0 +1,1 @@
+org.signal.signal.svg.tpl

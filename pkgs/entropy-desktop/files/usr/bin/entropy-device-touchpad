@@ -1,0 +1,6 @@
+#!/bin/bash
+
+# entropy:summary=Enable, disable, or toggle the touchpad
+# entropy:args=[on|off|toggle]
+
+exec entropy-toggle-input-device touchpad "${1:-toggle}"

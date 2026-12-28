@@ -1,0 +1,82 @@
+--- a/Telegram/lib_ui/ui/style/style_core_font.cpp
++++ b/Telegram/lib_ui/ui/style/style_core_font.cpp
+@@ -10,6 +10,7 @@
+ #include "base/debug_log.h"
+ #include "base/base_file_utilities.h"
+ #include "ui/text/text_shaper.h"
++#include "ui/entropy.h"
+ 
+ #include <atomic>
+ 
+@@ -324,6 +325,30 @@
+ 		const QString &family,
+ 		FontFlags flags,
+ 		int size) {
++	// EntropyOS: every font is Entropy Mono at one of its own sizes, hard-edged. Monospace too: it is one.
++	if (Entropy::Active()) {
++		auto font = QFont(Entropy::FontFamily());
++		const auto pixels = (flags & FontFlag::SubOrSuper)
++			? 16
++			: Entropy::FontSize(size);
++		font.setPixelSize(pixels);
++		font.setStyleStrategy(QFont::NoAntialias);
++		font.setUnderline(flags & FontFlag::Underline);
++		font.setStrikeOut(flags & FontFlag::StrikeOut);
++		font.setItalic(flags & FontFlag::Italic);
++		const auto metrics = QFontMetricsF(font);
++		return {
++			.font = font,
++			.ascent = metrics.ascent(),
++			.height = metrics.height(),
++			.iascent = int(base::SafeRound(metrics.ascent())),
++			.iheight = int(base::SafeRound(metrics.height())),
++			.requestedFamily = (family == Custom) ? 0 : RegisterFontFamily(family),
++			.requestedSize = size,
++			.requestedFlags = flags,
++		};
++	}
++
+ 	auto font = QFont(QFont().family());
+ 
+ 	const auto monospace = (flags & FontFlag::Monospace) != 0;
+--- a/Telegram/lib_ui/ui/style/style_core_icon.cpp
++++ b/Telegram/lib_ui/ui/style/style_core_icon.cpp
+@@ -9,6 +9,7 @@
+ #include "ui/style/style_core_palette.h"
+ #include "ui/style/style_core.h"
+ #include "ui/painter.h"
++#include "ui/entropy.h"
+ #include "base/basic_types.h"
+ 
+ #include <QtCore/QMutex>
+@@ -78,9 +79,14 @@
+ 			QImage::Format_ARGB32_Premultiplied);
+ 		maskImage.fill(Qt::transparent);
+ 		maskImage.setDevicePixelRatio(ratio);
+-		auto p = QPainter(&maskImage);
+-		auto hq = PainterHighQualityEnabler(p);
+-		svg.render(&p, QRectF(0, 0, width, height));
++		{
++			auto p = QPainter(&maskImage);
++			auto hq = PainterHighQualityEnabler(p);
++			svg.render(&p, QRectF(0, 0, width, height));
++		}
++		if (Entropy::Active()) {
++			Entropy::Sharpen(maskImage);
++		}
+ 		return maskImage;
+ 	}
+ 
+@@ -97,7 +103,11 @@
+ 	const auto two = QRect(width, 0, width * 2, height * 2);
+ 	const auto three = QRect(0, height * 2, width * 3, height * 3);
+ 	if (realscale == 100) {
+-		return maskImage.copy(one);
++		auto result = maskImage.copy(one);
++		if (Entropy::Active()) {
++			Entropy::Sharpen(result);
++		}
++		return result;
+ 	} else if (realscale == 200) {
+ 		return maskImage.copy(two);
+ 	} else if (realscale == 300) {

@@ -1,0 +1,13 @@
+{
+  "minimized": "minimized",
+  "menu.minimize": "Minimize",
+  "menu.restore": "Restore",
+  "menu.maximize": "Maximize",
+  "menu.full": "Full screen",
+  "menu.above": "Keep above",
+  "menu.everywhere": "On every workspace",
+  "menu.to": "Move to workspace",
+  "menu.tile": "Tile this workspace",
+  "menu.close": "Close",
+  "menu.kill": "Force quit"
+}

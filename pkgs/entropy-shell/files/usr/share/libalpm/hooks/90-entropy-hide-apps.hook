@@ -1,0 +1,12 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Operation = Remove
+Type = Path
+Target = usr/share/applications/*.desktop
+Target = usr/share/entropy/hidden-apps
+
+[Action]
+Description = Keeping helpers out of the program list...
+When = PostTransaction
+Exec = /usr/lib/entropy/hide-apps

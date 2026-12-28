@@ -1,0 +1,7 @@
+#!/usr/bin/entropy-facts
+# entropy:summary=Match a PCI device in sysfs by vendor:device ID and optional class prefix.
+# entropy:args=[--class <hex[,hex...]>] <vendor:device|vendor:*>...
+# entropy:hidden=true
+
+# Entropy's own program does this (docs/facts.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-facts "$0" "$@"

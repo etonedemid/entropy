@@ -1,0 +1,7 @@
+#!/usr/bin/entropy-picks
+# entropy:summary=Succeed when a built-in theme is offered on this computer
+# entropy:args=<theme-name>
+# entropy:hidden=true
+
+# Entropy's own program does this (docs/picks.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-picks "$0" "$@"

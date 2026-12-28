@@ -1,0 +1,167 @@
+{
+  "root": {
+    "label": "Pojdi"
+  },
+  "look": {
+    "label": "Videz"
+  },
+  "look.theme": {
+    "label": "Tema"
+  },
+  "look.wallpaper": {
+    "label": "Ozadje"
+  },
+  "look.font": {
+    "label": "Pisava"
+  },
+  "look.icons": {
+    "label": "Ikone"
+  },
+  "look.bar.clock": {
+    "label": "Ura"
+  },
+  "look.bar.clock.sunday-24h": {
+    "label": "Nedelja 14:30"
+  },
+  "look.bar.clock.sunday-12h": {
+    "label": "Nedelja 2:30 PM"
+  },
+  "look.bar.clock.sunday-seconds-24h": {
+    "label": "Nedelja 14:30:05"
+  },
+  "look.bar.clock.sunday-seconds-12h": {
+    "label": "Nedelja 2:30:05 PM"
+  },
+  "look.bar.clock.time-24h": {
+    "label": "14:30"
+  },
+  "look.bar.clock.time-12h": {
+    "label": "2:30 PM"
+  },
+  "look.bar.clock.date-24h": {
+    "label": "Ned 3. maj 14:30"
+  },
+  "look.bar.clock.date-12h": {
+    "label": "Ned 3. maj 2:30 PM"
+  },
+  "look.bar.clock.week": {
+    "label": "3. maj T18 2026"
+  },
+  "look.bar.clock.iso": {
+    "label": "2026-05-03 14:30"
+  },
+  "look.bar.clock.stacked-24h": {
+    "label": "14 — 30"
+  },
+  "look.bar.clock.stacked-12h": {
+    "label": "2 — 30 PM"
+  },
+  "look.bar.clock.stacked-date": {
+    "label": "03. maj T18 '26"
+  },
+  "look.bar.clock.stacked-time": {
+    "label": "14 30"
+  },
+  "look.windows": {
+    "label": "Okna"
+  },
+  "look.windows.opaque": {
+    "label": "Neprosojna okna"
+  },
+  "look.windows.transparent": {
+    "label": "Prosojna okna"
+  },
+  "look.windows.glassy": {
+    "label": "Steklena okna"
+  },
+  "look.workspaces.windows": {
+    "label": "Lebdeče"
+  },
+  "look.workspaces.tiles": {
+    "label": "Ploščice"
+  },
+  "look.workspaces.columns": {
+    "label": "Drsenje"
+  },
+  "programs.browsers": {
+    "label": "Brskalnik"
+  },
+  "programs.editors": {
+    "label": "Urejevalnik"
+  },
+  "programs.terminals": {
+    "label": "Terminal"
+  },
+  "programs.games": {
+    "label": "Igre"
+  },
+  "programs.services": {
+    "label": "Storitev"
+  },
+  "programs.fonts": {
+    "label": "Pisava"
+  },
+  "settings.network": {
+    "label": "Omrežje"
+  },
+  "settings.network.name": {
+    "label": "Ime gostitelja"
+  },
+  "settings.input-methods": {
+    "label": "Metode vnosa"
+  },
+  "settings.language": {
+    "label": "Jezik"
+  },
+  "settings.region.timezone": {
+    "label": "Časovni pas"
+  },
+  "settings.region.formats": {
+    "label": "Formati"
+  },
+  "settings.plugins": {
+    "label": "Vtičniki"
+  },
+  "settings.security": {
+    "label": "Varnost"
+  },
+  "settings.git": {
+    "label": "Git"
+  },
+  "capture.screenshot": {
+    "label": "Posnetek zaslona"
+  },
+  "capture.record.silent": {
+    "label": "Brez zvoka"
+  },
+  "capture.record.microphone": {
+    "label": "Z zvokom namizja + mikrofona"
+  },
+  "capture.record.camera": {
+    "label": "Z zvokom namizja + mikrofona + spletno kamero"
+  },
+  "tools.emoji": {
+    "label": "Emoji"
+  },
+  "tools.send.clipboard": {
+    "label": "Odložišče"
+  },
+  "tools.send.file": {
+    "label": "Datoteka"
+  },
+  "help.keys": {
+    "label": "Bližnjice"
+  },
+  "help.about": {
+    "label": "Vizitka"
+  },
+  "leave.lock": {
+    "label": "Zakleni"
+  },
+  "leave.hibernate": {
+    "label": "Mirovanje"
+  },
+  "leave.screensaver": {
+    "label": "Ohranjevalnik"
+  }
+}

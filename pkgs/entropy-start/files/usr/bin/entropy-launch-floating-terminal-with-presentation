@@ -1,0 +1,6 @@
+#!/usr/bin/entropy-start
+# entropy:summary=Launch a floating terminal with the Entropy presentation wrapper
+# entropy:args=<command>
+
+# Entropy's own program does this (docs/start.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-start "$0" "$@"

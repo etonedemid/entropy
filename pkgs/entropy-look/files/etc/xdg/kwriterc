@@ -1,0 +1,8 @@
+# Made by art/theme.py. The editor's own colors; [$i] keeps the choice in the shared home, made for the other system, out.
+[KTextEditor Renderer]
+Auto Color Theme Selection[$i]=false
+Color Theme[$i]=Entropy
+
+# The overview beside the text marks the page in view with a gray see-through bar. The plain scroll bar does not.
+[KTextEditor View]
+Scroll Bar MiniMap=false

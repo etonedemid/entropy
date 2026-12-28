@@ -1,0 +1,8 @@
+#!/usr/bin/entropy-picks
+# entropy:summary=Pick a shell plugin to enable, disable, clone, or remove
+# entropy:group=menu
+# entropy:name=plugin
+# entropy:args=<enable|disable|clone|remove>
+
+# Entropy's own program does this (docs/picks.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-picks "$0" "$@"

@@ -1,0 +1,10 @@
+[Unit]
+Description=Coding agents and what they start
+
+[Slice]
+# For all of them together, and the most there ever is: the warden sets MemoryHigh below it, to what the owner's programs leave
+# (docs/warden.md, "Memory"). Over this one the kernel ends their biggest program.
+MemoryMax=50%
+MemorySwapMax=0
+CPUWeight=20
+IOWeight=20

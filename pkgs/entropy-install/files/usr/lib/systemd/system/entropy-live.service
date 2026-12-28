@@ -1,0 +1,14 @@
+[Unit]
+Description=Live desktop account
+ConditionKernelCommandLine=entropy.live
+DefaultDependencies=no
+After=systemd-remount-fs.service systemd-sysusers.service systemd-tmpfiles-setup.service local-fs.target
+Before=greetd.service systemd-user-sessions.service sshd.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/lib/entropy/live/start
+
+[Install]
+WantedBy=sysinit.target

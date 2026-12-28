@@ -1,0 +1,6 @@
+#!/usr/bin/entropy-panels
+# entropy:summary=Set and remember the power profile for AC or battery use
+# entropy:args=[autodetect|ac|battery] [power-saver|balanced|performance]
+
+# Entropy's own program does this (docs/panels.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-panels "$0" "$@"

@@ -1,0 +1,78 @@
+// The signs of emblems8.txt for larger icons: 16 by 16 pixels on a black square.
+@ emblem-symbolic-link
+poly 9,1 15,6 9,11 9,8 6,8 4,10 4,14 1,14 1,9 5,5 9,5
+@ emblem-readonly
+rect 2 7 13 14
+rect 4 2 5 6
+rect 10 2 11 6
+rect 5 1 10 2
+clear 7 9 8 11
+@ emblem-unlocked
+rect 2 7 13 14
+rect 4 2 5 6
+rect 5 1 10 2
+rect 10 2 11 3
+clear 7 9 8 11
+@ emblem-important
+rect 7 2 8 9
+rect 7 12 8 13
+@ emblem-favorite
+as favorite
+@ emblem-shared
+disc 12 3.5 2.6
+disc 4 8 2.6
+disc 12 12.5 2.6
+line 4 8 12 3.5 1.6
+line 4 8 12 12.5 1.6
+@ emblem-ok
+line 2 8 6 12
+line 6 12 14 4
+@ emblem-error
+line 3 3 13 13
+line 13 3 3 13
+@ emblem-pause
+rect 3 3 6 12
+rect 9 3 12 12
+@ emblem-synchronizing
+arc 8 8 5.5 200 340 2
+arc 8 8 5.5 20 160 2
+rect 13 2 14 6
+rect 10 5 14 6
+rect 1 9 2 13
+rect 1 9 5 10
+@ emblem-added
+rect 7 3 8 12
+rect 3 7 12 8
+@ emblem-remove
+rect 3 7 12 8
+@ emblem-question
+at 4 2
+.######.
+##....##
+......##
+....###.
+...##...
+...##...
+........
+........
+...##...
+...##...
+@ emblem-information
+rect 7 2 8 3
+rect 7 6 8 13
+@ emblem-mounted
+poly 4,2 13,8 4,14
+@ emblem-unmounted
+poly 8,2 14,8 2,8
+rect 2 11 13 12
+@ vcs-locally-modified
+poly 11,1 15,5 6,14 2,10
+rect 1 11 2 14
+rect 1 13 4 14
+@ vcs-update-required
+rect 7 2 8 8
+poly 2,7 14,7 8,14
+@ emblem-ignored
+rect 2 7 3 8
+rect 7 7 8 8
+rect 12 7 13 8

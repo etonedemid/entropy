@@ -1,0 +1,23 @@
+/* Made by art/theme.py. */
+* { all: unset; font-family: "Entropy Mono"; font-size: 16px; color: #ff6a60; }
+.window { background: #040202; padding: 20px; }
+tabs { padding: 0 0 10px; }
+tabs > tab { margin-right: 10px; padding: 0 10px; min-height: 28px; }
+tabs > tab > .tab-label { color: #ff6a60; }
+tabs > tab:hover { box-shadow: inset 0 0 0 1px #ffe8e0; }
+tabs > tab:checked { background: #e01414; }
+tabs > tab:checked > .tab-label { color: #040202; }
+tabs > tab:focus { background: #ffe8e0; }
+tabs > tab:focus > .tab-label { color: #040202; }
+.page { padding: 10px 0; }
+.image-label { padding: 4px; }
+flowboxchild > .card, button > .card { border: 2px solid #5c1f22; background-color: #040202; padding: 4px; }
+flowboxchild:hover > .card, button:hover > .card { border-color: #ffe8e0; }
+flowboxchild:focus > .card, flowboxchild:selected > .card, flowboxchild:active > .card, button:focus > .card, button:selected > .card, button:active > .card { border-color: #ffe8e0; background-color: #ffe8e0; }
+flowboxchild:focus .image-label, flowboxchild:selected .image-label, button:focus .image-label, button:selected .image-label { color: #040202; }
+.region-button { padding: 4px 20px; box-shadow: inset 0 0 0 1px #a83c3a; }
+.region-button:hover { box-shadow: inset 0 0 0 1px #ffe8e0; }
+.region-button:focus { background: #ffe8e0; }
+.region-button:focus > label { color: #040202; }
+.region-button:disabled > label { color: #a83c3a; }
+scrollbar slider { background: #5c1f22; min-width: 6px; min-height: 6px; }

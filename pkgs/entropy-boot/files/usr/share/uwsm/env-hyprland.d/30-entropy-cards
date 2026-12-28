@@ -1,0 +1,21 @@
+# Author: etonedemid
+# With a monitor plugged into the processor's own graphics, that chip draws the desktop, and the NVIDIA card keeps its memory
+# for games and models; its connectors go on working. Otherwise the desktop picks the card the computer started on.
+# To switch it off: "unset AQ_DRM_DEVICES ENTROPY_DRAWS_ON" in ~/.config/uwsm/env-hyprland, which is read after this.
+_small="" _big="" _drm=${ENTROPY_SYS_DRM:-/sys/class/drm}
+if [ -z "${AQ_DRM_DEVICES:-}" ]; then
+  for _s in "$_drm"/card*-*/status; do
+    [ -r "$_s" ] || continue
+    _card=${_s%/status}; _card=${_card##*/}; _card=${_card%%-*}
+    _driver=$(readlink -f "$_drm/$_card/device/driver")
+    case ${_driver##*/} in
+      i915 | xe) read -r _on <"$_s"; [ "$_on" != connected ] || _small=/dev/dri/$_card ;;
+      nvidia) _big=/dev/dri/$_card ;;
+    esac
+  done
+  if [ -n "$_small" ] && [ -n "$_big" ]; then
+    export AQ_DRM_DEVICES="$_small:$_big"
+    export ENTROPY_DRAWS_ON=intel
+  fi
+fi
+unset _small _big _drm _s _card _driver _on

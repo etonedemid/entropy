@@ -1,0 +1,8 @@
+#!/usr/bin/entropy-start
+# entropy:summary=Wake displays and restore brightness after idle
+# entropy:group=system
+# entropy:name=wake
+# entropy:examples=entropy system wake
+
+# Entropy's own program does this (docs/start.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-start "$0" "$@"

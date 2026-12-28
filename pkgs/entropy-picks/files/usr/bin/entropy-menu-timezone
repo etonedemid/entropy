@@ -1,0 +1,7 @@
+#!/usr/bin/entropy-picks
+# entropy:summary=Select and set the system timezone
+# entropy:group=menu
+# entropy:name=timezone
+
+# Entropy's own program does this (docs/picks.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-picks "$0" "$@"

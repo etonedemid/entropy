@@ -1,0 +1,11 @@
+[Unit]
+Description=Delete checkpoints that are over the limits
+
+[Service]
+Type=oneshot
+ExecStartPre=-+/usr/lib/entropy/after-game %N
+# When the program does not start, or falls, its Python takes over.
+ExecStart=/bin/sh -c '/usr/bin/entropy reverse prune; c=$$?; [ $$c -lt 126 ] || exec /usr/lib/entropy/entropy-py reverse prune; exit $$c'
+Nice=19
+CPUSchedulingPolicy=idle
+IOSchedulingClass=idle

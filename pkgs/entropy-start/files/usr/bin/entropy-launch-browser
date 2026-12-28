@@ -1,0 +1,6 @@
+#!/usr/bin/entropy-start
+# entropy:summary=Launch the default browser as determined by xdg-settings.
+# entropy:args=[url]
+
+# Entropy's own program does this (docs/start.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-start "$0" "$@"

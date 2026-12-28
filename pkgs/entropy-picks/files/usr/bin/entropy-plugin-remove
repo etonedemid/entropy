@@ -1,0 +1,8 @@
+#!/usr/bin/entropy-picks
+# entropy:summary=Remove an installed shell plugin
+# entropy:group=plugin
+# entropy:args=[id] [--yes]
+# entropy:alias=entropy plugin rm
+
+# Entropy's own program does this (docs/picks.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-picks "$0" "$@"

@@ -1,0 +1,7 @@
+#!/usr/bin/entropy-keys
+# entropy:summary=Show or adjust brightness on the focused display.
+# entropy:args=[--no-osd] [--monitor name] [+N%|N%-|N%|off|on]
+# entropy:examples=entropy brightness display | entropy brightness display +5% | entropy brightness display --monitor DP-1 50% | entropy brightness display off | entropy brightness display on
+
+# Entropy's own program does this (docs/keys.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-keys "$0" "$@"

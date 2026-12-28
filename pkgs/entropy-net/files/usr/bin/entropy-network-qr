@@ -1,0 +1,7 @@
+#!/usr/bin/entropy-net
+# entropy:summary=Generate a Wi-Fi QR matrix for the shell
+# entropy:group=network
+# entropy:args=[--meta] [interface]
+
+# Entropy's own program does this (docs/net.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-net "$0" "$@"

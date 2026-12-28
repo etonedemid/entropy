@@ -1,0 +1,14 @@
+[Unit]
+Description=Choose a Checkpoint
+DefaultDependencies=no
+ConditionPathExists=/etc/initrd-release
+After=initrd-root-device.target systemd-udevd.service
+Before=sysroot.mount initrd-root-fs.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/entropy-console rewind
+StandardInput=tty-force
+TTYPath=/dev/tty1
+StandardOutput=tty
+TimeoutStartSec=infinity

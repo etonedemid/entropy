@@ -1,0 +1,24 @@
+#!/bin/bash
+# Author: etonedemid
+# What yay wants root to do goes through here (update.py, programs). yay looks for what a program needs by the name alone, and puts
+# what it finds in the AUR over an installed program of that name, also over one that was built here and over one of the repositories.
+#   ENTROPY_SAME   the names it may replace, with spaces between them
+#   ENTROPY_ASK    the program that asks for the password
+export LC_ALL=C.UTF-8
+files=() names=() reason=
+for a; do
+  case $a in
+    --asexplicit) reason=-e ;; --asdeps) reason=-d ;;
+    *.pkg.tar*) files+=("$a") ;; -*|pacman|/*.conf) ;; *) names+=("$a") ;;
+  esac
+done
+# pacman gets an empty input here: it can stop at a question of its own, and would take the answer from the names below.
+if ((${#files[@]})); then
+  while read -r name; do      # NAME-debug comes with NAME, which is looked at, too
+    [[ $name == *-debug || " $ENTROPY_SAME " == *" $name "* || $(pacman -Qq -- "$name" 2>/dev/null </dev/null) != "$name" ]] && continue
+    echo "==> ERROR: $name of the AUR is another program than the $name here" >&2; exit 1
+  done < <(pacman -Qqp -- "${files[@]}" 2>/dev/null </dev/null)
+elif [[ $2 == -D && $reason && ${#names[@]} -gt 0 && $(pacman -Qq $reason -- "${names[@]}" 2>/dev/null </dev/null | sort) == "$(printf '%s\n' "${names[@]}" | sort)" ]]; then
+  exit 0                    # that is how they are noted already: no password for it
+fi
+exec "${ENTROPY_ASK:-sudo}" "$@"

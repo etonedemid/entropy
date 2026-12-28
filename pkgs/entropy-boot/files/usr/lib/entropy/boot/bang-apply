@@ -1,0 +1,64 @@
+#!/bin/bash
+# Author: etonedemid
+# bang-apply KEY=VALUE...: makes the answers of the big bang true (src/bang.h). The galaxy spins until this ends, so slow
+# things (programs to download) wait for the desktop. Each part stands alone: one that fails leaves the others be.
+#
+#   windows=floating|dwindle|scrolling   layouts=us,de   switch=grp:alt_shift_toggle   theme=NAME   kits=a,b
+#   agent=claude|opencode|none   clients=steam,discord,telegram   clock=24|12   bar=bottom|top   goodbye=TEXT   motion=on|still
+#
+# ~/.config/entropy/choices keeps them, a line each; /usr/share/entropy/hypr/10-desktop.lua and the next big bang read it.
+exec 2> >(exec 3>&-; systemd-cat -t entropy-bang)
+conf=${XDG_CONFIG_HOME:-$HOME/.config} state=${XDG_STATE_HOME:-$HOME/.local/state}/entropy
+mkdir -p "$conf/entropy" "$state"
+set -a; eval "$(systemctl --user show-environment)"; set +a      # the cover started before the desktop's settings were known
+declare -A is
+if [[ -f $conf/entropy/choices ]]; then while read -r k v; do [[ -n $k && $k != '#'* ]] && is[$k]=$v; done < "$conf/entropy/choices"; fi
+for a in "$@"; do is[${a%%=*}]=${a#*=}; done
+# Layouts answered now replace a list picked in settings since.
+[[ " $* " != *" layouts="* ]] || rm -f "$conf/entropy/keyboard-layouts"
+{ echo "# What you answered in the big bang (entropy bang asks again)."; for k in windows layouts switch theme kits agent clients clock bar goodbye motion; do echo "$k ${is[$k]}"; done; } > "$conf/entropy/choices.new" &&
+  mv -f "$conf/entropy/choices.new" "$conf/entropy/choices"
+
+try() { timeout 6 "$@" >&2 3>&- || echo "did not work ($?): $*" >&2; }
+
+# The words at the end. A list the person wrote by hand stays, unless they typed new words here.
+own="# From the big bang."
+if [[ -n ${is[goodbye]} ]]; then printf '%s\n%s\n' "$own" "${is[goodbye]}" > "$conf/entropy/goodbye.txt"
+elif [[ -f $conf/entropy/goodbye.txt ]] && read -r l < "$conf/entropy/goodbye.txt" && [[ $l == "$own" ]]; then rm -f "$conf/entropy/goodbye.txt"; fi
+
+# How windows behave: 20-windows.lua keeps a "default" line and one for each workspace that differs.
+if [[ ${is[windows]} =~ ^(floating|dwindle|scrolling)$ ]]; then
+  { echo "default ${is[windows]}"; [[ ! -f $state/layouts ]] || grep -v '^default ' "$state/layouts"; } > "$state/layouts.new"; mv -f "$state/layouts.new" "$state/layouts"
+fi
+
+case ${is[agent]} in
+  none) rm -f "$conf/entropy/defaults/agent" ;;
+  claude | opencode) command -v "${is[agent]}" >/dev/null && try entropy-default-agent --select "${is[agent]}" ;;
+esac
+{
+  try entropy-bar position "${is[bar]:-bottom}"
+  if [[ ${is[clock]} == 12 ]]; then try entropy-bar set entropy.clock format "ddd d MMM  h:mm AP"; else try entropy-bar set entropy.clock format "ddd d MMM  HH:mm"; fi
+} &
+{
+  now=; read -r now 2>/dev/null < "$HOME/.local/state/entropy/current/theme.name"
+  [[ -z ${is[theme]} || ${is[theme]} == "$now" ]] || try entropy-theme-set "${is[theme]}"
+} &
+if command -v entropy-clients >/dev/null; then
+  for c in steam discord telegram; do
+    [[ -x /usr/lib/entropy/clients/$c ]] || continue
+    [[ ,${is[clients]}, == *,$c,* ]] && s=on || s=off
+    try entropy-clients "$c" "$s" &
+  done
+fi
+wait $(jobs -p)
+try hyprctl reload
+
+# Programs come once the desktop is there, in a window that shows what it does and asks for the password.
+new=(); for k in ${is[kits]//,/ }; do [[ $k =~ ^[a-z0-9-]+$ && ! -e /var/lib/entropy/kits/$k.json ]] && new+=("$k"); done
+if (( ${#new[@]} )); then
+  systemd-run --user --quiet --collect --unit="entropy-kits-$$" bash -c '
+    for _ in {1..150}; do [[ -e $XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/arrived ]] && break; sleep .2; done; sleep 1.5
+    uwsm-app -p OOMPolicy=continue -- xdg-terminal-exec --app-id=org.entropy.terminal --title="new programs" -e bash -c "$1" _ $2' \
+    _ 'entropy kit add "$@"; echo; read -rsn1 -p "> press any key"' "${new[*]}" >&2 3>&-
+fi
+touch "$state/born"; rm -f "$state/bang-tries"

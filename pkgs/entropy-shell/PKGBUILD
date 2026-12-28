@@ -1,0 +1,13 @@
+# Author: etonedemid
+# The bar, its icons and panels, and the desktop's settings.
+pkgname=entropy-shell
+pkgver=1.0
+pkgrel=22
+pkgdesc="Entropy desktop: taskbar, GPU and checkpoint panels, line icons, shortcuts"
+arch=(any)
+license=(MIT)
+# The screensaver of another system, which ours (files/usr/share/entropy/screensaver) took the place of.
+replaces=(omarchy-screensaver)
+conflicts=(omarchy-screensaver)
+depends=(entropy-desktop entropy-core entropy-quickshell entropy-look entropy-hud entropy-theme entropy-keys entropy-session wl-clipboard jq pciutils python-gobject glib2 libnotify xdg-terminal-exec entropy-feed entropy-capture entropy-panels entropy-start entropy-settings entropy-moves entropy-files entropy-net entropy-facts entropy-usage entropy-picks)
+package() { cp -a --no-preserve=ownership "$startdir/files/." "$pkgdir/"; }

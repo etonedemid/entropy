@@ -1,0 +1,42 @@
+#!/bin/bash
+
+# entropy:summary=Toggle Entropy features between enabled and disabled
+# entropy:args=<flag-name> [toggle|on|off]
+
+if (($# < 1)); then
+  echo "Usage: entropy-toggle <flag-name> [toggle|on|off]" >&2
+  exit 1
+fi
+
+FLAG_NAME="$1"
+ACTION="${2:-toggle}"
+FLAG="$HOME/.local/state/entropy/toggles/$FLAG_NAME"
+
+enable() {
+  mkdir -p "$(dirname "$FLAG")"
+  touch "$FLAG"
+}
+
+disable() {
+  rm -f "$FLAG"
+}
+
+case "$ACTION" in
+  toggle|"")
+    if [[ -f $FLAG ]]; then
+      disable
+    else
+      enable
+    fi
+    ;;
+  on)
+    enable
+    ;;
+  off)
+    disable
+    ;;
+  *)
+    echo "Usage: entropy-toggle <flag-name> [toggle|on|off]" >&2
+    exit 1
+    ;;
+esac

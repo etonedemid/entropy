@@ -1,0 +1,18 @@
+#!/bin/bash
+
+# entropy:summary=Install the NordVPN service with optional GUI.
+# entropy:requires-sudo=true
+
+echo "Installing NordVPN..."
+entropy-pkg-add nordvpn-bin
+
+echo "Enabling NordVPN daemon..."
+sudo systemctl enable --now nordvpnd
+
+echo "Adding user to nordvpn group..."
+sudo usermod -aG nordvpn "$USER"
+
+echo -e "\nNordVPN installed! After reboot, run 'nordvpn login' to authenticate."
+
+echo
+gum confirm --affirmative "$(entropy-i18n common.yes)" --negative "$(entropy-i18n common.no)" "$(entropy-i18n nordvpn.rebootNow)" && entropy-system reboot

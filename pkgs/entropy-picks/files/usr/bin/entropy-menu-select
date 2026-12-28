@@ -1,0 +1,9 @@
+#!/usr/bin/entropy-picks
+# entropy:summary=Pick one or multiple options from a menu
+# entropy:group=menu
+# entropy:name=select
+# entropy:args=prompt [option...] [-- --multiple --selected <value> --on-change <command-json> --change-key <key> --width <pixels> --maxheight <pixels>]
+# entropy:examples=entropy menu select Format jpg png|entropy-menu-select Resolution 4k 1080p 720p -- --width 400
+
+# Entropy's own program does this (docs/picks.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-picks "$0" "$@"

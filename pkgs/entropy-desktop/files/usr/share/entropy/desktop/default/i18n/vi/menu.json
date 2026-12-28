@@ -1,0 +1,167 @@
+{
+  "root": {
+    "label": "Đi"
+  },
+  "look": {
+    "label": "Giao diện"
+  },
+  "look.theme": {
+    "label": "Chủ đề"
+  },
+  "look.wallpaper": {
+    "label": "Hình nền"
+  },
+  "look.font": {
+    "label": "Phông chữ"
+  },
+  "look.icons": {
+    "label": "Biểu tượng"
+  },
+  "look.bar.clock": {
+    "label": "Đồng hồ"
+  },
+  "look.bar.clock.sunday-24h": {
+    "label": "Chủ nhật 14:30"
+  },
+  "look.bar.clock.sunday-12h": {
+    "label": "Chủ nhật 2:30 PM"
+  },
+  "look.bar.clock.sunday-seconds-24h": {
+    "label": "Chủ nhật 14:30:05"
+  },
+  "look.bar.clock.sunday-seconds-12h": {
+    "label": "Chủ nhật 2:30:05 PM"
+  },
+  "look.bar.clock.time-24h": {
+    "label": "14:30"
+  },
+  "look.bar.clock.time-12h": {
+    "label": "2:30 PM"
+  },
+  "look.bar.clock.date-24h": {
+    "label": "CN 3 tháng 5 14:30"
+  },
+  "look.bar.clock.date-12h": {
+    "label": "CN 3 tháng 5 2:30 PM"
+  },
+  "look.bar.clock.week": {
+    "label": "3 tháng 5 W18 2026"
+  },
+  "look.bar.clock.iso": {
+    "label": "2026-05-03 14:30"
+  },
+  "look.bar.clock.stacked-24h": {
+    "label": "14 — 30"
+  },
+  "look.bar.clock.stacked-12h": {
+    "label": "2 — 30 PM"
+  },
+  "look.bar.clock.stacked-date": {
+    "label": "03 tháng 5 W18 '26"
+  },
+  "look.bar.clock.stacked-time": {
+    "label": "14 30"
+  },
+  "look.windows": {
+    "label": "Cửa sổ"
+  },
+  "look.windows.opaque": {
+    "label": "Cửa sổ đặc"
+  },
+  "look.windows.transparent": {
+    "label": "Cửa sổ trong suốt"
+  },
+  "look.windows.glassy": {
+    "label": "Cửa sổ kính"
+  },
+  "look.workspaces.windows": {
+    "label": "Nổi"
+  },
+  "look.workspaces.tiles": {
+    "label": "Xếp ô"
+  },
+  "look.workspaces.columns": {
+    "label": "Cuộn"
+  },
+  "programs.browsers": {
+    "label": "Trình duyệt"
+  },
+  "programs.editors": {
+    "label": "Trình soạn thảo"
+  },
+  "programs.terminals": {
+    "label": "Terminal"
+  },
+  "programs.games": {
+    "label": "Trò chơi"
+  },
+  "programs.services": {
+    "label": "Dịch vụ"
+  },
+  "programs.fonts": {
+    "label": "Phông chữ"
+  },
+  "settings.network": {
+    "label": "Mạng"
+  },
+  "settings.network.name": {
+    "label": "Tên máy chủ"
+  },
+  "settings.input-methods": {
+    "label": "Phương thức nhập"
+  },
+  "settings.language": {
+    "label": "Ngôn ngữ"
+  },
+  "settings.region.timezone": {
+    "label": "Múi giờ"
+  },
+  "settings.region.formats": {
+    "label": "Định dạng"
+  },
+  "settings.plugins": {
+    "label": "Plugin"
+  },
+  "settings.security": {
+    "label": "Bảo mật"
+  },
+  "settings.git": {
+    "label": "Git"
+  },
+  "capture.screenshot": {
+    "label": "Chụp màn hình"
+  },
+  "capture.record.silent": {
+    "label": "Không có âm thanh"
+  },
+  "capture.record.microphone": {
+    "label": "Có âm thanh hệ thống + micro"
+  },
+  "capture.record.camera": {
+    "label": "Có âm thanh hệ thống + micro + webcam"
+  },
+  "tools.emoji": {
+    "label": "Emoji"
+  },
+  "tools.send.clipboard": {
+    "label": "Bảng nhớ tạm"
+  },
+  "tools.send.file": {
+    "label": "Tệp"
+  },
+  "help.keys": {
+    "label": "Phím tắt"
+  },
+  "help.about": {
+    "label": "Giới thiệu"
+  },
+  "leave.lock": {
+    "label": "Khóa"
+  },
+  "leave.hibernate": {
+    "label": "Ngủ đông"
+  },
+  "leave.screensaver": {
+    "label": "Bảo vệ màn hình"
+  }
+}

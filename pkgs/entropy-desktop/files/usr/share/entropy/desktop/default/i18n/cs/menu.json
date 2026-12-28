@@ -1,0 +1,167 @@
+{
+  "root": {
+    "label": "Přejít"
+  },
+  "look": {
+    "label": "Vzhled"
+  },
+  "look.theme": {
+    "label": "Motiv"
+  },
+  "look.wallpaper": {
+    "label": "Pozadí"
+  },
+  "look.font": {
+    "label": "Písmo"
+  },
+  "look.icons": {
+    "label": "Ikony"
+  },
+  "look.bar.clock": {
+    "label": "Hodiny"
+  },
+  "look.bar.clock.sunday-24h": {
+    "label": "Neděle 14:30"
+  },
+  "look.bar.clock.sunday-12h": {
+    "label": "Neděle 2:30 PM"
+  },
+  "look.bar.clock.sunday-seconds-24h": {
+    "label": "Neděle 14:30:05"
+  },
+  "look.bar.clock.sunday-seconds-12h": {
+    "label": "Neděle 2:30:05 PM"
+  },
+  "look.bar.clock.time-24h": {
+    "label": "14:30"
+  },
+  "look.bar.clock.time-12h": {
+    "label": "2:30 PM"
+  },
+  "look.bar.clock.date-24h": {
+    "label": "Ne 3 května 14:30"
+  },
+  "look.bar.clock.date-12h": {
+    "label": "Ne 3 května 2:30 PM"
+  },
+  "look.bar.clock.week": {
+    "label": "3 května T18 2026"
+  },
+  "look.bar.clock.iso": {
+    "label": "2026-05-03 14:30"
+  },
+  "look.bar.clock.stacked-24h": {
+    "label": "14 — 30"
+  },
+  "look.bar.clock.stacked-12h": {
+    "label": "2 — 30 PM"
+  },
+  "look.bar.clock.stacked-date": {
+    "label": "03 května T18 '26"
+  },
+  "look.bar.clock.stacked-time": {
+    "label": "14 30"
+  },
+  "look.windows": {
+    "label": "Okna"
+  },
+  "look.windows.opaque": {
+    "label": "Neprůhledná okna"
+  },
+  "look.windows.transparent": {
+    "label": "Průhledná okna"
+  },
+  "look.windows.glassy": {
+    "label": "Skleněná okna"
+  },
+  "look.workspaces.windows": {
+    "label": "Plovoucí"
+  },
+  "look.workspaces.tiles": {
+    "label": "Dlaždice"
+  },
+  "look.workspaces.columns": {
+    "label": "Posouvání"
+  },
+  "programs.browsers": {
+    "label": "Prohlížeč"
+  },
+  "programs.editors": {
+    "label": "Editor"
+  },
+  "programs.terminals": {
+    "label": "Terminál"
+  },
+  "programs.games": {
+    "label": "Hry"
+  },
+  "programs.services": {
+    "label": "Služba"
+  },
+  "programs.fonts": {
+    "label": "Písmo"
+  },
+  "settings.network": {
+    "label": "Síť"
+  },
+  "settings.network.name": {
+    "label": "Název hostitele"
+  },
+  "settings.input-methods": {
+    "label": "Vstupní metody"
+  },
+  "settings.language": {
+    "label": "Jazyk"
+  },
+  "settings.region.timezone": {
+    "label": "Časové pásmo"
+  },
+  "settings.region.formats": {
+    "label": "Formáty"
+  },
+  "settings.plugins": {
+    "label": "Pluginy"
+  },
+  "settings.security": {
+    "label": "Zabezpečení"
+  },
+  "settings.git": {
+    "label": "Git"
+  },
+  "capture.screenshot": {
+    "label": "Snímek obrazovky"
+  },
+  "capture.record.silent": {
+    "label": "Bez zvuku"
+  },
+  "capture.record.microphone": {
+    "label": "Se zvukem plochy + mikrofonu"
+  },
+  "capture.record.camera": {
+    "label": "Se zvukem plochy + mikrofonu + kamerou"
+  },
+  "tools.emoji": {
+    "label": "Emoji"
+  },
+  "tools.send.clipboard": {
+    "label": "Schránka"
+  },
+  "tools.send.file": {
+    "label": "Soubor"
+  },
+  "help.keys": {
+    "label": "Klávesové zkratky"
+  },
+  "help.about": {
+    "label": "O aplikaci"
+  },
+  "leave.lock": {
+    "label": "Zamknout"
+  },
+  "leave.hibernate": {
+    "label": "Hibernovat"
+  },
+  "leave.screensaver": {
+    "label": "Spořič obrazovky"
+  }
+}

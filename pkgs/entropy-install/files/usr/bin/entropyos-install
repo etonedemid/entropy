@@ -1,0 +1,1374 @@
+#!/usr/bin/python3 -I
+"""Entropy installer.
+
+  entropyos-install                 ask what to do
+  entropyos-install beside          put Entropy next to the Linux on this computer, sharing its home folder
+  entropyos-install disk DEVICE     erase a whole disk and install Entropy on it
+  entropyos-install remove          take Entropy out again (run it from the other system or the live medium)
+
+  --dry-run          show the exact plan, change nothing
+  --image PATH       take the system from this squashfs file, block device or folder (default: the live medium)
+  --root UUID        with beside or remove: the btrfs pool to use, when there is more than one
+  --user NAME        with beside: whose account to bring along, when there is more than one
+  --replace          with beside: swap out an Entropy that is already there
+  --with-snapshots   with remove: also delete the copies of your home folder that Entropy made
+  --config FILE      answers in JSON, for tests: action, confirm, and the options above; for disk also
+                     username, full_name, password, hostname, timezone
+
+How it stays safe: everything new goes into btrfs subvolumes named @entropyos*, into EFI/entropyos on the EFI
+partition and into one firmware entry. Before anything is made, a journal inside @entropyos says so, and undo and
+remove both work from that journal, so a power cut leaves nothing that the next run cannot clear away.
+The old system is only ever mounted read-only, and every mount is private to this program.
+"""
+import argparse, base64, configparser, ctypes, datetime, fcntl, fnmatch, getpass, glob, hashlib, json, os, re, shutil, signal, stat
+import struct, subprocess, sys, termios, textwrap, time, tty, uuid, zlib
+from pathlib import Path
+
+GIB, MIB = 1 << 30, 1 << 20
+NEED_FREE, NEED_ESP = 40 * GIB, 700 * MIB
+W = Path("/run/entropyos-install")                 # our mounts; nobody else sees them
+IMG, POOL, OLD, NEW, ESP, SCRATCH = (W / n for n in ("image", "pool", "old", "new", "esp", "scratch"))
+LOG = Path("/var/log/entropyos-install.log")
+MAIN, SUBS = "@entropyos", {"@entropyos": "", "@entropyos-log": "var/log", "@entropyos-cache": "var/cache"}
+STATE = "var/lib/entropy/install/journal.json"     # inside the new system
+ADOPT = "var/lib/entropy/adopt"
+ESPDIR = "EFI/entropyos"
+ASIDE = ".replaced"
+BASE_GROUPS = ("wheel", "video", "audio", "input", "render", "storage", "lp", "network")
+
+# What may be added to a home folder that another desktop also uses: only what Entropy's own desktop reads. The rest
+# of /etc/skel (browser flags, autostart, launchers, git, editors, shells, agents) would change the other system.
+HOME_OK = (".config/hypr", ".config/hyprland-mimeapps.list", ".config/hyprland-preview-share-picker", ".config/entropy",
+           ".config/foot", ".config/qtengine", ".config/xdg-desktop-portal/hyprland-portals.conf",
+           ".local/state/entropy", ".local/share/entropy")
+# Services of the desktop session, switched on for the machine and not in anyone's home. Whoever's name they carry in front.
+USER_UNITS = ("bt-agent.service", "*-recover-internal-monitor.service", "*-sleep-lock.service", "*-clock-resync.timer")
+TOOLS = "/usr/lib/entropy/install"                 # sign-in, new-home and keep-sign-ins, run inside the new system
+
+
+TOUCHED = False                                    # has anything been changed yet?
+
+class Stop(Exception):
+    """Ends the run with a message a person can act on."""
+class Nothing(Stop):
+    """The same, when what is wrong is on the screen already."""
+class Interrupted(BaseException):
+    pass
+
+
+# ---------------------------------------------------------------- the log and the screen
+
+def log(text):
+    try:
+        with os.fdopen(os.open(LOG, os.O_WRONLY | os.O_CREAT | os.O_APPEND | os.O_NOFOLLOW, 0o600), "a") as f:
+            for line in str(text).rstrip().splitlines() or [""]: f.write(f"{datetime.datetime.now():%F %T} {line}\n")
+    except OSError: pass
+
+# The screens are pieces of the red start-up log (docs/look.md): one column of states, "$" before a section, meters in letters.
+TTY = sys.stdout.isatty() and os.environ.get("TERM", "dumb") != "dumb"
+COLOR = TTY and "NO_COLOR" not in os.environ
+UTF = (sys.stdout.encoding or "").lower().replace("-", "") == "utf8"
+PALETTE = dict(text="255;106;96", pale="255;232;224", dim="168;60;58", faint="92;31;34", hot="224;20;20", bad="255;72;72")
+BOX = "\033[0;38;2;255;106;96;48;2;4;2;2m" if COLOR else ""     # red on black, whatever the colors of the terminal are
+OK, FAILED, NOTE, WAITS = "[  OK  ]", "[FAILED]", "[ NOTE ]", "        "
+STARS = ("*     ", "**    ", "***   ", " ***  ", "  *** ", "   ***", "    **", "     *", "    **", "   ***", "  *** ", " ***  ", "***   ", "**    ")
+
+def paint(text, color): return f"\033[38;2;{PALETTE[color]}m{text}{BOX}" if COLOR else str(text)
+def title(text): return f"\033[38;2;4;2;2;48;2;{PALETTE['hot']}m {text} {BOX}" if COLOR else f"[{text}]"
+def put(text="", end="\n"):
+    try: print(text, end=end, flush=True)
+    except (OSError, ValueError): pass          # the terminal is gone; the work, or the undo, goes on
+def width(): return min(shutil.get_terminal_size((90, 24)).columns, 100) - 2
+def wrap(text, indent): return ("\n" + " " * indent).join(x for part in text.split("\n") for x in textwrap.wrap(part, width() - indent, break_long_words=False, break_on_hyphens=False) or [""])
+def para(text, color="text"):
+    for line in wrap(text, 0).split("\n"): put(" " + paint(line, color))
+def line(state, text, color="text"): put(" " + paint(state, {OK: "text", FAILED: "pale", NOTE: "text"}.get(state, "hot")) + " " + paint(wrap(text, 10), color))
+def section(text): put(); put(" " + paint("$", "hot") + " " + text)
+def verdict(text, more=""): put(); put(" " + title(text) + " " + paint(more, "pale"))
+def pairs(items):
+    """Two columns: what it is, and what about it."""
+    wide = max(len(head) for head, _ in items) + 2
+    for head, text in items: put("   " + paint(f"{head:<{wide}}", "dim") + paint(wrap(text, wide + 3), "pale"))
+def meter(part, cells=24): full = max(0, min(cells, round(cells * part))); return "[" + paint("#" * full, "pale") + paint("-" * (cells - full), "faint") + "]"
+def dashes(): put(" " + paint("".join(("─" if UTF else "-") if zlib.crc32(b"%d" % i) % 100 < 40 else " " for i in range(width() - 1)).rstrip(), "faint"))
+
+def header(name, about):
+    put("\033[2J\033[H" if TTY else "", end=""); dashes(); put(" " + title(name) + " " + paint(about, "dim"))
+KEYS = []                                          # how the terminal's keyboard was set before the steps
+def keys_off():
+    """While the steps run, what is typed does not smear over them. Ctrl-C still works."""
+    if not TTY or not sys.stdin.isatty(): return
+    was = termios.tcgetattr(0); quiet = termios.tcgetattr(0); quiet[3] &= ~termios.ECHO; KEYS.append(was); termios.tcsetattr(0, termios.TCSADRAIN, quiet)
+def screen_back():
+    """Give the terminal its own colors and keys again. Keys pressed meanwhile are forgotten."""
+    try: KEYS and termios.tcsetattr(0, termios.TCSAFLUSH, KEYS[0])
+    except (OSError, termios.error): pass       # the window is closed
+    if TTY: put("\033[?25h", end="")
+    if COLOR: put("\033[0m\033[K", end="")
+
+def ask(prompt, default=""):
+    put(" " + prompt + (paint(f" [{default}]", "dim") if default else "") + " " + (f"\033[38;2;{PALETTE['pale']}m" if COLOR else ""), end="")
+    try: answer = input().strip()
+    except EOFError: raise Stop("There is no one to answer here. Run it in a terminal.")
+    finally: put(BOX, end="")
+    return answer or default
+def keys(*pairs_): return "  ".join(f"[{k}] " + paint(what, "dim") for k, what in pairs_)
+def confirm(question, config):
+    if config is not None:
+        if config.get("confirm") is True: return
+        raise Stop("The answers file does not confirm this ('confirm': true).")
+    put(); put(" " + paint(question, "pale"))
+    if not re.fullmatch("y|yes", ask(keys(("y", "yes"), ("n", "no")) + paint(" >", "hot")), re.I): put(); para("Nothing was changed."); put(); sys.exit(0)
+
+def choose(rows_, start=None):
+    """Pick a row with the arrow keys or its number. A row is (text, notes under it, can be picked). None: leave."""
+    good = [i for i, x in enumerate(rows_) if x[2]]; at = start if start in good else good[0]; tall = sum(1 + len(x[1]) for x in rows_); wide = width() - 1
+    def draw():
+        for i, (text, notes, can) in enumerate(rows_):
+            shown = f"{'>' if i == at else ' '} {good.index(i) + 1 if can else ' '}  {text}"[:wide]
+            if i == at and COLOR: shown = f"\033[38;2;4;2;2;48;2;{PALETTE['pale']}m{shown:<{wide}}{BOX}"
+            put("\r\033[K " + (shown if can else paint(shown, "dim")))
+            for n in notes: put("\r\033[K      " + paint(n[:wide - 5], "dim"))
+        put("\r\033[K"); put("\r\033[K " + keys(("enter", "choose"), ("esc", "leave")), end="")
+    fd = sys.stdin.fileno(); was = termios.tcgetattr(fd)
+    try:
+        tty.setcbreak(fd); put("\033[?25l", end=""); draw()
+        while True:
+            key = os.read(fd, 16)
+            if key in (b"\r", b"\n"): return at
+            if key in (b"\x1b", b"q", b""): return None
+            if key.isdigit() and 1 <= int(key) <= len(good): at = good[int(key) - 1]
+            elif key in (b"\x1b[A", b"\x1bOA", b"k"): at = good[(good.index(at) - 1) % len(good)]
+            elif key in (b"\x1b[B", b"\x1bOB", b"j", b"\t"): at = good[(good.index(at) + 1) % len(good)]
+            else: continue
+            put(f"\033[{tall + 1}F", end=""); draw()
+    finally: termios.tcsetattr(fd, termios.TCSADRAIN, was); put("\033[?25h"); put()
+
+class Steps:
+    """The steps as lines of the log, redrawn in place on a terminal, printed as they come elsewhere."""
+    running = None                              # the one on screen, whose stars move while a program runs
+    def __init__(self, names): self.names, self.now, self.part, self.notes, self.took, self.t0, self.drawn, self.last, self.star = names, -1, None, {}, {}, 0, 0, 0, 0
+    def draw(self, failed=False):
+        if not TTY: return
+        rows_ = []
+        for i, name in enumerate(self.names):
+            state, color, tail = WAITS, "dim", ""
+            if i < self.now: state, color, tail = OK, "text", paint(self.notes.get(i, f"{self.took.get(i, 0):.0f} s"), "dim")
+            elif i == self.now and failed: state, color, tail = paint(FAILED, "pale"), "pale", ""
+            elif i == self.now: state, color, tail = paint(f"[{STARS[self.star % len(STARS)]}]", "hot"), "pale", "" if self.part is None else meter(self.part) + paint(f" {self.part:4.0%}", "pale")
+            rows_.append(f"\033[2K {state} {paint(f'{name:<38}', color)} {tail}")
+        put((f"\033[{self.drawn}F" if self.drawn else "") + "\n".join(rows_)); self.drawn = len(rows_)
+    def tick(self):
+        if time.monotonic() - self.last > .12: self.last = time.monotonic(); self.star += 1; self.draw()
+    def start(self, i):
+        self.now, self.part, self.t0, Steps.running = i, None, time.monotonic(), self; log(f"step: {self.names[i]}"); self.draw()
+    def done(self, note=None):
+        self.took[self.now] = time.monotonic() - self.t0
+        if note: self.notes[self.now] = note; log(f"  {note}")
+        if not TTY: line(OK, self.names[self.now] + (f": {note}" if note else ""))
+        self.now += 1; self.draw(); self.now -= 1
+    def failed(self):
+        Steps.running = None
+        if TTY: self.draw(failed=True)
+        else: line(FAILED, self.names[self.now], "pale")
+    def progress(self, part): self.part = min(1, part); self.tick()
+
+
+# ---------------------------------------------------------------- running programs
+
+LIBC = ctypes.CDLL(None, use_errno=True)
+def tied():
+    LIBC.prctl(1, signal.SIGKILL)               # if this program dies, so does everything it started
+
+def run(*argv, inp=None, check=True, quiet=False, say=None, **k):
+    argv = [str(a) for a in argv]; log("$ " + (say or " ".join(argv)))
+    p = subprocess.Popen(argv, stdin=subprocess.DEVNULL if inp is None else subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, errors="replace",
+                         preexec_fn=tied, start_new_session=True, env={"PATH": "/usr/local/sbin:/usr/local/bin:/usr/bin:/usr/sbin:/sbin:/bin", "LC_ALL": "C.UTF-8", **k.pop("env", {})}, **k)
+    while True:
+        try: r = subprocess.CompletedProcess(argv, None, *p.communicate(inp, timeout=.13 if Steps.running and TTY else None)); r.returncode = p.returncode; break
+        except subprocess.TimeoutExpired: inp = None; Steps.running and Steps.running.tick()
+        except BaseException: p.kill(); p.wait(); raise
+    if not quiet or r.returncode: log("\n".join("  | " + x for x in (r.stdout + r.stderr).splitlines()[-200:]))
+    if check and r.returncode:
+        lines = [x for x in (r.stderr + "\n" + r.stdout).splitlines() if x.strip()]
+        why = next((x for x in lines if re.search(r"■|\berror\b|cannot|could not|failed", x, re.I)), lines[0] if lines else f"exit code {r.returncode}"); why = re.sub(r"^\s*(■|\[\s*\w+\s*\])\s*", "", why)
+        raise Stop(f"{Path(argv[0]).name if argv[0] != 'chroot' else next(a for a in argv[4:] if '=' not in a)} failed: {why.strip()}")
+    return r
+def out(*argv, **k): return run(*argv, quiet=True, **k).stdout.strip()
+
+def inside(root, *argv, **k):
+    """Run a program of another root folder, inside it, with a clean environment."""
+    return run("chroot", root, "/usr/bin/env", "-i", "HOME=/root", "PATH=/usr/local/bin:/usr/bin",
+               "LC_ALL=C.UTF-8", "TERM=dumb", "ESP_PATH=/efi", "SYSTEMD_ESP_PATH=/efi", *argv, say=f"[{root.name}] " + " ".join(map(str, argv)), **k)
+def as_person(person, *argv):
+    """Run a program inside the new system as the person."""
+    return inside(NEW, "runuser", "-u", person["name"], "--", "env", "-i", f"HOME={person['home']}", f"USER={person['name']}", f"LOGNAME={person['name']}", "LANG=C.UTF-8",
+                  "PATH=/usr/local/bin:/usr/bin", "TERM=dumb", "sh", "-c", 'cd && exec "$@"', "sh", *argv)
+
+def as_person_ok(person, *argv): return inside(NEW, "runuser", "-u", person["name"], "--", "env", "-i", f"HOME={person['home']}", *argv, check=False, quiet=True).returncode == 0
+
+def mount(src, dst, *opts):
+    if not Path(dst).exists(): Path(dst).mkdir(parents=True)
+    run("mount", *opts, src, dst, quiet=True)
+def umount(path):
+    """Unmount everything at and below path, after ending what still runs inside (pacman-key leaves an agent behind)."""
+    if not os.path.ismount(path): return
+    for p in glob.glob("/proc/[0-9]*/root"):
+        try:
+            if (os.readlink(p) + "/").startswith(f"{path}/"): os.kill(int(p.split("/")[2]), signal.SIGKILL)
+        except OSError: pass
+    for _ in range(20):
+        if not run("umount", "-R", path, check=False, quiet=True).returncode: return
+        time.sleep(.1)
+    run("umount", "-R", "-l", path, check=False, quiet=True)
+def api_mounts(root):
+    mount("proc", root / "proc", "-t", "proc"); mount("tmpfs", root / "run", "-t", "tmpfs", "-o", "mode=0755"); mount("tmpfs", root / "tmp", "-t", "tmpfs", "-o", "mode=1777")
+    (root / "run/lock").mkdir()                 # where programs expect to put their lock files
+    for d in ("sys", "dev"): mount(f"/{d}", root / d, "--rbind")
+
+def private_mounts():
+    os.unshare(os.CLONE_NEWNS); run("mount", "--make-rprivate", "/", quiet=True)
+    W.mkdir(mode=0o711, exist_ok=True); mount("tmpfs", W, "-t", "tmpfs", "-o", "mode=0711,size=512m")
+    for d in (IMG, POOL, OLD, NEW, ESP, SCRATCH): d.mkdir()
+
+
+# ---------------------------------------------------------------- small readers and writers
+
+def read(path, default=""):
+    try: return Path(path).read_text(errors="replace")
+    except OSError: return default
+def write(path, text, mode=0o644):
+    """Replace a file in one go. An existing file keeps its mode and owner."""
+    path = Path(path); path.parent.mkdir(parents=True, exist_ok=True); tmp = path.with_name(path.name + ".entropyos-new")
+    try: st = path.lstat()
+    except FileNotFoundError: st = None
+    with open(tmp, "w", opener=lambda p, f: os.open(p, f | os.O_NOFOLLOW, 0o600)) as f: f.write(text); f.flush(); os.fsync(f.fileno())
+    os.chmod(tmp, stat.S_IMODE(st.st_mode) if st and stat.S_ISREG(st.st_mode) else mode)
+    if st: os.chown(tmp, st.st_uid, st.st_gid)
+    os.replace(tmp, path)
+def shell_vars(path):
+    return {m[1]: m[2].strip().strip("\"'") for m in re.finditer(r"^\s*([A-Za-z_]\w*)=(.*)$", read(path), re.M)}
+def os_release(root):                           # a link there would lead out of that system, so follow it by hand
+    return shell_vars(root / ("usr/lib/os-release" if (root / "etc/os-release").is_symlink() else "etc/os-release"))
+def ini(*paths):
+    c = configparser.RawConfigParser(strict=False, allow_no_value=True, delimiters=("=",)); c.optionxform = str
+    for p in paths:
+        try: c.read_string(read(p))
+        except configparser.Error: pass
+    return c
+def rows(path): return [x.split(":") for x in read(path).splitlines() if x and not x.startswith("#")]
+def sha(path):
+    with open(path, "rb") as f: return hashlib.file_digest(f, "sha256").hexdigest()
+def real_dir(path):
+    try: return stat.S_ISDIR(os.lstat(path).st_mode)
+    except OSError: return False
+def size(n): return f"{n / GIB:.1f} GiB" if n >= GIB else f"{n / MIB:.0f} MiB"
+def free(path): s = os.statvfs(path); return s.f_bavail * s.f_frsize
+def count(n, one, many=None): return f"{n} {one if n == 1 else many or one + 's'}"
+def words(items):
+    items = list(items); return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1] if items else "nothing"
+
+
+# ---------------------------------------------------------------- firmware start-up entries, read and written directly
+
+EFIVARS, GLOBAL = Path("/sys/firmware/efi/efivars"), "8be4df61-93ca-11d2-aa0d-00e098032b8c"
+def efi(name, guid=GLOBAL):
+    try: return (EFIVARS / f"{name}-{guid}").read_bytes()[4:]
+    except OSError: return b""
+def efi_set(name, data):
+    p = EFIVARS / f"{name}-{GLOBAL}"
+    if data is None: p.unlink(missing_ok=True)
+    else:
+        with open(p, "wb", buffering=0) as f: f.write(struct.pack("<I", 7) + data)
+def boot_order(): d = efi("BootOrder"); return list(struct.unpack(f"<{len(d) // 2}H", d[:len(d) // 2 * 2]))
+def boot_entries():
+    """{number: (label, partition id, file)}"""
+    found = {}
+    for p in EFIVARS.glob("Boot????-" + GLOBAL):
+        if not re.fullmatch("[0-9A-Fa-f]{4}", p.name[4:8]): continue
+        d = efi(p.name[:8]); part = file = ""
+        if len(d) < 8: continue
+        end = 6
+        while d[end:end + 2] not in (b"\0\0", b""): end += 2
+        label, i, last = d[6:end].decode("utf-16-le", "replace"), end + 2, end + 2 + struct.unpack_from("<H", d, 4)[0]
+        while i + 4 <= min(last, len(d)):
+            kind, sub, n = struct.unpack_from("<BBH", d, i)
+            if n < 4 or kind == 0x7f: break
+            if (kind, sub) == (4, 1) and n >= 42: part = str(uuid.UUID(bytes_le=d[i + 24:i + 40]))
+            if (kind, sub) == (4, 4): file += d[i + 4:i + n].decode("utf-16-le", "replace").rstrip("\0")
+            i += n
+        found[int(p.name[4:8], 16)] = (label, part, file)
+    return found
+def our_entries(partuuid):
+    """Our entries on this EFI partition, the one for the system itself first."""
+    ours = {n: file.lower().replace("/", "\\") for n, (_, part, file) in boot_entries().items() if part == partuuid.lower()}
+    return sorted((n for n, f in ours.items() if f.startswith("\\efi\\entropyos\\")), key=lambda n: (not ours[n].endswith("\\entropyos.efi"), n))
+def forget_entries(partuuid, before=None):
+    ours = our_entries(partuuid)
+    for n in ours:
+        if efi("BootNext") == struct.pack("<H", n): efi_set("BootNext", None)
+        efi_set(f"Boot{n:04X}", None)
+    order = [n for n in (before or {}).get("order") or boot_order() if n not in ours]
+    if order != boot_order(): efi_set("BootOrder", struct.pack(f"<{len(order)}H", *order))
+    if before and before.get("next") is not None: efi_set("BootNext", struct.pack("<H", before["next"]))
+    return ours
+
+
+# ---------------------------------------------------------------- the image
+
+def find_image(path):
+    if path: p = Path(path).resolve(); return p if p.exists() else sys.exit(f"There is no {path}.")
+    here = json.loads(out("findmnt", "-J", "-T", Path(__file__).resolve(), "-o", "SOURCE,FSTYPE", check=False) or '{"filesystems":[{}]}')["filesystems"][0]
+    if here.get("fstype") in ("squashfs", "erofs"): return Path(here["source"])
+    for d in walk_disks():
+        if d["fstype"] in ("squashfs", "erofs"):
+            with_mount(d["path"], IMG, "-o", "ro"); good = (IMG / "usr/lib/entropy/live").is_dir(); umount(IMG)
+            if good: return Path(d["path"])
+    raise Stop("I cannot find the Entropy image. Start from the Entropy medium, or name it with --image PATH.")
+def with_mount(*a): mount(a[0], a[1], *a[2:])
+
+def open_image(path):
+    if path.is_dir(): mount(path, IMG, "--bind"); run("mount", "-o", "remount,bind,ro", IMG, quiet=True)
+    else:
+        try: mount(path, IMG, "-o", "ro" if path.is_block_device() else "ro,loop")
+        except Stop: raise Stop(f"The image {path} cannot be opened, so it is damaged or not an Entropy image.")
+    for need in ("usr/bin/btrfs", "usr/lib/systemd/systemd", "usr/lib/entropy/install/new-home", "etc/skel"):
+        if not (IMG / need).exists(): raise Stop(f"{path} is not an Entropy image: /{need} is missing.")
+    if any(int(r[2]) >= 1000 and int(r[2]) < 65000 for r in rows(IMG / "etc/passwd")): raise Stop(f"{path} already has a person's account in it. That is not a clean image.")
+
+def check_image(path):
+    """Compare the image with the checksum that lies next to it. The live system runs from it through a loop device."""
+    file = path
+    if path.is_block_device(): file = Path(read(f"/sys/class/block/{path.resolve().name}/loop/backing_file").strip() or path)
+    sums = [x for x in (Path(f"{file}.sha512"), file.with_suffix(".sha512"), Path(f"{file}.sha256"), file.with_suffix(".sha256")) if x != file and x.is_file()]
+    if not file.is_file() or not sums: return "the image opens; damaged data would stop the unpacking"
+    want, total, done, last = (read(sums[0]).split() or [""])[0].lower(), max(1, file.stat().st_size), 0, 0; h = hashlib.new(sums[0].suffix[1:])
+    with open(file, "rb") as f:
+        while data := f.read(1 << 23):
+            h.update(data); done += len(data)
+            if TTY and time.monotonic() - last > .12: last = time.monotonic(); put(f"\r\033[2K {paint('[' + STARS[int(last * 8) % len(STARS)] + ']', 'hot')} {paint('reading the image', 'pale')} {meter(done / total)}", end="")
+    if h.hexdigest() != want: raise Stop(f"The image does not match its checksum: {file} is damaged. Copy the medium again.")
+    return "the image matches its checksum"
+
+def unpack(path, steps):
+    api_mounts_ro(IMG)
+    if path.is_dir() or out("blkid", "-o", "value", "-s", "TYPE", path, check=False) != "squashfs":
+        total = max(1, os.statvfs(IMG).f_blocks * os.statvfs(IMG).f_frsize - free(IMG)) if not path.is_dir() else 14 * GIB
+        cmd, begin = ["cp", "-a", "--one-file-system", f"{IMG}/.", f"{NEW}/"], free(NEW)
+        watch = lambda line: (begin - free(NEW)) / total
+    else:
+        (IMG / "tmp/system").touch(); mount(path, IMG / "tmp/system", "--bind") if path.is_file() else None
+        mount(NEW, IMG / "mnt", "--rbind")
+        cmd = ["chroot", IMG, "/usr/bin/unsquashfs", "-f", "-percentage", "-d", "/mnt", "/tmp/system" if path.is_file() else str(path)]
+        watch = lambda line: int(line) / 100 if line.strip().isdigit() else None
+    cmd = [str(c) for c in cmd]; log("$ " + " ".join(cmd)); errors = W / "unpack.err"
+    with open(errors, "w") as err:
+        p = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=err, text=True, preexec_fn=tied, start_new_session=True)
+        try:
+            if "unsquashfs" in cmd[2]:
+                for line in p.stdout:
+                    part = watch(line); steps.progress(part) if part is not None else None
+            else:
+                while p.poll() is None: time.sleep(.3); steps.progress(watch(""))
+            p.wait()
+        except BaseException: p.kill(); p.wait(); raise
+    log(read(errors)[-4000:]); umount(IMG / "mnt")
+    if p.returncode: raise Stop(f"Unpacking stopped: {(read(errors).strip().splitlines() or ['the image is damaged or the disk is full'])[0]}")
+    for need in ("usr/lib/systemd/systemd", "etc/passwd", "usr/bin/bash"):
+        if not (NEW / need).exists(): raise Stop(f"Unpacking left out /{need}: the image is damaged.")
+def api_mounts_ro(root):
+    if not os.path.ismount(root / "proc"): api_mounts(root)
+
+
+# ---------------------------------------------------------------- finding the system that is here
+
+def walk_disks():
+    tree = json.loads(out("lsblk", "-J", "-b", "-o", "PATH,NAME,TYPE,SIZE,FSTYPE,UUID,PARTUUID,LABEL,PARTLABEL,MODEL,MOUNTPOINTS,RO,PKNAME,TRAN"))["blockdevices"]
+    flat = []
+    def go(nodes, disk):
+        for n in nodes: n["disk"] = disk or n["name"]; flat.append(n); go(n.get("children", []), n["disk"])
+    go(tree, None); return flat
+
+def fstab(root):
+    found = []
+    for line in read(root / "etc/fstab").splitlines():
+        f = line.split()
+        if len(f) >= 4 and not f[0].startswith("#"): found.append(dict(src=f[0], at=f[1].rstrip("/") or "/", type=f[2], opts=f[3].split(","), line=line))
+    return found
+def opt(entry, name): return next((o.split("=", 1)[1] for o in entry["opts"] if o.startswith(name + "=")), None)
+def device(src):
+    if src.startswith("/dev/"): return src
+    return out("findfs", src, check=False) or None
+
+class Here:
+    """The Linux already on this computer: one btrfs pool, its root and home subvolumes, and its EFI partition."""
+    def __init__(self, uuid_, dev, top, sub):
+        self.uuid, self.dev, self.sub = uuid_, dev, sub; root = top / sub
+        release = os_release(root)
+        self.name = release.get("PRETTY_NAME") or release.get("NAME") or "the other Linux"
+        self.id = re.sub("[^a-z0-9]", "", release.get("ID", "").lower()) or "linux"
+        self.tab = fstab(root)
+        def subvol(at):
+            e = next((e for e in self.tab if e["at"] == at and e["type"] == "btrfs"), None)
+            if not e or out("lsblk", "-ndo", "UUID", device(e["src"]) or "/dev/null", check=False) != uuid_: return None
+            s = opt(e, "subvol")
+            if s is None and opt(e, "subvolid"): s = out("btrfs", "inspect-internal", "subvolid-resolve", opt(e, "subvolid"), top, check=False)
+            return s.strip("/") if s else None
+        self.home = subvol("/home")
+        self.opts = ",".join(o for o in next((e["opts"] for e in self.tab if e["at"] == "/"), []) if re.match("noatime|relatime|compress|autodefrag", o)) or "noatime"
+        e = next((e for at in ("/efi", "/boot/efi", "/boot") for e in self.tab if e["at"] == at and e["type"] == "vfat"), None)
+        self.esp = device(e["src"]) if e else None
+        self.esp_uuid = out("lsblk", "-ndo", "UUID", self.esp) if self.esp else ""
+        self.esp_part = out("lsblk", "-ndo", "PARTUUID", self.esp).lower() if self.esp else ""
+
+def running_root(): return json.loads(out("findmnt", "-J", "-o", "SOURCE,FSTYPE,UUID,FSROOT", "/"))["filesystems"][0]
+def mount_pool(dev, writable):
+    umount(POOL)
+    if writable or dev_mounted(dev): mount(dev, POOL, "-o", "subvolid=5")
+    else:                                       # looking only: do not even replay the log of a system that was cut off
+        try: mount(dev, POOL, "-o", "subvolid=5,ro,rescue=nologreplay")
+        except Stop: mount(dev, POOL, "-o", "subvolid=5,ro")
+    if not writable: run("mount", "-o", "remount,bind,ro", POOL, quiet=True)
+def mount_esp(here):
+    """Look at the EFI partition. It may be mounted elsewhere already, and then only this view of it is read-only."""
+    if os.path.ismount(ESP): return
+    try: mount(here.esp, ESP, "-o", "ro,umask=0077")
+    except Stop: mount(here.esp, ESP, "-o", "umask=0077"); run("mount", "-o", "remount,bind,ro", ESP, quiet=True)
+def esp_writable():
+    run("mount", "-o", "remount,rw", ESP, check=False, quiet=True); run("mount", "-o", "remount,bind,rw", ESP, quiet=True)
+def dev_mounted(dev):
+    u = out("lsblk", "-ndo", "UUID", dev, check=False); return any(Path(p).name == u for p in glob.glob("/sys/fs/btrfs/*-*"))
+
+def find_here(want=None):
+    run("btrfs", "device", "scan", check=False, quiet=True); pools = {}
+    for d in walk_disks():
+        if d["fstype"] == "btrfs" and d["uuid"] and d["type"] != "loop": pools.setdefault(d["uuid"], d["path"])
+    root = running_root()
+    if root["fstype"] == "btrfs" and "entropy.live" not in read("/proc/cmdline"):
+        if shell_vars("/etc/os-release").get("ID") == "entropyos" or root["fsroot"].strip("/").startswith(MAIN):
+            raise Stop("This is Entropy itself. Start the other system, or the Entropy medium, and run this there.")
+        pools, want_sub = {root["uuid"]: pools.get(root["uuid"], root["source"].split("[")[0])}, root["fsroot"].strip("/")
+    else: want_sub = None
+    if want: pools = {u: d for u, d in pools.items() if u == want}
+    found = []
+    for u, dev in pools.items():
+        try: mount_pool(dev, False)
+        except Stop as e: log(f"skipping {dev}: {e}"); continue
+        for d in sorted(p for p in POOL.iterdir() if real_dir(p)) if want_sub is None else [POOL / want_sub]:
+            if d.name.startswith(MAIN) or not (d / "etc/fstab").is_file() or not real_dir(d / "usr"): continue
+            if (d / STATE).exists() or os_release(d).get("ID") == "entropyos": continue
+            here = Here(u, dev, POOL, str(d.relative_to(POOL)))
+            if any(e["at"] == "/" and (opt(e, "subvol") or "").strip("/") == here.sub for e in here.tab) or want_sub is not None: found.append(here)
+    umount(POOL)
+    return found
+def choose_here(want, config):
+    found = find_here(want)
+    if not found: raise Stop("I found no Linux on a btrfs disk to work with. 'beside' needs one with its home folder in a subvolume of its own.")
+    if len(found) == 1: return found[0]
+    if config is not None: raise Stop("There is more than one: " + ", ".join(f"{h.name} {h.uuid}" for h in found) + ". Name one with --root UUID.")
+    if not sys.stdin.isatty(): raise Stop("There is more than one Linux here. Name one with --root UUID.")
+    section("which one"); pick = choose([(h.name, [f"{h.dev}, subvolume {h.sub}"], True) for h in found])
+    if pick is None: para("Nothing was changed."); put(); sys.exit(0)
+    return found[pick]
+
+def people(root):
+    ok = lambda r: len(r) >= 7 and 1000 <= int(r[2]) < 60000 and r[5].startswith("/home/") and not r[6].endswith(("nologin", "false"))
+    return [dict(name=r[0], uid=int(r[2]), gid=int(r[3]), gecos=r[4], home=r[5].rstrip("/"), shell=r[6], row=r) for r in rows(root / "etc/passwd") if ok(r)]
+def subvolumes(top=None):
+    """Every subvolume of the pool as a path from its top."""
+    return [l.split(" path ", 1)[1] for l in out("btrfs", "subvolume", "list", POOL).splitlines() if " path " in l]
+def journal_of(sub=MAIN):
+    try: return json.loads((POOL / sub / STATE).read_text())
+    except (OSError, ValueError): return None
+def earlier():
+    """What is left of Entropy in the pool: None, 'whole', 'half' (a stopped install) or 'aside' (stopped while swapping)."""
+    if not (POOL / MAIN).exists(): return "aside" if (POOL / (MAIN + ASIDE)).exists() else "half" if any((POOL / s).exists() for s in SUBS) else None
+    j = journal_of()
+    if j is None:
+        if not any((POOL / MAIN).iterdir()): return "half"
+        raise Stop(f"There is a subvolume {MAIN} in the pool that this installer did not make. Rename or delete it first.")
+    return "whole" if j["state"] == "done" else "half"
+
+
+# ---------------------------------------------------------------- checks
+
+def check_power():
+    level = []; plugged = False
+    for p in map(Path, glob.glob("/sys/class/power_supply/*")):
+        kind = read(p / "type").strip()
+        if kind in ("Mains", "USB") and read(p / "online").strip() == "1": plugged = True
+        if kind == "Battery" and read(p / "scope").strip() != "Device": level.append(int(read(p / "capacity", "100").strip() or 100))
+    if level and not plugged and min(level) < 40: raise Stop(f"The battery is at {min(level)}%. Plug the computer in first.")
+    return "power is fine"
+def check_uefi():
+    if not EFIVARS.is_dir() or not any(EFIVARS.iterdir()): raise Stop("This computer started in the old BIOS way. Start it through UEFI; Entropy needs that.")
+    if not os.access(EFIVARS, os.W_OK) or os.statvfs(EFIVARS).f_flag & os.ST_RDONLY: raise Stop("The firmware's settings cannot be written from here (efivars is read-only).")
+    return "started through UEFI"
+def secure_boot(): return efi("SecureBoot")[:1] == b"\1"
+def check_secure_boot(root):
+    if not secure_boot(): return "Secure Boot is off" + ("; the sbctl keys come along anyway" if (root / "var/lib/sbctl/keys/db/db.key").exists() else "")
+    if not (root / "var/lib/sbctl/keys/db/db.key").exists():
+        raise Stop("Secure Boot is on, and the other system has no sbctl keys to sign with, so the firmware would refuse Entropy. Set up sbctl there, or turn Secure Boot off.")
+    pem = "".join(re.findall(r"-----BEGIN CERTIFICATE-----(.*?)-----END", read(root / "var/lib/sbctl/keys/db/db.pem"), re.S)[:1])
+    if not pem or base64.b64decode(pem) not in efi("db", "d719b2cb-3d3a-4596-a3bc-dad00e67656f"):
+        raise Stop("Secure Boot is on, but the firmware does not trust the sbctl keys found in the other system. Run 'sbctl status' there and enroll them first.")
+    return "Secure Boot is on, and its keys sign Entropy too"
+
+def check_pool(here):
+    if not here.home: raise Stop(f"{here.name} has no home subvolume of its own in the same btrfs pool, so there is nothing to share safely.")
+    if not real_dir(POOL / here.home): raise Stop(f"The home subvolume {here.home} that /etc/fstab names is not in the pool.")
+    u = out("btrfs", "filesystem", "usage", "-b", POOL)
+    num = lambda pat: int((re.search(pat, u) or [0, 0])[1])
+    if num(r"Device missing:\s+(\d+)"): raise Stop("A disk of the btrfs pool is missing. Repair the pool first.")
+    room = min(num(r"\(min:\s+(\d+)\)") or 1 << 62, num(r"Free \(estimated\):\s+(\d+)"))
+    if room < NEED_FREE: raise Stop(f"Only {size(room)} is really free in the pool; Entropy needs {size(NEED_FREE)}.")
+    if num(r"Device unallocated:\s+(\d+)") < 2 * GIB: raise Stop("The btrfs pool has no unallocated space left, so it could run out of room for its own records. Run 'sudo btrfs balance start -dusage=30 /' first.")
+    return f"{size(room)} free in the btrfs pool"
+def check_sleeping():
+    for d in walk_disks():
+        if d["fstype"] in ("swsuspend", "swap") and not d["mountpoints"] or d["fstype"] == "swsuspend":
+            try:
+                with open(d["path"], "rb") as f: f.seek(4086); asleep = f.read(10) in (b"S1SUSPEND\0", b"S2SUSPEND\0", b"ULSUSPEND\0")
+            except OSError: continue
+            if asleep: raise Stop("The other system is hibernating, and changing its disk now would damage it. Start it and shut it down fully first.")
+    return "no hibernating system"
+def check_esp(here, replacing):
+    if not here.esp: raise Stop(f"I cannot tell which EFI partition {here.name} uses: its /etc/fstab names none.")
+    mount_esp(here)
+    if not here.esp_part: raise Stop(f"{here.esp} has no GPT partition id, so the firmware cannot be pointed at it.")
+    if free(ESP) < NEED_ESP: raise Stop(f"Only {size(free(ESP))} is free on the EFI partition {here.esp}; Entropy needs {size(NEED_ESP)}.")
+    if (ESP / ESPDIR).exists() and not replacing: raise Stop(f"The EFI partition already has a folder {ESPDIR} that this installer did not make. Look at it, and delete it if you do not need it.")
+    return f"{size(free(ESP))} free on the EFI partition"
+def check_person(person):
+    r = person["row"]
+    for n in rows(IMG / "etc/passwd"):
+        if n[0] == r[0] or n[2] == r[2]: raise Stop(f"Entropy already uses the account name or number of {r[0]} ({r[2]}) for itself. This account cannot come along.")
+    if person["home"].count("/") != 2: raise Stop(f"The home folder {person['home']} is not directly in /home.")
+    return f"{person['name']} comes along, with the same home folder"
+
+def show_checks(checks):
+    """Run them all, show them all, then stop if any failed."""
+    bad = 0; section("checks")
+    for check in checks:
+        try: text = check(); log(f"check: {text}")
+        except Stop as e: bad += 1; log(f"check failed: {e}"); wipe_line(); line(FAILED, str(e), "pale"); continue
+        wipe_line(); line(OK, text)
+    if bad: raise Nothing("This needs fixing first." if bad == 1 else f"These {bad} things need fixing first.")
+def wipe_line():
+    if TTY: put("\r\033[2K", end="")
+
+
+# ---------------------------------------------------------------- the journal, undo and remove
+
+class Journal(dict):
+    def save(self): write(POOL / MAIN / STATE, json.dumps(self, indent=1), 0o600)
+    def note(self, **k): self.update(k); self.save()
+
+def drop(sub):
+    """Delete one of our subvolumes and everything nested in it. Nothing outside the @entropyos names can pass."""
+    if not re.fullmatch(r"@entropyos[A-Za-z0-9_.-]*", sub): raise Stop(f"refusing to delete {sub}")
+    nested = sorted((s for s in subvolumes() if s == sub or s.startswith(sub + "/")), key=len, reverse=True)
+    for s in nested: run("btrfs", "property", "set", "-ts", POOL / s, "ro", "false", check=False, quiet=True); run("btrfs", "subvolume", "delete", POOL / s)
+
+def as_owner(uid, gid, work):
+    """Do something in the person's home as the person, so that no link in there can lead root astray."""
+    r, w = os.pipe(); pid = os.fork()
+    if not pid:
+        code = 1
+        try:
+            os.close(r); os.setgroups([]); os.setgid(gid); os.setuid(uid); os.umask(0o022)
+            os.write(w, json.dumps(work()).encode()); code = 0
+        except BaseException as e: os.write(w, json.dumps(str(e)).encode())
+        finally: os._exit(code)
+    os.close(w)
+    with os.fdopen(r, "rb") as f: data = f.read()
+    code = os.waitpid(pid, 0)[1]; answer = json.loads(data or b'"it was cut off"')
+    if code: raise Stop(f"The home folder could not be changed: {answer}")
+    return answer
+
+def same(path, item):
+    try: st = os.lstat(path)
+    except OSError: return None
+    if item["kind"] == "dir": return stat.S_ISDIR(st.st_mode)
+    if item["kind"] == "link": return stat.S_ISLNK(st.st_mode) and os.readlink(path) == item["to"]
+    return stat.S_ISREG(st.st_mode) and sha(path) == item["sha"]
+def safe_parent(home, rel):
+    """Every folder on the way is a real folder, not a link."""
+    p = Path(home)
+    for part in Path(rel).parent.parts:
+        p /= part
+        if os.path.lexists(p) and not real_dir(p): return False
+    return True
+def home_take_out(home, person, items):
+    """Remove what we added and nobody changed. Returns what stays because it was changed."""
+    def work():
+        kept = []
+        for it in sorted(items, key=lambda i: i["path"], reverse=True):
+            p = home / it["path"]
+            if not safe_parent(home, it["path"]): kept.append(it["path"]); continue
+            tmp = p.with_name(p.name + ".entropyos-new")
+            if it["kind"] == "file" and os.path.lexists(tmp): os.unlink(tmp)
+            match same(p, it):
+                case True if it["kind"] == "dir":
+                    try: os.rmdir(p)
+                    except OSError: pass
+                case True: os.unlink(p)
+                case False: kept.append(it["path"])
+        return kept
+    return as_owner(person["uid"], person["gid"], work)
+
+def move_home(here, person, *how):
+    """The settings of an earlier Entropy get today's names, or with --back theirs again. Entropy's own program does it, inside the new
+    system and with the real home. Returns whether there was something to do."""
+    move, name = "/usr/lib/entropy/entropy-move-home", person["home"].split("/")[2]; home = POOL / here.home / name
+    if not real_dir(home) or how and not real_dir(home / ".local/state/entropy/moved"): return False
+    ours = not os.path.ismount(NEW)
+    if ours:
+        if not (POOL / MAIN / move[1:]).exists(): return False
+        mount(here.dev, NEW, "-o", f"subvol=/{MAIN}"); api_mounts(NEW)
+    mnt = NEW / person["home"].lstrip("/"); new = not mnt.exists()
+    try:
+        mount(home, mnt, "--bind")
+        if not how and not as_person_ok(person, move, "--wanted"): return False
+        as_person(person, move, *how); return True
+    finally:
+        umount(mnt)
+        if new: mnt.rmdir()
+        if ours: umount(NEW)
+
+def take_out(here, j, undo):
+    """Undo an install or remove a finished one. Every part is tried; returns (done, left)."""
+    done, left = [], []
+    def part(name, work):
+        try:
+            r = work()
+            if r is not False: done.append(r or name)
+        except (Stop, OSError, ValueError, KeyError) as e: left.append(f"{name}: {e}"); log(f"left: {name}: {e}")
+    aside = (POOL / (MAIN + ASIDE)).exists()
+    home = POOL / here.home
+
+    def entries():
+        ours = forget_entries(here.esp_part, j.get("boot") if undo else None)
+        if undo and aside: old_entries_back(j)
+        return f"start-up entry {words(f'Boot{n:04X}' for n in ours)}" if ours else False
+    if not (undo and "boot" not in j): part("the start-up entry", entries)
+
+    def files():
+        esp_writable(); d, o = ESP / ESPDIR, ESP / (ESPDIR + ASIDE); had = d.exists()
+        if undo and "esp" not in j and not o.exists(): return False
+        if had: shutil.rmtree(d)
+        if undo and o.exists(): os.rename(o, d)
+        elif o.exists(): shutil.rmtree(o)
+        return f"the folder {ESPDIR} on the EFI partition" if had else False
+    part("the files on the EFI partition", files)
+
+    new, old, person = j.get("home_new", []), [] if undo else j.get("home_old", []), j.get("person")
+    items = new + old
+    def home_files():
+        if not items and not j.get("home_moved"): return False
+        # The lists have the names of their time: what came before the settings had Entropy's names waits until those are the old ones.
+        mine = home / person["home"].split("/")[2]; kept = home_take_out(mine, person, new) if j.get("home_moved") else []
+        move_home(here, person, "--back"); kept += home_take_out(mine, person, old if j.get("home_moved") else items); log("kept in the home: " + json.dumps(kept))
+        if undo and kept: raise Stop(f"{len(kept)} added files changed since and stay: {words(kept[:5])}")
+        return f"{sum(i['kind'] != 'dir' for i in items) - len(kept)} files from the home folder" + (f" ({len(kept)} that changed since stay)" if kept else "")
+    trouble = len(left); part("the files added to the home folder", home_files); trouble = len(left) > trouble
+
+    def subs():
+        names = [s for s in subvolumes() if "/" not in s and s.startswith(MAIN) and (undo and not s.endswith(ASIDE) and s in SUBS or not undo)]
+        for s in sorted(names, key=lambda s: s == MAIN): drop(s)        # the journal goes last
+        if undo and aside:
+            for s in SUBS:
+                if (POOL / (s + ASIDE)).exists(): os.rename(POOL / (s + ASIDE), POOL / s)
+        return f"the subvolumes {words(sorted(names))}" if names else False
+    snap = j.get("home_snapshot")
+    def snapshot():
+        if not snap or not (POOL / snap).exists(): return False
+        if not snap.startswith(here.home + ".before-entropyos-"): raise Stop(f"unexpected name {snap}")
+        run("btrfs", "subvolume", "delete", POOL / snap); return f"the copy of your home folder ({snap})"
+    if (undo and not trouble) or j.get("with_snapshots"): part("the copy of the home folder", snapshot)
+    def checkpoints():
+        for s in sorted(j.get("checkpoints", []), key=len, reverse=True): run("btrfs", "property", "set", "-ts", POOL / s, "ro", "false", check=False, quiet=True); run("btrfs", "subvolume", "delete", POOL / s)
+        return "the checkpoints of the home folders"
+    if j.get("checkpoints"): part("the checkpoints of the home folders", checkpoints)
+    if not trouble: part("the new system", subs)
+    else: left.append(f"the new system itself ({MAIN}), because it holds the list of files added to your home folder")
+    run("btrfs", "filesystem", "sync", POOL, check=False, quiet=True)
+    return done, left
+
+def old_entries_back(j):
+    """After a failed swap: put the earlier Entropy's own entry and the order back the way they were."""
+    for num, raw in (j.get("old_entries") or {}).items(): efi_set(f"Boot{num}", base64.b64decode(raw))
+    order = j["boot"]["order"]
+    if order and order != boot_order(): efi_set("BootOrder", struct.pack(f"<{len(order)}H", *order))
+
+
+# ---------------------------------------------------------------- bringing things over from the old system
+
+class Carry:
+    def __init__(self, here, person): self.here, self.p, self.notes, self.kept = here, person, [], []
+    def note(self, text): self.notes.append(text); log(f"note: {text}")
+    def try_(self, name, work):
+        """Something the new system can live without: a failure becomes a note, not an end."""
+        try:
+            r = work()
+            if r: self.kept.append(r); log(f"  {name}: {r}")
+        except (Stop, OSError, ValueError, KeyError, IndexError, configparser.Error) as e: self.note(f"{name} did not come along: {e}")
+
+    def account(self):
+        p, r = self.p, list(self.p["row"]); name = p["name"]
+        if not (NEW / r[6].lstrip("/")).exists(): self.note(f"Your shell {r[6]} is not in Entropy, so you start with bash. Install it and run chsh to go back."); r[6] = "/usr/bin/bash"
+        shadow = next((x for x in rows(OLD / "etc/shadow") if x[0] == name), [name, "!", "", "0", "99999", "7", "", "", ""])
+        write(NEW / "etc/passwd", read(NEW / "etc/passwd").rstrip("\n") + "\n" + ":".join(r) + "\n")
+        write(NEW / "etc/shadow", read(NEW / "etc/shadow").rstrip("\n") + "\n" + ":".join(shadow) + "\n", 0o600)
+        old, new = rows(OLD / "etc/group"), rows(NEW / "etc/group"); names = {g[0] for g in new}
+        if not any(g[2] == str(p["gid"]) for g in new):
+            g = next((g[0] for g in old if g[2] == str(p["gid"])), name); g = name if g in names else g
+            if g in names: raise Stop(f"the group name {g} is taken in Entropy")
+            new.append([g, "x", str(p["gid"]), ""])
+        wants = {g[0] for g in old if name in g[3].split(",")}
+        for g in new:
+            if g[0] in wants and g[0] in names: g[3] = ",".join(sorted({*filter(None, g[3].split(",")), name}))
+        set_groups(new)
+        if wants - names: log("groups Entropy does not have: " + " ".join(sorted(wants - names)))
+        if "wheel" in wants: wheel_rule()
+        else:
+            root = next((x[1] for x in rows(OLD / "etc/shadow") if x[0] == "root"), "")
+            if root.startswith("$"): write(NEW / "etc/shadow", re.sub(r"^root:[^:]*", lambda _: "root:" + root, read(NEW / "etc/shadow"), flags=re.M))
+        for f in ("subuid", "subgid"):
+            mine = [":".join(x) for x in rows(OLD / "etc" / f) if x[0] in (name, str(p["uid"]))]
+            if mine: write(NEW / "etc" / f, "".join(x + "\n" for x in read(NEW / "etc" / f).splitlines() + mine))
+        host = read(OLD / "etc/hostname").strip()
+        if host: write(NEW / "etc/hostname", host + "\n")
+        fresh = [l for l in read(OLD / "etc/hosts").splitlines() if l.strip() and not l.startswith("#") and l not in read(NEW / "etc/hosts").splitlines()]
+        if fresh: write(NEW / "etc/hosts", read(NEW / "etc/hosts").rstrip("\n") + "\n" + "\n".join(fresh) + "\n")
+
+    def avatar(self):
+        src = OLD / "var/lib/AccountsService"; name = self.p["name"]
+        icon = ini(src / "users" / name).get("User", "Icon", fallback="") or f"/var/lib/AccountsService/icons/{name}"
+        for f in (OLD / icon.lstrip("/"), src / "icons" / name):
+            if f.is_file() and not f.is_symlink():
+                put_in(f, NEW / "var/lib/AccountsService/icons" / name, 0o644); write(NEW / "var/lib/AccountsService/users" / name, f"[User]\nIcon=/var/lib/AccountsService/icons/{name}\n", 0o600); return "your picture"
+
+    def region(self):
+        link = os.readlink(OLD / "etc/localtime") if (OLD / "etc/localtime").is_symlink() else ""
+        zone = link.split("zoneinfo/", 1)[-1]
+        if zone and (NEW / "usr/share/zoneinfo" / zone).is_file(): symlink(f"/usr/share/zoneinfo/{zone}", NEW / "etc/localtime")
+        if (OLD / "etc/adjtime").is_file(): write(NEW / "etc/adjtime", read(OLD / "etc/adjtime"))
+        home = POOL / self.here.home / self.p["home"].split("/")[2]
+        lang = {**shell_vars(OLD / "etc/locale.conf"), **{k: v for k, v in dict(ini(home / ".config/plasma-localerc")["Formats"] if ini(home / ".config/plasma-localerc").has_section("Formats") else {}).items() if re.fullmatch(r"LANG|LC_[A-Z]+", k) and re.fullmatch(r"[\w.@-]+", v or "")}}
+        if lang:
+            have = {x.lower().replace("utf-8", "utf8") for x in inside(NEW, "locale", "-a", quiet=True).stdout.split()}
+            missing = sorted({v for v in lang.values() if re.fullmatch(r"[a-z]{2,3}_[A-Z]{2}\.UTF-8(@\w+)?", v) and v.lower().replace("utf-8", "utf8") not in have})
+            if missing: write(NEW / "etc/locale.gen", read(NEW / "etc/locale.gen").rstrip("\n") + "\n" + "".join(f"{v} UTF-8\n" for v in missing)); inside(NEW, "locale-gen")
+            write(NEW / "etc/locale.conf", "".join(f"{k}={v}\n" for k, v in lang.items()))
+        keys, mine = shell_vars(OLD / "etc/vconsole.conf"), shell_vars(NEW / "etc/vconsole.conf"); kde = ini(home / ".config/kxkbrc")
+        if kde.get("Layout", "Use", fallback="false") == "true" and kde.get("Layout", "LayoutList", fallback=""):      # KDE keeps its layouts in the home
+            keys.update(XKBLAYOUT=kde["Layout"]["LayoutList"])
+            for k, name in (("XKBVARIANT", "VariantList"), ("XKBOPTIONS", "Options")):
+                keys.pop(k, None); v = kde.get("Layout", name, fallback="") or ""
+                if v.strip(","): keys[k] = v
+        if "," in keys.get("XKBLAYOUT", "") and "XKBOPTIONS" not in keys: keys["XKBOPTIONS"] = mine.get("XKBOPTIONS") or "grp:alt_shift_toggle"
+        keys = {k: v for k, v in {**({} if "XKBLAYOUT" in keys else mine), **keys}.items() if re.fullmatch(r"(KEYMAP|FONT|XKB\w+)", k) and re.fullmatch(r"[\w,.:+()-]*", v)}
+        if keys: write(NEW / "etc/vconsole.conf", "".join(f"{k}={v}\n" for k, v in keys.items()))
+        return f"time zone {zone}, language and formats, keyboard {keys.get('XKBLAYOUT', keys.get('KEYMAP', 'us'))}"
+
+    def network(self):
+        files = [f for f in (OLD / "etc/NetworkManager/system-connections").glob("*") if f.is_file()]
+        for f in files: put_in(f, NEW / "etc/NetworkManager/system-connections" / f.name, 0o600)
+        wallet = sum(bool(re.search(r"^psk-flags=1", read(f), re.M)) for f in files)
+        if wallet: self.note(f"KDE's wallet holds the password of {count(wallet, 'Wi-Fi network')}. Entropy asks for it once.")
+        return count(len(files), "network connection") if files else None
+    def bluetooth(self):
+        src = OLD / "var/lib/bluetooth"; n = len(glob.glob(f"{src}/*/*:*/info"))
+        if n: run("cp", "-a", f"{src}/.", NEW / "var/lib/bluetooth/") if (NEW / "var/lib/bluetooth").is_dir() else run("cp", "-a", src, NEW / "var/lib/bluetooth")
+        return count(n, "paired Bluetooth device") if n else None
+    def ssh(self):
+        src, dst, was = OLD / "etc/ssh", NEW / "etc/ssh", read(NEW / "etc/ssh/sshd_config")
+        keys = list(src.glob("ssh_host_*_key*"))
+        for f in keys: put_in(f, dst / f.name, 0o644 if f.name.endswith(".pub") else 0o600)
+        added = [f for f in (src / "sshd_config.d").glob("*.conf") if not (dst / "sshd_config.d" / f.name).exists()]
+        if (src / "sshd_config").is_file(): write(dst / "sshd_config", read(src / "sshd_config"))
+        for f in added: put_in(f, dst / "sshd_config.d" / f.name, 0o600)
+        if keys and inside(NEW, "sshd", "-t", check=False).returncode:
+            write(dst / "sshd_config", was)
+            for f in added: (dst / "sshd_config.d" / f.name).unlink()
+            self.note("The other system's sshd settings do not fit Entropy's sshd, so it keeps its own.")
+        on = any((OLD / "etc/systemd/system" / t).is_symlink() for t in ("multi-user.target.wants/sshd.service", "sockets.target.wants/sshd.socket"))
+        if on: inside(NEW, "systemctl", "enable", "sshd.service")
+        return "SSH keys of this computer" + (", and sshd is on" if on else "") if keys else None
+    def firewall(self):
+        if shell_vars(OLD / "etc/ufw/ufw.conf").get("ENABLED", "no").lower() != "yes":
+            if (NEW / "etc/systemd/system/multi-user.target.wants/sshd.service").is_symlink(): self.note("Entropy's firewall is on and the other system's was not: SSH from outside is closed until you run 'sudo ufw allow ssh'.")
+            return None
+        for f in ("user.rules", "user6.rules"):
+            if (OLD / "etc/ufw" / f).is_file(): put_in(OLD / "etc/ufw" / f, NEW / "etc/ufw" / f, 0o640)
+        if (OLD / "etc/default/ufw").is_file(): put_in(OLD / "etc/default/ufw", NEW / "etc/default/ufw", 0o644)
+        n = len(re.findall(r"^### tuple ###", read(NEW / "etc/ufw/user.rules"), re.M)); return count(n, "firewall rule")
+    def servers(self):      # the other system's lists are sorted by speed for this place
+        n = 0
+        for f in sorted((OLD / "etc/pacman.d").glob("*mirrorlist")):
+            to = NEW / "etc/pacman.d" / f.name
+            if to.is_file() and re.search(r"^Server\s*=", read(f), re.M): put_in(f, to, 0o644); n += 1
+        return "The order of the download servers" if n else None
+    def signing_keys(self):
+        for d in ("var/lib/sbctl", "usr/share/secureboot"):
+            if (OLD / d / "keys").is_dir():
+                (NEW / d).mkdir(parents=True, exist_ok=True)
+                run("cp", "-a", f"{OLD / d}/.", NEW / d)
+                for f in ("files.json", "files.db", "bundles.json", "bundles.db"): (NEW / d / f).unlink(missing_ok=True)   # the other system signs its own files
+                return "Secure Boot keys"
+    def sudo(self):
+        n = 0; dst = NEW / "etc/sudoers.d"
+        for f in sorted((OLD / "etc/sudoers.d").glob("*")):
+            if not f.is_file() or "." in f.name or f.name.endswith("~") or f.name == "live" or (dst / f.name).exists(): continue
+            put_in(f, dst / f.name, 0o440); n += 1
+            if inside(NEW, "visudo", "-c", check=False).returncode: (dst / f.name).unlink(); n -= 1; self.note(f"The sudo rule file {f.name} is not valid here and stays behind.")
+        return count(n, "sudo rule file") if n else None
+    def drivers(self):
+        """What the person named in ~/.config/entropy/bring.conf: `package = PATTERN` and `option = NAME`, for a driver that no repository has."""
+        home = POOL / self.here.home / self.p["home"].split("/")[2]
+        said = [[w.strip() for w in line.split("=", 1)] for line in read(home / ".config/entropy/bring.conf").splitlines() if "=" in line and not line.startswith("#")]
+        if not said: return None
+        text = read("/proc/cmdline") if running_root()["uuid"] == self.here.uuid else "\n".join(read(f) for f in (OLD / "etc/kernel/cmdline", OLD / "etc/default/limine", OLD / "etc/default/grub", ESP / "limine.conf", ESP / "limine/limine.conf", *(ESP / "loader/entries").glob("*.conf")))
+        self.options = [m[0] for key, name in said if key == "option" and (m := re.search(rf"(?<!\S){re.escape(name)}=[\w:.,-]+", text))]
+        pk = {n: v for n, v in packages(OLD).items() if any(key == "package" and fnmatch.fnmatchcase(n, name) for key, name in said)}; files = []
+        if not self.options and not pk: return None
+        for n, d in pk.items():
+            hit = [f for place in (OLD / "var/cache/pacman/pkg", home / ".cache/yay", home / ".cache/paru/clone") for f in (*place.glob(f"{n}-{d['version'].replace(':', '?')}-*.pkg.tar.*"), *place.glob(f"*/{n}-{d['version'].replace(':', '?')}-*.pkg.tar.*")) if not f.name.endswith(".sig")]
+            files.append(hit[0] if hit else repack(OLD, n, NEW / "tmp" / f"{n}-again.pkg.tar"))
+        if not pk:
+            self.note(f"The kernel option {words(self.options)} is set, but no package for it is installed in the other system. Build and install it in Entropy."); return "the kernel option of your driver"
+        for f in files:
+            if f.parent != NEW / "tmp": put_in(f, NEW / "tmp" / f.name, 0o644)
+        # Without the repositories: their lists may not be in the image, and nothing here comes from them.
+        write(NEW / "tmp/pacman.conf", "[options]\nArchitecture = auto\nHookDir = /etc/pacman.d/hooks/\nLocalFileSigLevel = Optional\n")
+        inside(NEW, "pacman", "-U", "--config", "/tmp/pacman.conf", "--noconfirm", *(f"/tmp/{f.name}" for f in files))
+        for f in files: (NEW / "tmp" / f.name).unlink(missing_ok=True)
+        for conf in (NEW / "usr/src").glob("*/dkms.conf"):
+            if not any(n.removesuffix("-dkms") == conf.parent.name.rsplit("-", 1)[0] for n in pk): continue
+            module = re.search(r"^BUILT_MODULE_NAME(?:\[0\])?=[\"']?([\w-]+)", read(conf), re.M)
+            without = [k.name for k in (NEW / "usr/lib/modules").iterdir() if (k / "pkgbase").exists() and not any(k.rglob(f"{module[1]}.ko*"))] if module else []
+            if without: self.note(f"{module[1]} could not be built for the kernel {words(without)}.")
+        return "drivers of your own"
+    options = []
+    def login(self):
+        name, mode, r = self.p["name"], "password", OLD / "etc"
+        kde = ini(r / "sddm.conf", *sorted(r.glob("sddm.conf.d/*")), r / "plasmalogin.conf", *sorted(r.glob("plasmalogin.conf.d/*")))
+        gdm, lightdm, greetd = ini(r / "gdm/custom.conf"), ini(r / "lightdm/lightdm.conf"), ini(r / "greetd/config.toml")
+        if name in (kde.get("Autologin", "User", fallback=""), lightdm.get("Seat:*", "autologin-user", fallback=""), greetd.get("initial_session", "user", fallback="").strip(" \"'"),
+                    gdm.get("daemon", "AutomaticLogin", fallback="") if gdm.get("daemon", "AutomaticLoginEnable", fallback="").lower() == "true" else ""): mode = "automatic"
+        elif any(g[0] == "nopasswdlogin" and name in g[3].split(",") for g in rows(r / "group")) or any(x[0] == name and x[1] == "" for x in rows(r / "shadow")): mode = "no-password"
+        write(NEW / ADOPT / "login.json", json.dumps(dict(user=name, mode=mode)) + "\n")
+        inside(NEW, f"{TOOLS}/sign-in", name, *(["auto"] if mode != "password" else []))
+        return {"password": "signing in with your password", "automatic": "signing in automatically", "no-password": "signing in without a password"}[mode]
+    def wallet(self):
+        home = POOL / self.here.home / self.p["home"].split("/")[2]
+        if not any((home / ".local/share/kwalletd").glob("*.kwl")) or not (NEW / "usr/bin/kwalletd6").exists(): return None
+        inside(NEW, f"{TOOLS}/keep-sign-ins", "hook")
+        self.note("Browsers, Code and Claude stay signed in: they keep using KDE's wallet. If yours has a password, it is asked for once after each start."); return "KDE's wallet"
+    def package_list(self):
+        old, new = packages(OLD), packages(NEW); have = set(new) | {re.split("[<>=]", x)[0] for d in new.values() for x in d["provides"]}
+        want = sorted(n for n, d in old.items() if d["explicit"] and n not in have); repo = set()
+        for db in (OLD / "var/lib/pacman/sync").glob("*.db"): repo |= {re.sub(r"-[^-]+-[^-]+/?$", "", l) for l in inside_file_list(db)}
+        write(NEW / ADOPT / "packages.txt", "".join(n + "\n" for n in want if n in repo or not repo)); write(NEW / ADOPT / "packages-foreign.txt", "".join(n + "\n" for n in want if repo and n not in repo))
+        return f"a list of {count(len(want), 'program')} that Entropy lacks" if want else None
+    def shell_files(self):
+        home = POOL / self.here.home / self.p["home"].split("/")[2]
+        for f in (".bashrc", ".zshrc", ".config/fish/config.fish"):
+            for path in re.findall(r"^\s*(?:source|\.)\s+[\"']?(/usr/share/[\w./-]+)", read(home / f), re.M):
+                if (OLD / path.lstrip("/")).exists() and not (NEW / path.lstrip("/")).exists(): self.note(f"~/{f} loads {path}, which Entropy does not have, so that shell shows an error when it starts.")
+
+def inside_file_list(db): return [l for l in run("tar", "-tf", db, check=False, quiet=True).stdout.splitlines() if l.endswith("/")]
+def packages(root):
+    found = {}
+    for d in (root / "var/lib/pacman/local").glob("*/desc"):
+        f = dict(re.findall(r"^%(\w+)%\n(.*?)(?:\n\n|\Z)", read(d), re.M | re.S)); found[f.get("NAME", d.parent.name)] = dict(version=f.get("VERSION", ""), explicit=f.get("REASON", "0").strip() == "0", provides=f.get("PROVIDES", "").split())
+    return found
+def repack(root, name, to):
+    """Make a package again from what is installed of it, for one whose file nobody kept."""
+    db = next(d.parent for d in (root / "var/lib/pacman/local").glob("*/desc") if re.search(rf"^%NAME%\n{re.escape(name)}$", read(d), re.M))
+    d = dict(re.findall(r"^%(\w+)%\n(.*?)(?:\n\n|\Z)", read(db / "desc"), re.M | re.S)); listed = dict(re.findall(r"^%(\w+)%\n(.*?)(?:\n\n|\Z)", read(db / "files"), re.M | re.S))
+    info = [("pkgname", name), ("pkgbase", d.get("BASE", name)), ("xdata", "pkgtype=pkg"), ("pkgver", d["VERSION"]), ("pkgdesc", d.get("DESC", "")), ("builddate", d.get("BUILDDATE", "0")), ("packager", d.get("PACKAGER", "")), ("size", d.get("SIZE", "0")), ("arch", d.get("ARCH", "any")),
+            *((key, x) for key, field in (("license", "LICENSE"), ("depend", "DEPENDS"), ("conflict", "CONFLICTS"), ("provides", "PROVIDES"), ("replaces", "REPLACES")) for x in d.get(field, "").splitlines() if x),
+            *(("backup", x.split("\t")[0]) for x in listed.get("BACKUP", "").splitlines() if x)]
+    work = to.with_suffix(".parts"); work.mkdir(); (work / ".PKGINFO").write_text("".join(f"{k} = {v}\n" for k, v in info)); own = [".PKGINFO"]
+    if (db / "install").is_file(): shutil.copyfile(db / "install", work / ".INSTALL"); own.append(".INSTALL")
+    files = [x for x in listed.get("FILES", "").splitlines() if x and not x.startswith("/") and ".." not in x.split("/")]
+    try: run("tar", "-cf", to, "--owner=0", "--group=0", "--no-recursion", "-C", work, *own, "-C", root, "--verbatim-files-from", "-T", "-", inp="".join(x + "\n" for x in files), quiet=True)
+    finally: shutil.rmtree(work)
+    return to
+def symlink(to, path): Path(path).unlink(missing_ok=True); os.symlink(to, path)
+def put_in(src, dst, mode):
+    """Copy one file of the old system into the new one, owned by root."""
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    with open(src, "rb") as i, open(dst, "wb", opener=lambda p, f: os.open(p, f | os.O_NOFOLLOW, 0o600)) as o: shutil.copyfileobj(i, o)
+    os.chmod(dst, mode)
+def set_groups(groups):
+    write(NEW / "etc/group", "".join(":".join(g) + "\n" for g in groups)); shadow = {g[0]: g for g in rows(NEW / "etc/gshadow")}
+    write(NEW / "etc/gshadow", "".join(":".join([g[0], *(shadow.get(g[0], ["", "!", ""])[1:3]), g[3]]) + "\n" for g in groups), 0o600)
+def wheel_rule():
+    text = read(NEW / "etc/sudoers") + "".join(read(f) for f in (NEW / "etc/sudoers.d").glob("*") if f.name != "live")   # the live rule goes away
+    if not re.search(r"^%wheel\s+ALL\s*=\s*(\([^)]*\)\s*)?(NOPASSWD:\s*)?ALL\s*$", text, re.M): write(NEW / "etc/sudoers.d/10-wheel", "%wheel ALL=(ALL:ALL) ALL\n", 0o440)
+
+
+# ---------------------------------------------------------------- the person's home folder
+
+def idle_habits(scratch, home):
+    """KDE's answers to "and when nobody is there?", in the new home's own files."""
+    lock, power = ini(home / ".config/kscreenlockerrc"), ini(home / ".config/powerdevilrc")
+    if not lock.has_section("Daemon"): return None
+    get = lambda k, d: lock.get("Daemon", k, fallback=d).strip().lower()
+    p = scratch / ".config/entropy/shell.json"; j = json.loads(read(p)); minutes = get("Timeout", "5"); idle = j.setdefault("idle", {})
+    after = int(minutes) * 60 if minutes.isdigit() and get("Autolock", "true") != "false" else 0
+    idle["lock"] = after
+    if not after and any(s.startswith("AC") and power.get(s, "TurnOffDisplayWhenIdle", fallback="").lower() == "false" for s in power.sections()): idle["screensaver"] = 0
+    p.write_text(json.dumps(j, indent=2, ensure_ascii=False) + "\n")
+    if get("LockOnResume", "true") == "false": f = scratch / ".local/state/entropy/open-after-sleep"; f.parent.mkdir(parents=True, exist_ok=True); f.write_text("")
+    return "When the screen locks" if after else "The screen never locks by itself"
+def home_plan(scratch, home):
+    """What to add: only our desktop's own files, only where nothing is yet."""
+    items, mine, left = [], [], []
+    for base, dirs, files in os.walk(scratch):
+        dirs.sort()
+        for n in sorted(files + [d for d in dirs if os.path.islink(os.path.join(base, d))]):
+            p = Path(base) / n; rel = str(p.relative_to(scratch))
+            if not any(rel == ok or rel.startswith(ok + "/") for ok in HOME_OK): "/nvim/" in rel or left.append(rel); continue
+            if os.path.lexists(home / rel): mine.append(rel); continue
+            if not safe_parent(home, rel): mine.append(rel); continue                     # a folder on the way is a link
+            for parent in reversed(Path(rel).parents[:-1]):
+                it = dict(path=str(parent), kind="dir")
+                if not os.path.lexists(home / parent) and it not in items: items.append(it)
+            if p.is_symlink(): items.append(dict(path=rel, kind="link", to=os.readlink(p)))
+            elif p.is_file(): items.append(dict(path=rel, kind="file", sha=sha(p), mode=stat.S_IMODE(p.stat().st_mode) & 0o755))
+    return items, mine, left
+def home_add(scratch, home, person, items):
+    def work():
+        for it in items:
+            p = home / it["path"]
+            if it["kind"] == "dir": os.makedirs(p, exist_ok=True)
+            elif it["kind"] == "link": os.symlink(it["to"], p) if not os.path.lexists(p) else None
+            else:
+                tmp = p.with_name(p.name + ".entropyos-new"); fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+                with os.fdopen(fd, "wb") as o, open(scratch / it["path"], "rb") as i: shutil.copyfileobj(i, o)
+                os.chmod(tmp, it["mode"])
+                try: os.link(tmp, p)                 # fails, and harms nothing, if a file appeared meanwhile
+                except FileExistsError: pass
+                os.unlink(tmp)
+        return len(items)
+    return as_owner(person["uid"], person["gid"], work)
+
+
+# ---------------------------------------------------------------- steps both ways of installing share
+
+def finish_system(cmdline, person):
+    """After unpacking: identity, no live account, services, and the parts that belong to other boot loaders off."""
+    write(NEW / "etc/machine-id", uuid.uuid4().hex + "\n", 0o444)
+    for f in ("usr/lib/entropy/live/home.tar.zst", "etc/sudoers.d/live", "etc/systemd/system/sysinit.target.wants/entropy-live.service"): (NEW / f).unlink(missing_ok=True)
+    for hook in (NEW / "usr/share/libalpm/hooks").glob("*limine*.hook"): (NEW / "etc/pacman.d/hooks").mkdir(parents=True, exist_ok=True); symlink("/dev/null", NEW / "etc/pacman.d/hooks" / hook.name)
+    for unit in (NEW / "usr/lib/systemd/system").glob("limine-*.service"): symlink("/dev/null", NEW / "etc/systemd/system" / unit.name)
+    # It would write to /loader on the EFI partition, which may be another system's. The kernel has the firmware's own randomness.
+    symlink("/dev/null", NEW / "etc/systemd/system/systemd-boot-random-seed.service")
+    base = " ".join(w for w in read(NEW / "etc/entropy/cmdline").split() if not re.match(r"(root|rootflags|rootfstype)=|r[ow]$|entropy\.live", w))
+    write(NEW / "etc/entropy/cmdline", " ".join(filter(None, [cmdline, base])) + "\n")
+    units = [u.name for pattern in USER_UNITS for u in (NEW / "usr/lib/systemd/user").glob(pattern)]
+    if units: inside(NEW, "systemctl", "--global", "enable", *units)
+    # The skeleton switches some programs' autostart off in the home. That would reach the other desktop, so it happens here.
+    for f in (NEW / "etc/skel/.config/autostart").glob("*.desktop"):
+        if ini(f).get("Desktop Entry", "Hidden", fallback="") == "true": (NEW / "etc/systemd/user").mkdir(exist_ok=True); symlink("/dev/null", NEW / "etc/systemd/user" / f"app-{f.stem.replace('-', chr(92) + 'x2d')}@autostart.service")
+    if not (NEW / "etc/pacman.d/gnupg").exists(): inside(NEW, "pacman-key", "--init"); inside(NEW, "pacman-key", "--populate")
+
+def assert_no_live(person):
+    bad = [r[0] for r in rows(NEW / "etc/passwd") if 1000 <= int(r[2]) < 60000 and r[0] != person["name"]]
+    if (NEW / "etc/sudoers.d/live").exists() or (NEW / "usr/lib/entropy/live/home.tar.zst").exists() or os.path.lexists(NEW / "etc/systemd/system/sysinit.target.wants/entropy-live.service"): bad.append("the live desktop's files")
+    users = set(re.findall(r'^\s*user\s*=\s*"([^"]+)"', read(NEW / "etc/greetd/config.toml"), re.M)) - {"greeter", person["name"]}
+    if bad or users: raise Stop(f"the live medium's account reached the new system ({words([*bad, *users])}); stopping rather than leaving a way in without a password")
+
+def build_boot(how, partuuid):
+    inside(NEW, "entropy-uki", "build")
+    made = sorted((NEW / "efi" / ESPDIR).glob("*.efi"))
+    if not any(f.name == "entropyos.efi" and f.stat().st_size > MIB for f in made): raise Stop(f"entropy-uki made no {ESPDIR}/entropyos.efi")
+    if secure_boot():
+        for f in made: inside(NEW, "sbctl", "verify", f"/efi/{ESPDIR}/{f.name}")
+    before = boot_order(); inside(NEW, "entropy-uki", "register", how); ours = our_entries(partuuid)
+    if not ours: raise Stop("the firmware did not keep the start-up entry")
+    if how == "--next":
+        order = [n for n in before if n not in ours] + [n for n in ours if n in boot_order() or n in before]
+        if boot_order() != order: efi_set("BootOrder", struct.pack(f"<{len(order)}H", *order)); log("put the start-up order back, with Entropy last")
+        if efi("BootNext") != struct.pack("<H", ours[0]): raise Stop("the firmware did not accept Entropy as the next start")
+    return ours
+
+def awake():
+    """Hold off sleep and shutdown while we work."""
+    try: return subprocess.Popen(["systemd-inhibit", "--what=sleep:shutdown:idle:handle-lid-switch", "--who=Entropy installer", "--why=Installing", "--mode=block", "sleep", "infinity"],
+                                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, preexec_fn=tied, start_new_session=True)
+    except OSError: return None
+
+def perform(steps, work, undo, safe_text):
+    """Run the steps; on any failure or interruption undo, and say exactly what happened."""
+    def stop(sig, frame): raise Interrupted(signal.Signals(sig).name)
+    for s in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP): signal.signal(s, stop)
+    global TOUCHED; TOUCHED = True; guard = awake()
+    try:
+        section("installing"); put("\033[?25l" if TTY else "", end=""); keys_off()
+        for i, w in enumerate(work): steps.start(i); steps.done(w())
+        Steps.running = None
+        for s in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP): signal.signal(s, signal.SIG_IGN)      # only the last words are left
+    except (Exception, Interrupted) as e:
+        for s in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP): signal.signal(s, signal.SIG_IGN)
+        why = "it was interrupted" if isinstance(e, Interrupted) else str(e) or type(e).__name__
+        if not isinstance(e, (Stop, Interrupted)): import traceback; log(traceback.format_exc())
+        log(f"FAILED at '{steps.names[steps.now]}': {why}"); steps.failed(); section("taking it back")
+        try: done, left = undo()
+        except (Exception, Interrupted) as e2: done, left = [], [f"the undo itself stopped: {e2}"]
+        log(f"undone: {done}; left: {left}")
+        for x in done: line(OK, x)
+        for x in left: line(FAILED, "still there: " + x, "pale")
+        verdict("entropy was not installed"); para(f"It stopped at '{steps.names[steps.now]}': {why}", "pale")
+        if left: para("Run 'entropyos-install remove' to clear away what is still there.", "pale")
+        else: para(safe_text() if callable(safe_text) else safe_text)
+        para(f"The full log is {LOG}.", "dim"); put(); sys.exit(1)
+    finally:
+        if guard: guard.kill()
+
+# ---------------------------------------------------------------- A. beside
+
+def beside(args, config):
+    here = choose_here(args.root, config); header("install entropy", f"next to {here.name}")
+    image = find_image(args.image); open_image(image); mount_pool(here.dev, False)
+    root = POOL / here.sub; who = people(root)
+    if args.user: who = [p for p in who if p["name"] == args.user]
+    elif len(who) > 1 and running_root()["uuid"] == here.uuid and os.environ.get("SUDO_USER"): who = [p for p in who if p["name"] == os.environ["SUDO_USER"]] or who
+    if not who: raise Stop(f"{here.name} has no account" + (f" named {args.user}" if args.user else " with a home folder") + " to bring along.")
+    if len(who) > 1: raise Stop(f"{here.name} has several accounts: {words(p['name'] for p in who)}. Say whose to bring along with --user NAME.")
+    person = who[0]; was = earlier(); old_j = journal_of() if was == "whole" else None
+    if was == "whole" and not args.replace: raise Stop("Entropy is already installed here. Use --replace to put a fresh one in its place, or 'remove' to take it out.")
+    if any((POOL / (s + ASIDE)).exists() for s in SUBS) and was == "whole": log("an earlier swap finished but its old copy is still there")
+
+    def not_there(): return {None: "no Entropy here yet", "whole": "the Entropy that is here gets replaced"}.get(was, "an earlier install stopped half-way; it gets cleared away first")
+    show_checks([check_uefi, check_power, check_sleeping, lambda: check_pool(here), lambda: check_esp(here, was), lambda: check_secure_boot(root), lambda: check_person(person), not_there, lambda: check_image(image)])
+
+    snap = f"{here.home}.before-entropyos-{datetime.datetime.now():%Y-%m-%d-%H%M%S}"
+    now, entries_ = efi("BootCurrent")[:2] if "entropy.live" in read("/proc/cmdline") else b"", boot_entries()      # the medium itself does not count
+    first = next((here.name if entries_[n][1] == here.esp_part else entries_[n][0] for n in boot_order() if n in entries_ and entries_[n][1] and struct.pack("<H", n) != now), "")
+    section("what happens"); pairs([("new", f"The system goes into the subvolumes {words(SUBS)}. {here.name} in {here.sub} is only read."),
+              ("home folder", f"Shared: {person['home']} is the same in both systems. Your files stay as they are; only missing files of Entropy's desktop are added, and listed."),
+              ("safety copy", f"First a read-only copy of all home folders, {snap}. It takes space only as files change."),
+              ("comes along", f"{person['name']}'s account and password, host name, language, keyboard, networks, Bluetooth devices, SSH and firewall settings, Secure Boot keys"),
+              ("starting", f"Its start files go into {ESPDIR} on {here.esp}. The next start is a trial of Entropy; every start after that is {first or here.name} again, as now.")]
+             + ([("replaced", "The Entropy that is here now, with its settings and checkpoints. It is deleted only after the new one is in place.")] if was == "whole" else []))
+    if args.dry_run: put(); para("This was a dry run. Nothing was changed."); put(); return
+    confirm(f"Install Entropy next to {here.name}?", config)
+
+    c, j, opts = Carry(here, person), Journal(state="installing", version=1, home_new=[], home_old=[], person={k: person[k] for k in ("name", "uid", "gid", "home")}), here.opts
+    home = POOL / here.home / person["home"].split("/")[2]
+
+    def make_room():
+        mount_pool(here.dev, True); state = earlier()
+        if state in ("half", "aside"):
+            done, left = take_out(here, journal_of() or {}, True); log(f"cleared an earlier attempt: {done} {left}")
+            if left: raise Stop("an earlier attempt could not be cleared away: " + "; ".join(left))
+        if earlier() == "whole":
+            for s in SUBS:
+                if (POOL / (s + ASIDE)).exists(): drop(s + ASIDE)
+            j["old_entries"] = {f"{n:04X}": base64.b64encode(efi(f"Boot{n:04X}")).decode() for n in our_entries(here.esp_part)}
+            j["home_old"] = (old_j or {}).get("home_new", []) + (old_j or {}).get("home_old", [])
+            for s in reversed(SUBS):
+                if (POOL / s).exists(): os.rename(POOL / s, POOL / (s + ASIDE))
+        run("btrfs", "subvolume", "create", POOL / MAIN); j.save()
+        for s, at in SUBS.items():
+            if at: run("btrfs", "subvolume", "create", POOL / s)
+    def safety_copy():
+        j.note(home_snapshot=snap, home_had_snapshots=(old_j or {}).get("home_had_snapshots", (POOL / here.home / ".snapshots").exists())); run("btrfs", "subvolume", "snapshot", "-r", POOL / here.home, POOL / snap)
+    def unpack_it():
+        for s, at in SUBS.items(): mount(here.dev, NEW / at, "-o", f"subvol=/{s},{opts}")
+        unpack(image, steps)
+    def settings():
+        api_mounts(NEW); mount(here.dev, OLD, "-o", f"subvol=/{here.sub}"); run("mount", "-o", "remount,bind,ro", OLD, quiet=True)
+        for e in here.tab:
+            if e["type"] == "btrfs" and e["at"].startswith("/var") and opt(e, "subvol") and device(e["src"]) and real_dir(POOL / opt(e, "subvol").strip("/")): mount(POOL / opt(e, "subvol").strip("/"), OLD / e["at"].lstrip("/"), "--bind"); run("mount", "-o", "remount,bind,ro", OLD / e["at"].lstrip("/"), quiet=True)
+        c.account(); finish_system(f"root=UUID={here.uuid} rootfstype=btrfs rootflags=subvol=/{MAIN} rw", person); write(NEW / "etc/fstab", new_fstab(here))
+        for name, work in (("Your picture", c.avatar), ("Language and keyboard", c.region), ("Network connections", c.network), ("Bluetooth devices", c.bluetooth), ("SSH settings", c.ssh), ("Firewall rules", c.firewall), ("Download servers", c.servers),
+                           ("Secure Boot keys", c.signing_keys), ("sudo rules", c.sudo), ("The way you sign in", c.login), ("Drivers of your own", c.drivers), ("KDE's wallet", c.wallet), ("The list of programs", c.package_list), ("Shell files", c.shell_files)): c.try_(name, work)
+        if secure_boot() and not (NEW / "var/lib/sbctl/keys/db/db.key").exists(): raise Stop("the Secure Boot keys did not come along")
+        if c.options: write(NEW / "etc/entropy/cmdline", read(NEW / "etc/entropy/cmdline").strip() + " " + " ".join(c.options) + "\n")
+        assert_no_live(person); return f"{len(c.kept)} things came along"
+    def home_folder():
+        mnt = NEW / person["home"].lstrip("/"); run("cp", "-a", f"{NEW}/etc/skel/.", SCRATCH); run("chown", "-R", "-h", f"{person['uid']}:{person['gid']}", SCRATCH); os.chmod(SCRATCH, 0o755)
+        (NEW / "home").mkdir(exist_ok=True); mount(SCRATCH, mnt, "--bind")       # a practice home: the real one is not in reach while this runs
+        try: as_person(person, f"{TOOLS}/new-home", "shared")
+        finally: umount(mnt); mnt.rmdir()
+        c.try_("When the screen locks", lambda: as_owner(person["uid"], person["gid"], lambda: idle_habits(SCRATCH, home)))
+        apps = NEW / "usr/local/share/applications"; apps.mkdir(parents=True, exist_ok=True)
+        for f in (SCRATCH / ".local/share/applications").glob("*.desktop"): put_in(f, apps / f.name, 0o644)
+        if not real_dir(home): raise Stop(f"{person['home']} is not a folder in the shared home subvolume")
+        j.note(home_moved=True)
+        if not move_home(here, person): j.note(home_moved=False)
+        elif (OLD / "usr/share/omarchy/shell/shell.qml").exists(): c.note(f"The desktop of {here.name} reads the same settings, and they have Entropy's names now. /usr/lib/entropy/entropy-move-home --back gives the old ones back.")
+        items, mine, out_ = as_owner(person["uid"], person["gid"], lambda: home_plan(SCRATCH, home)); log("left out of the home: " + ", ".join(out_))
+        if mine: write(NEW / ADOPT / "home-kept.txt", "".join(m + "\n" for m in mine)); c.note(f"You already had {count(len(mine), 'file')} that Entropy would have added. Yours stay; the list is in /{ADOPT}/home-kept.txt.")
+        j.note(home_new=items); log(f"adding {len(items)} entries to the home folder"); home_add(SCRATCH, home, person, items); return f"{sum(i['kind'] != 'dir' for i in items)} files added, none of yours changed"
+    def starting():
+        n = efi("BootNext"); j.note(boot=dict(order=boot_order(), next=struct.unpack("<H", n[:2])[0] if len(n) >= 2 and n != b"" else None), esp=True)
+        esp_writable(); d = ESP / ESPDIR
+        if d.exists(): os.rename(d, ESP / (ESPDIR + ASIDE))
+        d.mkdir(parents=True)
+        # entropy-uki sees the whole EFI partition but can write to its own folder only: the kernel holds it to that.
+        mount(ESP, NEW / "efi", "--bind"); run("mount", "-o", "remount,bind,ro", NEW / "efi", quiet=True); mount(d, NEW / "efi" / ESPDIR, "--bind"); run("mount", "-o", "remount,bind,rw", NEW / "efi" / ESPDIR, quiet=True)
+        ours = build_boot("--next", here.esp_part); return f"trial start ready, Boot{ours[0]:04X}"
+    def finishing():
+        if c.notes: write(NEW / ADOPT / "notes.txt", "".join(f"- {n}\n" for n in c.notes))
+        write(NEW / "var/log/entropyos-install.log", read(LOG), 0o600)
+        for m in (NEW, OLD): umount(m)
+        j.note(state="done", when=int(time.time()))
+        for s in SUBS:                                                        # only now is the replaced system no longer needed
+            if (POOL / (s + ASIDE)).exists(): drop(s + ASIDE)
+        shutil.rmtree(ESP / (ESPDIR + ASIDE), ignore_errors=True); os.sync()
+
+    work = [("make room", make_room), ("keep a copy of the home folders", safety_copy), ("unpack the system", unpack_it), ("bring your account and settings over", settings),
+            ("prepare your home folder", home_folder), ("make it start", starting), ("finish", finishing)]
+    header("install entropy", f"next to {here.name}"); steps = Steps([n for n, _ in work])
+    def undo():
+        for m in (NEW, OLD): umount(m)
+        if not os.path.ismount(POOL) or not (POOL / MAIN).exists() and not (POOL / (MAIN + ASIDE)).exists(): return [], []
+        run("mount", "-o", "remount,rw", POOL, check=False, quiet=True)
+        mount_esp(here)
+        return take_out(here, journal_of() or j, True)
+    perform(steps, [w for _, w in work], undo, f"{here.name}, the way it starts, and every file in your home folder are as they were.")
+
+    ident = out("btrfs", "inspect-internal", "rootid", POOL / snap, check=False); n = our_entries(here.esp_part)
+    if TTY: header("install entropy", f"next to {here.name}")          # the steps are done; what counts now has to fit in the window
+    verdict("entropy is installed", "restart to try it"); para(f"That is one start only: after it, a plain restart brings {here.name} back, until you make Entropy the default with 'entropy boot default entropy'.")
+    section("good to know")
+    pairs([("start it again", f"from {here.name}: sudo efibootmgr -n {n[0]:04X}, then restart"),
+           ("home folder", steps.notes[[x for x, _ in work].index("prepare your home folder")]),
+           ("the home copy", f"It keeps the space of files you delete. When you no longer need it:\nsudo btrfs subvolume delete --subvolid {ident} /home"),
+           ("take it out", f"'remove' in this installer, from {here.name} or the Entropy medium"), *([("came along", ", ".join(c.kept))] if c.kept else []), ("log", str(LOG))])
+    if c.notes: section("to look at")
+    for x in c.notes: line(NOTE, x)
+    put()
+
+def new_fstab(here):
+    b = f"UUID={here.uuid}"; o = here.opts; own = ("/", "/home", "/boot", "/efi", "/root", "/srv", "/tmp", "/usr", "/etc", "/opt")
+    out_ = ["# Entropy, written by entropyos-install", f"{b} / btrfs subvol=/{MAIN},{o} 0 0", *(f"{b} /{at} btrfs subvol=/{s},{o} 0 0" for s, at in SUBS.items() if at),
+            f"{b} /home btrfs subvol=/{here.home},{o} 0 0", f"UUID={here.esp_uuid} /efi vfat umask=0077,nofail,x-systemd.device-timeout=10 0 2", "",
+            f"# {here.name}'s own system, to read from; mounted when something looks at it",
+            f"{b} /{here.id} btrfs subvol=/{here.sub},ro,noauto,nofail,x-systemd.automount,x-systemd.idle-timeout=5min 0 0"]
+    (NEW / here.id).mkdir(exist_ok=True); (NEW / "efi").mkdir(exist_ok=True); extra = []
+    for e in here.tab:
+        if e["at"] in own or not e["at"].startswith("/") or e["at"].startswith(("/boot/", "/var", "/usr/", f"/{here.id}")) or e["type"] in ("swap", "tmpfs", "proc", "sysfs", "devpts"): continue
+        if e["src"].startswith("/dev/mapper/"): extra.append("# needs its own unlocking first: " + e["line"]); continue
+        opts = e["opts"] + [x for x in ("nofail", "x-systemd.device-timeout=10") if x.split("=")[0] not in [y.split("=")[0] for y in e["opts"]]]
+        extra.append(f"{e['src']} {e['at']} {e['type']} {','.join(opts)} 0 0"); (NEW / re.sub(r"\\040", " ", e["at"]).lstrip("/")).mkdir(parents=True, exist_ok=True)
+    return "\n".join(out_ + (["", f"# Other disks, as in {here.name}"] + extra if extra else [])) + "\n"
+
+
+# ---------------------------------------------------------------- B. a whole disk
+
+def busy_disks():
+    """Disks that something uses now: mounted, swap, part of a mounted btrfs pool, or under another device."""
+    flat = walk_disks(); by = {Path(d["path"]).name: d["disk"] for d in flat}; busy = {}
+    for d in flat:
+        if any(d["mountpoints"] or []): busy.setdefault(d["disk"], f"in use at {next(m for m in d['mountpoints'] if m)}")
+    for p in glob.glob("/sys/fs/btrfs/*-*/devices/*"): busy.setdefault(by.get(Path(p).name, ""), "part of a btrfs pool that is in use")
+    for p in glob.glob("/sys/class/block/*/holders/*"): busy.setdefault(by.get(Path(p).parts[-3], ""), "in use by another device")
+    for l in read("/proc/swaps").splitlines()[1:]: busy.setdefault(by.get(Path(l.split()[0]).name, ""), "in use as swap")
+    return busy
+def disk_list(): return [d for d in walk_disks() if d["type"] == "disk" and not d["name"].startswith(("zram", "ram", "loop", "fd", "sr", "nbd"))]
+def disk_line(d): return f"{d['name']:<10} {size(int(d['size'])):>10}  {(d['model'] or '').strip()}"
+def disk_contents(name):
+    found = [d for d in walk_disks() if d["disk"] == name and d["fstype"]]
+    return [f"{Path(d['path']).name}: {d['fstype']}, {size(int(d['size']))}" + (f", '{d['label']}'" if d["label"] else "") for d in found]
+
+def pool_part(name):
+    """The partition of a disk that is one of several holding a btrfs pool, and how many they are."""
+    for x in walk_disks():
+        if x["disk"] == name and x["fstype"] == "btrfs":
+            n = re.search(r"^num_devices\s+(\d+)", out("btrfs", "inspect-internal", "dump-super", x["path"], check=False), re.M)
+            if n and int(n[1]) > 1: return x["path"], int(n[1])
+
+def whole_disk(args, config):
+    header("install entropy", "on a whole disk"); wanted = args.device; disks = disk_list(); busy = busy_disks()
+    if not wanted:
+        if config is not None: raise Stop("Name the disk: entropyos-install disk DEVICE.")
+        no = {**{d["name"]: f"part of a pool of {p[1]} disks" for d in disks if (p := pool_part(d["name"]))}, **{d["name"]: "too small" for d in disks if int(d["size"]) < NEED_FREE}, **busy}
+        usable = [d for d in disks if d["name"] not in no]
+        if not usable:
+            section("disks")
+            for d in disks: line(FAILED, f"{disk_line(d)}  {no[d['name']]}", "dim")
+            raise Stop("No disk here can be erased for Entropy.")
+        section("which disk"); pick = choose([(disk_line(d) + (f"  {no[d['name']]}" if d["name"] in no else ""), [] if d["name"] in no else disk_contents(d["name"]) or ["empty"], d["name"] not in no) for d in disks],
+                                                next((i for i, d in enumerate(disks) if d in usable and not disk_contents(d["name"])), None))
+        if pick is None: para("Nothing was changed."); put(); return
+        wanted = disks[pick]["path"]; header("install entropy", f"on {disks[pick]['name']}")
+    path = os.path.realpath(wanted); d = next((d for d in disks if d["path"] == path), None)
+    if not d: raise Stop(f"{wanted} is not a whole disk here. The disks are {words(x['path'] for x in disks)}.")
+    image = find_image(args.image); open_image(image)
+    def usable():
+        if d["name"] in busy: raise Stop(f"{path} is {busy[d['name']]}.")
+        if d["ro"] in (True, "1", 1): raise Stop(f"{path} is write-protected.")
+        try: os.close(os.open(path, os.O_RDWR | os.O_EXCL))
+        except OSError as e: raise Stop(f"{path} is in use ({e.strerror}).")
+        if (p := pool_part(d["name"])): raise Stop(f"{p[0]} is one of {p[1]} disks that hold a btrfs pool together. Erasing it destroys files on the others too. Take it out of the pool first.")
+        if int(d["size"]) < NEED_FREE: raise Stop(f"{path} holds {size(int(d['size']))}; Entropy needs {size(NEED_FREE)}.")
+        return f"{path} is free to use, {size(int(d['size']))}"
+    def signed():
+        if secure_boot(): raise Stop("Secure Boot is on, and this computer does not know Entropy's keys yet. Turn it off in the firmware settings; you can set it up later with sbctl.")
+        return "Secure Boot is off"
+    show_checks([check_uefi, check_power, usable, signed, lambda: check_image(image)])
+
+    a = dict(config or {})
+    if config is None and not args.dry_run:
+        good = lambda n: re.fullmatch(r"[a-z_][a-z0-9_-]{0,30}", n) and not any(r[0] == n for r in rows(IMG / "etc/passwd") + rows(IMG / "etc/group"))
+        section("your account"); a["full_name"] = re.sub(r"[:,\n]", " ", ask("your name:"))
+        while True:
+            a["username"] = ask("name to sign in with:", re.sub("[^a-z0-9]", "", a["full_name"].split(" ")[0].lower()))
+            if good(a["username"]): break
+            para("Small letters, digits, - and _, starting with a letter, and not a name the system uses itself.", "pale")
+        while True:
+            a["password"] = getpass.getpass(" password: ")
+            if a["password"] and a["password"] == getpass.getpass(" again: "): break
+            para("They were empty or not the same. Once more.", "pale")
+        while not re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?", a.setdefault("hostname", ask("name of this computer:", "entropy"))): del a["hostname"]; para("Letters, digits and - only.", "pale")
+        zone = os.readlink("/etc/localtime").split("zoneinfo/")[-1] if os.path.islink("/etc/localtime") else "UTC"
+        while not (IMG / "usr/share/zoneinfo" / a.setdefault("timezone", ask("time zone:", zone))).is_file(): del a["timezone"]; para("Write it like Europe/Berlin.", "pale")
+    elif config is not None:
+        for k in ("username", "password", "hostname"):
+            if not a.get(k): raise Stop(f"The answers file has no '{k}'.")
+        if not re.fullmatch(r"[a-z_][a-z0-9_-]{0,30}", a["username"]) or not re.fullmatch(r"[A-Za-z0-9-]{1,63}", a["hostname"]): raise Stop("The user or host name in the answers file is not valid.")
+        if any(r[0] == a["username"] for r in rows(IMG / "etc/passwd") + rows(IMG / "etc/group")): raise Stop(f"The name {a['username']} belongs to the system itself.")
+    person = dict(name=a.get("username", "you"), uid=1000, gid=1000, home=f"/home/{a.get('username', 'you')}")
+    has = disk_contents(d["name"])
+    section("what happens"); pairs([("erased", f"All of {path} ({disk_line(d).split(None, 1)[1].strip()})." + (" On it now: " + "; ".join(has) + "." if has else " It looks empty.")),
+              ("new", "An EFI partition of 1 GiB and one btrfs partition with @, @home, @log and @cache. Not encrypted."),
+              ("account", f"{person['name']}, on a computer called {a.get('hostname', '...')}, time zone {a.get('timezone', 'as here')}"), ("starting", "Entropy comes first when the computer starts. Entries of other systems stay behind it.")])
+    if args.dry_run: put(); para("This was a dry run. Nothing was changed."); put(); return
+    if config is None:
+        put(); para(f"This cannot be undone. To erase the disk, type its name, {d['name']}.", "pale")
+        if ask("erase" + paint(" >", "hot")) != d["name"]: put(); para("That is not its name. Nothing was changed."); put(); return
+    elif config.get("confirm") != d["name"]: raise Stop(f"The answers file does not confirm the disk ('confirm': '{d['name']}').")
+
+    wiped = []; p1, p2 = (path + ("p" if path[-1].isdigit() else "") + n for n in "12"); subs = {"@": "", "@home": "home", "@log": "var/log", "@cache": "var/cache"}; opts = "noatime,compress=zstd:1"; ids = {}
+    def partition():
+        usable(); before = [x["path"] for x in walk_disks() if x["disk"] == d["name"] and x["type"] == "part"]; wiped.append(path)
+        for x in [*before, path]: run("wipefs", "-a", x)
+        run("sfdisk", "--wipe", "always", "--wipe-partitions", "always", path, inp="label: gpt\nsize=1GiB, type=U, name=ENTROPY-EFI\ntype=4F68BCE3-E8CD-4DB1-96E7-FBCAF984B709, name=Entropy\n"); run("udevadm", "settle", check=False)
+        for _ in range(50):
+            if os.path.exists(p2): break
+            time.sleep(.1)
+        api_mounts_ro(IMG); inside(IMG, "mkfs.fat", "-F", "32", "-n", "ENTROPY", p1); inside(IMG, "mkfs.btrfs", "-f", "-L", "entropyos", p2); run("udevadm", "settle", check=False)
+        ids.update(fs=out("blkid", "-o", "value", "-s", "UUID", p2), esp=out("blkid", "-o", "value", "-s", "UUID", p1), part=out("blkid", "-o", "value", "-s", "PARTUUID", p1))
+        mount(p2, POOL, "-o", "subvolid=5")
+        for s in subs: run("btrfs", "subvolume", "create", POOL / s)
+        for s, at in subs.items(): mount(p2, NEW / at, "-o", f"subvol=/{s},{opts}")
+    def account():
+        api_mounts(NEW); n, home = person["name"], NEW / person["home"].lstrip("/")
+        write(NEW / "etc/passwd", read(NEW / "etc/passwd").rstrip("\n") + f"\n{n}:x:1000:1000:{a.get('full_name', '')}:{person['home']}:/usr/bin/bash\n"); write(NEW / "etc/shadow", read(NEW / "etc/shadow").rstrip("\n") + f"\n{n}:!:{int(time.time() // 86400)}:0:99999:7:::\n", 0o600)
+        g = rows(NEW / "etc/group")
+        for x in g:
+            if x[0] in BASE_GROUPS: x[3] = ",".join(filter(None, [x[3], n]))
+        set_groups(g + [[n, "x", "1000", ""]]); wheel_rule(); inside(NEW, "chpasswd", inp=f"{n}:{a['password']}\n", quiet=True)
+        write(NEW / "etc/hostname", a["hostname"] + "\n")
+        if a.get("timezone"): symlink(f"/usr/share/zoneinfo/{a['timezone']}", NEW / "etc/localtime")
+        if (Path("/etc/vconsole.conf")).is_file() and "entropy.live" in read("/proc/cmdline"): write(NEW / "etc/vconsole.conf", read("/etc/vconsole.conf"))
+        finish_system(f"root=UUID={ids['fs']} rootfstype=btrfs rootflags=subvol=/@ rw", person); (NEW / "efi").mkdir(exist_ok=True)
+        write(NEW / "etc/fstab", "# Entropy, written by entropyos-install\n" + "".join(f"UUID={ids['fs']} /{at} btrfs subvol=/{s},{opts} 0 0\n" for s, at in subs.items()) + f"UUID={ids['esp']} /efi vfat umask=0077,nofail,x-systemd.device-timeout=10 0 2\n")
+        run("cp", "-a", f"{NEW}/etc/skel", home); run("chown", "-R", "-h", "1000:1000", home); os.chmod(home, 0o700)
+        inside(NEW, f"{TOOLS}/sign-in", n); as_person(person, f"{TOOLS}/new-home")
+        write(NEW / STATE, json.dumps(dict(state="done", version=1, whole_disk=True, person=person)), 0o600); assert_no_live(person)
+    def starting(): mount(p1, NEW / "efi", "-o", "umask=0077"); ours = build_boot("--first", ids["part"]); return f"Boot{ours[0]:04X}"
+    def finishing(): write(NEW / "var/log/entropyos-install.log", read(LOG), 0o600); umount(NEW); umount(POOL); os.sync()
+    def undo():
+        done = []
+        if ids.get("part") and (gone := forget_entries(ids["part"])): done.append(f"start-up entry {words(f'Boot{n:04X}' for n in gone)}")
+        for m in (NEW, POOL): umount(m)
+        if wiped: run("wipefs", "-a", *[p for p in (p1, p2, path) if os.path.exists(p)], check=False); done.append(f"the unfinished system on {path}")
+        undo.text = f"{path} was erased before this happened, so what was on it is gone. Other disks were not touched." if wiped else "Nothing was changed on any disk."
+        return done, []
+    work = [("prepare the disk", partition), ("unpack the system", lambda: unpack(image, steps)), ("set up your account", account), ("make it start", starting), ("finish", finishing)]
+    header("install entropy", f"on {d['name']}"); steps = Steps([n for n, _ in work]); undo.text = ""
+    perform(steps, [w for _, w in work], undo, lambda: undo.text)   # what to say depends on how far it got
+    verdict("entropy is installed", "restart, and take the medium out"); para(f"{person['name']} signs in with the password you chose."); para(f"The log is {LOG}.", "dim"); put()
+
+
+# ---------------------------------------------------------------- C. remove
+
+def remove(args, config):
+    here = choose_here(args.root, config); header("remove entropy", f"and keep {here.name}"); mount_pool(here.dev, False); was = earlier()
+    if here.esp: mount_esp(here)
+    subs = [s for s in subvolumes() if "/" not in s and s.startswith(MAIN)]; entries = our_entries(here.esp_part); espdir = [d for d in (ESP / ESPDIR, ESP / (ESPDIR + ASIDE)) if d.exists()]
+    if not subs and not entries and not espdir: raise Stop("There is no Entropy here to take out.")
+    j = journal_of() or {}; j["with_snapshots"] = args.with_snapshots; half = was in ("half", "aside")
+    if j and not here.home: raise Stop("The home subvolume cannot be found, so the files added there cannot be checked.")
+    items = j.get("home_new", []) + j.get("home_old", []); person = j.get("person"); home = POOL / here.home / person["home"].split("/")[2] if person else None
+    def look(): return [i["path"] for i in items if i["kind"] != "dir" and same(home / i["path"], i)], [i["path"] for i in items if same(home / i["path"], i) is False]
+    clean, changed = as_owner(person["uid"], person["gid"], look) if items else ([], [])
+    snap = j.get("home_snapshot"); snap = snap if snap and (POOL / snap).exists() else None
+    # Checkpoints of the home that Entropy made: only when there were none before it came and the other system makes none.
+    own = [s for s in subvolumes() if s == f"{here.home}/.snapshots" or re.fullmatch(re.escape(f"{here.home}/.snapshots/") + r"\d+/snapshot", s)] if j.get("home_had_snapshots") is False else []
+    if any(shell_vars(f).get("SUBVOLUME") == "/home" for f in (POOL / here.sub / "etc/snapper/configs").glob("*")): own = []
+    j["checkpoints"] = own if args.with_snapshots else []; n_own = sum(s.endswith("/snapshot") for s in own)
+    section("what goes"); pairs([("system", f"{words(subs)}, with every setting and checkpoint of Entropy in them" if subs else "nothing"),
+              ("start files", f"{words(str(d.relative_to(ESP)) for d in espdir)} on {here.esp}" if espdir else "nothing"), ("firmware", words(f"Boot{n:04X} {boot_entries()[n][0]}" for n in entries)),
+              ("home folder", f"{len(clean)} files that Entropy added and nobody changed since. Your own files are not touched." + (f" {len(changed)} of those it added changed since and {'stays' if len(changed) == 1 else 'stay'}: {words(changed[:4])}{' ...' if len(changed) > 4 else ''}." if changed else "")),
+              *([("home copy", f"{snap} " + ("goes too" if args.with_snapshots else f"stays. To delete it later:\nsudo btrfs subvolume delete --subvolid {out('btrfs', 'inspect-internal', 'rootid', POOL / snap)} /home"))] if snap else []),
+              *([("checkpoints", f"{count(n_own, 'checkpoint')} of the home folders in /home/.snapshots " + ("goes" if n_own == 1 else "go") + " too")] if n_own and args.with_snapshots else
+                [("checkpoints", f"Entropy's checkpoints of the home folders ({n_own}) stay in /home/.snapshots. --with-snapshots takes them and the home copy out as well.")] if n_own else [])])
+    if items: log("home, to remove: " + json.dumps(clean)); log("home, changed and kept: " + json.dumps(changed))
+    if args.dry_run: put(); para("This was a dry run. Nothing was changed."); put(); return
+    confirm("Take Entropy out?", config)
+    for s in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP): signal.signal(s, signal.SIG_IGN)      # short, and better finished than cut
+    global TOUCHED; guard = awake(); mount_pool(here.dev, True); TOUCHED = True
+    try: done, left = take_out(here, j, half)
+    finally: guard and guard.kill()
+    if half and not left:                          # a stopped install is gone; a system it was replacing is back in place
+        put(); para("The half-finished install is cleared away" + (", and the Entropy it was replacing is back." if (POOL / MAIN).exists() else "."), "pale"); put(); return
+    log(f"removed: {done}; left: {left}"); section("taken out")
+    for x in done: line(OK, x)
+    for x in left: line(FAILED, "still there: " + x, "pale")
+    put()
+    if left: para("Run this again after fixing that.", "pale"); para(f"The log is {LOG}.", "dim"); put(); sys.exit(1)
+    para(f"{here.name} starts as before.", "pale"); put()
+
+
+# ---------------------------------------------------------------- start
+
+def main():
+    ap = argparse.ArgumentParser(prog="entropyos-install", usage=argparse.SUPPRESS, add_help=False)
+    ap.add_argument("action", nargs="?", choices=("beside", "disk", "remove")); ap.add_argument("device", nargs="?")
+    for f in ("--dry-run", "--replace", "--with-snapshots", "-h", "--help"): ap.add_argument(f, action="store_true")
+    for f in ("--image", "--root", "--user", "--config"): ap.add_argument(f)
+    args = ap.parse_args()
+    if args.help or args.h: print(__doc__.strip()); return
+    if args.device and args.action != "disk": raise SystemExit("Only 'disk' takes a device. See entropyos-install --help.")
+    if os.geteuid():
+        try: os.execvp("sudo", ["sudo", os.path.realpath(__file__), *sys.argv[1:]])
+        except OSError: raise SystemExit("This needs the administrator: run it with sudo.")
+    if sys.version_info < (3, 12): raise SystemExit("This needs Python 3.12 or newer.")
+    config = None
+    try:
+        if args.config:
+            config = json.loads(Path(args.config).read_text())
+            for k in ("action", "device", "image", "root", "user"): setattr(args, k, getattr(args, k) or config.get(k))
+            for k in ("replace", "with_snapshots", "dry_run"): setattr(args, k, getattr(args, k) or config.get(k) is True)
+        lock = os.open("/run/entropyos-install.lock", os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+        try: fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError: raise Stop("The installer is already running in another window.")
+        log(f"---- entropyos-install {' '.join(sys.argv[1:])}"); private_mounts()
+        if not args.action:
+            if config is not None or not sys.stdin.isatty(): raise Stop("Say what to do: beside, disk DEVICE or remove. See --help.")
+            header("entropy", "order is temporary"); section("what to do")
+            options = [("beside", "install next to the Linux on this computer", "both systems share your home folder"), ("disk", "install on a whole disk", "erases the disk you pick"), ("remove", "take Entropy out again", "the other system stays as it is")]
+            pick = choose([(text, [note], True) for _, text, note in options])
+            if pick is None: para("Nothing was changed."); put(); return
+            args.action = options[pick][0]
+        {"beside": beside, "disk": whole_disk, "remove": remove}[args.action](args, config)
+    except Stop as e:
+        log(f"stopped: {e}"); put(); para(str(e), "pale") if isinstance(e, Nothing) else line(FAILED, str(e), "pale"); TOUCHED or para("Nothing was changed."); put(); sys.exit(1)
+    except KeyboardInterrupt: put(); put(); para("Nothing was changed."); put(); sys.exit(130)
+    except json.JSONDecodeError as e: raise SystemExit(f"The answers file is not valid JSON: {e}")
+    except Exception as e:                      # a mistake in this program; the steps themselves have their own way out
+        import traceback; log(traceback.format_exc()); put(); line(FAILED, f"The installer itself went wrong: {type(e).__name__}: {e}", "pale")
+        TOUCHED or para("Nothing was changed."); para(f"The details are in {LOG}.", "dim"); put(); sys.exit(1)
+    finally: screen_back()
+
+if __name__ == "__main__": main()

@@ -1,0 +1,15 @@
+[Unit]
+Description=Entropy session: where the shell asks
+ConditionUser=!@system
+# It goes with the desktop. A shell that is about to end knocks once more when its line breaks, and would start the service for a
+# Hyprland that is gone; the next login would find it running and not start its own.
+PartOf=graphical-session.target
+
+[Socket]
+ListenStream=%t/entropy/session.sock
+SocketMode=0600
+DirectoryMode=0700
+RemoveOnStop=yes
+
+[Install]
+WantedBy=graphical-session.target

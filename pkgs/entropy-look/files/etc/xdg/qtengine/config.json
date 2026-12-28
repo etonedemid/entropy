@@ -1,0 +1,16 @@
+{
+  "theme": {
+    "colorScheme": "~/.local/state/entropy/current/theme/qtengine.colors",
+    "iconTheme": "Entropy",
+    "style": "Entropy",
+    "quickStyle": "org.kde.desktop",
+    "font": { "family": "Entropy Mono", "size": 12 },
+    "fontFixed": { "family": "Entropy Mono", "size": 12 }
+  },
+  "misc": {
+    "singleClickActivate": false,
+    "menusHaveIcons": false,
+    "cursorFlashTime": 1060,
+    "dialogTheme": "xdgdesktopportal"
+  }
+}

@@ -1,0 +1,167 @@
+{
+  "root": {
+    "label": "Отиди"
+  },
+  "look": {
+    "label": "Външен вид"
+  },
+  "look.theme": {
+    "label": "Тема"
+  },
+  "look.wallpaper": {
+    "label": "Фон"
+  },
+  "look.font": {
+    "label": "Шрифт"
+  },
+  "look.icons": {
+    "label": "Икони"
+  },
+  "look.bar.clock": {
+    "label": "Часовник"
+  },
+  "look.bar.clock.sunday-24h": {
+    "label": "Неделя 14:30"
+  },
+  "look.bar.clock.sunday-12h": {
+    "label": "Неделя 2:30 PM"
+  },
+  "look.bar.clock.sunday-seconds-24h": {
+    "label": "Неделя 14:30:05"
+  },
+  "look.bar.clock.sunday-seconds-12h": {
+    "label": "Неделя 2:30:05 PM"
+  },
+  "look.bar.clock.time-24h": {
+    "label": "14:30"
+  },
+  "look.bar.clock.time-12h": {
+    "label": "2:30 PM"
+  },
+  "look.bar.clock.date-24h": {
+    "label": "Нед 3 май 14:30"
+  },
+  "look.bar.clock.date-12h": {
+    "label": "Нед 3 май 2:30 PM"
+  },
+  "look.bar.clock.week": {
+    "label": "3 май С18 2026"
+  },
+  "look.bar.clock.iso": {
+    "label": "2026-05-03 14:30"
+  },
+  "look.bar.clock.stacked-24h": {
+    "label": "14 — 30"
+  },
+  "look.bar.clock.stacked-12h": {
+    "label": "2 — 30 PM"
+  },
+  "look.bar.clock.stacked-date": {
+    "label": "03 май С18 '26"
+  },
+  "look.bar.clock.stacked-time": {
+    "label": "14 30"
+  },
+  "look.windows": {
+    "label": "Прозорци"
+  },
+  "look.windows.opaque": {
+    "label": "Непрозрачни прозорци"
+  },
+  "look.windows.transparent": {
+    "label": "Прозрачни прозорци"
+  },
+  "look.windows.glassy": {
+    "label": "Стъклени прозорци"
+  },
+  "look.workspaces.windows": {
+    "label": "Плаващо"
+  },
+  "look.workspaces.tiles": {
+    "label": "Плочки"
+  },
+  "look.workspaces.columns": {
+    "label": "Превъртане"
+  },
+  "programs.browsers": {
+    "label": "Браузър"
+  },
+  "programs.editors": {
+    "label": "Редактор"
+  },
+  "programs.terminals": {
+    "label": "Терминал"
+  },
+  "programs.games": {
+    "label": "Игри"
+  },
+  "programs.services": {
+    "label": "Услуга"
+  },
+  "programs.fonts": {
+    "label": "Шрифт"
+  },
+  "settings.network": {
+    "label": "Мрежа"
+  },
+  "settings.network.name": {
+    "label": "Име на хоста"
+  },
+  "settings.input-methods": {
+    "label": "Методи за въвеждане"
+  },
+  "settings.language": {
+    "label": "Език"
+  },
+  "settings.region.timezone": {
+    "label": "Часова зона"
+  },
+  "settings.region.formats": {
+    "label": "Формати"
+  },
+  "settings.plugins": {
+    "label": "Добавки"
+  },
+  "settings.security": {
+    "label": "Сигурност"
+  },
+  "settings.git": {
+    "label": "Git"
+  },
+  "capture.screenshot": {
+    "label": "Снимка на екрана"
+  },
+  "capture.record.silent": {
+    "label": "Без звук"
+  },
+  "capture.record.microphone": {
+    "label": "Със звук + микрофон"
+  },
+  "capture.record.camera": {
+    "label": "Със звук + микрофон + уебкамера"
+  },
+  "tools.emoji": {
+    "label": "Емоджи"
+  },
+  "tools.send.clipboard": {
+    "label": "Клипборд"
+  },
+  "tools.send.file": {
+    "label": "Файл"
+  },
+  "help.keys": {
+    "label": "Клавишни комбинации"
+  },
+  "help.about": {
+    "label": "За"
+  },
+  "leave.lock": {
+    "label": "Заключи"
+  },
+  "leave.hibernate": {
+    "label": "Хибернация"
+  },
+  "leave.screensaver": {
+    "label": "Скрийнсейвър"
+  }
+}

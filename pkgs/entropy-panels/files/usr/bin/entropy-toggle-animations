@@ -1,0 +1,7 @@
+#!/usr/bin/entropy-panels
+# entropy:summary=Toggle animations, blur and shadows, which are slow without a GPU
+# entropy:args=[toggle|on|off]
+# entropy:examples=entropy toggle animations | entropy toggle animations off | entropy toggle animations on
+
+# Entropy's own program does this (docs/panels.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-panels "$0" "$@"

@@ -1,0 +1,24 @@
+# Author: etonedemid
+# What the menu, the sign-in and other programs ask about the computer, in one program in place of many scripts (docs/facts.md).
+pkgname=entropy-facts
+pkgver=1.0
+pkgrel=5
+pkgdesc="Entropy facts: the checks of the computer and the menu's conditions"
+arch=(x86_64)
+license=(MIT)
+depends=(glibc bash entropy-theme libglvnd mesa)
+options=(!debug)
+build() {
+  # Static, because Hyprland asks it on every reload and the menu on every open.
+  CXXFLAGS="${CXXFLAGS//-march=native/-march=x86-64-v3} -O2 -fhardened -Wno-hardened"
+  cd "$startdir/src"
+  local lib=/src/pkgs/lib; [[ -d $lib ]] || lib=$startdir/../lib
+  g++ $CXXFLAGS -std=c++23 -Wall -Wextra -Wconversion -Wshadow -Wnon-virtual-dtor -Werror -I"$lib" -static-pie -o entropy-facts *.cpp $LDFLAGS
+  g++ $CXXFLAGS -std=c++23 -Wall -Wextra -Wconversion -Wshadow -Wnon-virtual-dtor -Werror -I"$lib" -o entropy-facts-render gl/render.cpp $LDFLAGS -lEGL -lgbm -lGLESv2
+}
+package() {
+  cp -a --no-preserve=ownership "$startdir/files/." "$pkgdir/"
+  install -Dm755 -t "$pkgdir/usr/lib/entropy" "$startdir/src/entropy-facts" "$startdir/src/entropy-facts-render"
+  mkdir -p "$pkgdir/usr/bin"
+  ln -s ../lib/entropy/entropy-facts "$pkgdir/usr/bin/entropy-facts"
+}

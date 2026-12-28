@@ -1,0 +1,24 @@
+# Author: etonedemid
+# The theme program: themes, wallpapers and icons, in place of 26 scripts (docs/theme.md).
+pkgname=entropy-theme
+pkgver=1.0
+pkgrel=5
+pkgdesc="Entropy themes: one program that changes the theme, the wallpaper and the icons"
+arch=(x86_64)
+license=(MIT)
+depends=(glibc bash python dconf jq)
+optdepends=('gtk-update-icon-cache: the icons of other themes are found faster')
+options=(!debug)
+build() {
+  # As in entropy-core: for any computer with this kind of processor, and hardened. No two sums in one step (fp-contract): a
+  # color could come out one off from what the scripts made of it. Static: it starts in half the time, and it starts often.
+  CXXFLAGS="${CXXFLAGS//-march=native/-march=x86-64-v3} -O2 -fhardened -Wno-hardened"
+  cd "$startdir/src"
+  local lib=/src/pkgs/lib; [[ -d $lib ]] || lib=$startdir/../lib
+  g++ $CXXFLAGS -std=c++23 -Wall -Wextra -Wconversion -Wshadow -Wnon-virtual-dtor -Werror -ffp-contract=off -I"$lib" -static-pie -o entropy-theme *.cpp $LDFLAGS
+}
+package() {
+  cp -a --no-preserve=ownership "$startdir/files/." "$pkgdir/"
+  install -Dm755 -t "$pkgdir/usr/lib/entropy" "$startdir/src/entropy-theme"
+  ln -s ../lib/entropy/entropy-theme "$pkgdir/usr/bin/entropy-theme"
+}

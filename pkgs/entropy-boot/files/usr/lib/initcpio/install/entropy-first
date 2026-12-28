@@ -1,0 +1,22 @@
+#!/bin/bash
+# Entropy's own first stage (entropy-first) in place of the usual one: one program, and the few disk drivers that are
+# not part of the kernel itself. /first/modules says which device needs which of them.
+build() {
+  local module line file files alias
+  add_file /usr/lib/entropy/boot/entropy-first /init 755
+  add_dir /first
+  for module in nvme vmd uas usb_storage; do
+    files=""
+    while read -r line file _; do
+      [[ $line == insmod ]] || continue
+      line=${file##*/}; line=${line%%.ko*}.ko; files+=" $line"
+      [[ -e $BUILDROOT/first/$line ]] || case $file in
+        *.zst) zstd -dcq "$file" ;; *.xz) xz -dc "$file" ;; *.gz) gzip -dc "$file" ;; *) cat "$file" ;;
+      esac >"$BUILDROOT/first/$line" || error "%s cannot be read" "$file"
+    done < <(modprobe -d / -S "$KERNELVERSION" -C /dev/null --show-depends "$module" 2>/dev/null)
+    [[ -n $files ]] || continue                             # part of the kernel, or not made for it
+    # USB disks go by what they are, not by the long list of single models.
+    while read -r alias; do [[ $alias != usb:* || $alias == *ic08isc06ip* ]] && echo "$alias$files"; done < <(modinfo -k "$KERNELVERSION" -F alias "$module")
+  done >"$BUILDROOT/first/modules"
+}
+help() { echo "Entropy's own first stage: btrfs on NVMe, SATA, USB or virtio, with nothing else in it."; }

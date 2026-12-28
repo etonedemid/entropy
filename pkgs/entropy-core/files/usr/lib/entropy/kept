@@ -1,0 +1,172 @@
+#!/bin/bash
+# Entropy's packages as they are now, kept before others take their place:  ./forge here --back  puts them back.
+#
+# Two use it. lib/here.sh in the project sources it. And pacman runs it before and after it installs a package that
+# ./forge here --offer  put into this computer's own source: then the kept set is made here, whoever started pacman.
+# What goes wrong here stops nobody: the system has its checkpoints too.
+
+HERE_ROOT=${ENTROPY_HERE_ROOT:-}; HERE_ROOT=${HERE_ROOT%/}     # empty: this computer
+HERE_STATE=$HERE_ROOT/var/lib/entropy
+HERE_KEPT=$HERE_STATE/before      # one folder per install, 0001 up: the packages it replaced, and `list`: NAME VERSION FILE, or NAME - - for a new one
+HERE_SETS=5                       # so many are kept
+
+HERE_OFFERED=$HERE_STATE/offered   # NAME VERSION: what lies in that source and was not installed yet
+
+pac() {
+  if [[ -z $HERE_ROOT ]]; then pacman "$@"; return; fi
+  pacman --config "$HERE_ROOT/etc/pacman.conf" --root "$HERE_ROOT" --dbpath "$HERE_ROOT/var/lib/pacman" \
+    --cachedir "$HERE_ROOT/var/cache/pacman/pkg" --hookdir "$HERE_ROOT/etc/pacman.d/hooks" --logfile "$HERE_ROOT/var/log/pacman.log" "$@"
+}
+installed_version() { local n v; read -r n v < <(pac -Q "$1" 2>/dev/null) && [[ $n == "$1" ]] && echo "$v"; }
+
+# pack NAME VERSION FOLDER: the installed package made into a package file again, from its files and pacman's notes on it.
+# No copy of the file it came from can be counted on: build/repo and pacman's cache hold other versions.
+pack() {
+  local name=$1 version=$2 out=$3 db stage arch file sum
+  db=$HERE_ROOT/var/lib/pacman/local/$name-$version
+  # Ours lie over some files of other packages, so those are kept as they came, where that very file is still around.
+  if [[ $name != entropy-* ]]; then
+    for file in {"$HERE_STATE/repo","$HERE_ROOT/var/cache/pacman/pkg",${HERE:+"$HERE/build/cache"}}"/$name-$version"-*.pkg.tar.zst; do
+      [[ -f $file ]] && cmp -s <(bsdtar -xOf "$file" .MTREE) "$db/mtree" || continue
+      cp "$file" "$out/";
+      awk '/^%BACKUP%$/ { f = 1; next } /^$/ { f = 0 } f' "$db/files" >"$out/$name.settings"
+      # That copy has the settings as they were delivered. pacman puts edited ones aside when the package goes: their sums find them.
+      while IFS=$'\t' read -r file sum; do
+        [[ ! -f $HERE_ROOT/$file || $(md5sum <"$HERE_ROOT/$file") == "$sum "* ]] || printf '%s\t%s\n' "$file" "$(sha256sum <"$HERE_ROOT/$file")"
+      done <"$out/$name.settings" >"$out/$name.edited"
+      return
+    done
+  fi
+  stage=$out/.stage; rm -rf "$stage"; mkdir -p "$stage"
+  # What somebody deleted stays out: going back leads to what is there now.
+  awk '/^%FILES%$/ { f = 1; next } /^$/ { f = 0 } f' "$db/files" | while IFS= read -r file; do
+    if [[ -e $HERE_ROOT/$file || -L $HERE_ROOT/$file ]]; then printf '%s\0' "$file"; else note "$name: /$file is gone already" >&2; fi
+  done >"$out/.files"
+  bsdtar -C "${HERE_ROOT:-/}" -cnf - --null -T "$out/.files" | bsdtar -C "$stage" -xpf - || die "$name: its files cannot be kept"
+  {
+    echo "# packed from the installed files by forge here"
+    awk '
+      BEGIN { key["NAME"] = "pkgname"; key["BASE"] = "pkgbase"; key["VERSION"] = "pkgver"; key["DESC"] = "pkgdesc"; key["URL"] = "url"
+              key["BUILDDATE"] = "builddate"; key["PACKAGER"] = "packager"; key["SIZE"] = "size"; key["ARCH"] = "arch"; key["LICENSE"] = "license"
+              key["DEPENDS"] = "depend"; key["OPTDEPENDS"] = "optdepend"; key["PROVIDES"] = "provides"; key["CONFLICTS"] = "conflict"
+              key["REPLACES"] = "replaces"; key["GROUPS"] = "group"; key["XDATA"] = "xdata" }
+      /^%.*%$/ { k = substr($0, 2, length($0) - 2); next }
+      /^$/ { k = ""; next }
+      k in key { print key[k] " = " $0 }' "$db/desc"
+    awk '/^%BACKUP%$/ { f = 1; next } /^$/ { f = 0 } f { print "backup = " $1 }' "$db/files"
+  } >"$stage/.PKGINFO"
+  [[ ! -f $db/install ]] || cp "$db/install" "$stage/.INSTALL"
+  (
+    cd "$stage"
+    find . -mindepth 1 -printf '%P\0' | LC_ALL=C sort -z >"$out/.all"
+    bsdtar -czf .MTREE --format=mtree --options='!all,use-set,type,uid,gid,mode,time,size,md5,sha256,link' --null -T "$out/.all"
+    find . -mindepth 1 -printf '%P\0' | LC_ALL=C sort -z >"$out/.all"
+    arch=$(sed -n 's/^arch = //p' .PKGINFO)
+    bsdtar --no-fflags -cnf - --null -T "$out/.all" | zstd -q -T0 -3 >"$out/$name-$version-$arch.pkg.tar.zst"
+  )
+  # The sums of the settings as they were delivered: here_root_back needs them.
+  awk '/^%BACKUP%$/ { f = 1; next } /^$/ { f = 0 } f' "$db/files" >"$out/$name.settings"
+  rm -rf "$stage" "$out/.files" "$out/.all"
+  [[ $(pac -Qp "$out/$name-$version"-*.pkg.tar.zst) == "$name $version" ]] || die "$name: the kept copy does not read back"
+}
+
+# The kept sets, the newest first.
+kept_sets() { find "$HERE_KEPT" -mindepth 2 -maxdepth 2 -path '*/[0-9][0-9][0-9][0-9]/list' -printf '%h\n' 2>/dev/null | LC_ALL=C sort -r; }
+
+# Was the install after the set in FOLDER cut off in the middle? Its `began` goes when pacman is through. It holds how many transactions
+# pacman had begun before it: until its next one begins, pacman only looks. And whose it is, for only while that process lives can the
+# log be believed: a power cut takes its last lines, and pacman itself tells people to delete its lock then.
+begun() { printf '%s %s %s\n' "$(transactions)" "$(</proc/sys/kernel/random/boot_id)" "${1:-$$}"; }
+transactions() { grep -c '\] transaction started' "$HERE_ROOT/var/log/pacman.log" 2>/dev/null || true; }
+pacman_lock() { [[ -e $HERE_ROOT/var/lib/pacman/db.lck ]]; }
+pacman_free() { ! pacman_lock || die "nothing was changed: something is being installed right now, or was cut off. If nothing is, delete $HERE_ROOT/var/lib/pacman/db.lck and try again"; }
+cut_off() {
+  local count boot of
+  [[ -e $1/began ]] || return 1
+  read -r count boot of <"$1/began" || true
+  [[ $count == "$(transactions)" && $boot == "$(</proc/sys/kernel/random/boot_id)" && -d /proc/${of:-none} ]] || return 0
+  pacman_lock && ! pgrep -u 0 -x pacman >/dev/null
+}
+
+# in_place_of FILE: the installed packages that go when the one in FILE comes, because it says that it clashes with them.
+in_place_of() {
+  local own name
+  own=$(bsdtar -xOf "$1" .PKGINFO | sed -n 's/^pkgname = //p')
+  bsdtar -xOf "$1" .PKGINFO | sed -nE 's/^(conflict|replaces) = ([^<>=]+).*/\2/p' | LC_ALL=C sort -u | while IFS= read -r name; do
+    [[ $name == "$own" ]] || ! installed_version "$name" >/dev/null || echo "$name"
+  done
+}
+
+# keep_set <LIST: what is installed now into a new set, before the packages of LIST replace it (lines NAME FILE, FILE the new one's).
+# What goes because one of them comes is kept, too. SET names its folder afterwards. `began` stays in it until the caller knows that
+# pacman is through.
+keep_set() {
+  local name file version last new=$HERE_KEPT/new lines
+  mkdir -p "$HERE_KEPT"; rm -rf "$new"; mkdir "$new"; : >"$new/list"
+  lines=$(cat)
+  while read -r name file; do
+    [[ -n $name ]] || continue
+    while IFS= read -r version; do grep -q "^$version " <<<"$lines" || lines+=$'\n'"$version -"; done < <(in_place_of "$file")
+  done <<<"$lines"
+  while read -r name file; do
+    [[ -n $name ]] || continue
+    [[ $file == - ]] || bsdtar -tf "$file" | grep -v '^\.' >>"$new/files" || true
+    if version=$(installed_version "$name"); then
+      pack "$name" "$version" "$new"
+      file=$(echo "$new/$name-$version"-*.pkg.tar.zst)
+      echo "$name $version ${file##*/}" >>"$new/list"
+    else
+      echo "$name - -" >>"$new/list"
+    fi
+  done <<<"$lines"
+  IFS= read -r last < <(kept_sets) || true
+  # That install never came to pacman's work. One that was cut off in the middle of it still needs its set.
+  [[ -z $last || ! -e $last/began ]] || cut_off "$last" || rm -rf "$last"
+  last=${last##*/}
+  SET=$HERE_KEPT/$(printf %04d $((10#${last:-0} + 1)))
+  begun "${KEEPER:-}" >"$new/began"
+  rm -rf "$SET"; mv -T "$new" "$SET"; sync -f "$HERE_KEPT"        # without its list, whatever lay there was half deleted
+}
+forget_old_sets() { kept_sets | tail -n +$((HERE_SETS + 1)) | while IFS= read -r set; do rm -rf "$set"; done; }
+
+# not_offered NAME...: these are installed, or gone from the source.
+not_offered() {
+  [[ -e $HERE_OFFERED ]] || return 0
+  awk -v names=" $* " 'index(names, " " $1 " ") == 0' "$HERE_OFFERED" >"$HERE_OFFERED.new" && mv "$HERE_OFFERED.new" "$HERE_OFFERED"
+  [[ -s $HERE_OFFERED ]] || rm -f "$HERE_OFFERED"
+}
+
+# ---- as pacman's hook: the names it is about to install, or has installed, on stdin ------------------------------
+
+hook_before() {
+  local names=() name file
+  mapfile -t names
+  grep -qxFf <(printf '%s\n' "${names[@]}") <(cut -d' ' -f1 "$HERE_OFFERED") || return 0
+  trap 'rm -rf "$HERE_KEPT/new"' EXIT
+  for name in "${names[@]}"; do
+    for file in "$HERE_STATE/repo/$name"-[0-9]*.pkg.tar.zst; do [[ ! -f $file ]] || echo "$name $file"; done
+  done >/run/entropy-kept.list
+  KEEPER=$PPID keep_set </run/entropy-kept.list
+  echo "$PPID" >"$SET/hook"
+  rm -f /run/entropy-kept.list
+}
+hook_after() {
+  local names=() set
+  mapfile -t names
+  not_offered "${names[@]}"
+  IFS= read -r set < <(kept_sets) || return 0
+  [[ -e $set/hook && $(<"$set/hook") == "$PPID" ]] || return 0
+  sync -f /var
+  rm -f "$set/began" "$set/hook"
+  forget_old_sets
+}
+
+if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
+  [[ -z ${ENTROPY_KEPT:-}${ENTROPY_REHEARSAL:-} && -s /var/lib/entropy/offered ]] || exit 0       # forge keeps its own; a copy needs none
+  set -euo pipefail; umask 022
+  export PATH=/usr/bin LC_ALL=C.UTF-8
+  HERE_ROOT="" HERE_STATE=/var/lib/entropy HERE_KEPT=/var/lib/entropy/before HERE_OFFERED=/var/lib/entropy/offered
+  note() { :; }
+  die() { echo "entropy: $*" >&2; exit 1; }
+  case ${1:-} in before) hook_before || echo "entropy: the packages now installed were not kept" ;; after) hook_after ;; esac
+fi

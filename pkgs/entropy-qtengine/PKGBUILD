@@ -1,0 +1,40 @@
+# Author: etonedemid
+# qtengine gives Qt programs the theme's colors, icons and fonts. Like Quickshell it uses inner parts of Qt and is built again for a new one.
+pkgname=entropy-qtengine
+pkgver=0.2.4
+pkgrel=3
+pkgdesc="The theme's colors, icons and fonts for Qt programs"
+arch=(x86_64)
+url="https://github.com/kossLAN/qtengine"
+license=(BSD-2-Clause)
+depends=(glibc kcolorscheme kconfig kiconthemes libgcc libstdc++ qt6-base qt6-declarative)
+makedepends=(cmake extra-cmake-modules ninja)
+provides=("qtengine=$pkgver")
+conflicts=(qtengine)
+replaces=(qtengine)
+options=(!debug lto)
+source=("https://github.com/kossLAN/qtengine/archive/$pkgver/qtengine-$pkgver.tar.gz")
+sha256sums=(8f70dd48c7c2d6d897a1cc023a5436574cfdc288be4f5c0648c6474dd0b4ce87)
+prepare() {
+  cd "qtengine-$pkgver"
+  local p; for p in "$startdir"/patches/*.patch; do patch -Np1 --fuzz=0 -i "$p"; done
+}
+build() {
+  CXXFLAGS="${CXXFLAGS//-march=native/-march=x86-64-v3}"; CXXFLAGS="${CXXFLAGS//-O3/-O2}"
+  # Without the controls' module it would silently leave the style of Qt Quick programs out.
+  cmake -G Ninja -B build -S "qtengine-$pkgver" -Wno-dev -DCMAKE_BUILD_TYPE=None -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -DCMAKE_REQUIRE_FIND_PACKAGE_Qt6QuickControls2=ON -DBUILD_QT5=OFF -DQT6_PLUGINDIR=lib/qt6/plugins
+  cmake --build build
+}
+package() {
+  DESTDIR="$pkgdir" cmake --install build --strip
+  [[ ! -d $startdir/files ]] || cp -a --no-preserve=ownership "$startdir/files/." "$pkgdir/"
+  install -Dm644 "qtengine-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE.qtengine"
+  install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgname" "$startdir"/patches/LICENSE.*
+  local again=$pkgdir/usr/share/entropy/rebuild/$pkgname
+  install -Dm644 -t "$again" "$startdir/PKGBUILD" "$srcdir/qtengine-$pkgver.tar.gz"
+  install -Dm644 -t "$again/patches" "$startdir"/patches/*
+  [[ ! -d $startdir/files ]] || { mkdir -p "$again/files"; cp -a --no-preserve=ownership "$startdir/files/." "$again/files/"; }
+  readlink /usr/lib/libQt6Core.so.6 | sed 's/.*\.so\.//' >"$again/qt"
+  local -n more=provides; more+=("$pkgname-qt=$(<"$again/qt")")      # the updater asks a release for it. By another name, for makepkg reads such lines before there is a file
+}

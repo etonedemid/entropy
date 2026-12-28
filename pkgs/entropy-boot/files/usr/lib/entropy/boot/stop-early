@@ -1,0 +1,14 @@
+#!/bin/bash
+# Author: etonedemid
+# The computer goes off and the goodbye plays: ask the services the person made to stop now, a model server or a sync.
+# systemd would only ask them once the screen is dark. Nothing of the desktop itself: its message bus goes down with it.
+units=$(systemctl --user list-units --type=service --state=running --plain --no-legend --no-pager) || exit 0
+mapfile -t names < <(cut -d' ' -f1 <<<"$units"); ((${#names[@]})) || exit 0
+mine=(); id=
+while IFS='=' read -r key value; do
+  case $key in
+    Id) id=$value ;;
+    FragmentPath) [[ $value != "$HOME"/* && $id != syncthing.service ]] || mine+=("$id") ;;
+  esac
+done < <(systemctl --user show -p Id -p FragmentPath "${names[@]}")
+((${#mine[@]})) && exec systemctl --user --no-block stop "${mine[@]}"

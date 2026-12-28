@@ -1,0 +1,6 @@
+#!/usr/bin/entropy-facts
+# entropy:summary=Detect whether the computer is an NVIDIA GB10 desktop, such as the DGX Spark.
+
+# Entropy's own program does this (docs/facts.md). The line below is for those who start this file with bash.
+[[ $- == *p* ]] || { echo "Refusing an unsafe Bash startup." >&2; exit 126; }
+exec /usr/bin/entropy-facts "$0" "$@"

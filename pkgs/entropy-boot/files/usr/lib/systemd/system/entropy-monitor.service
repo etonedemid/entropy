@@ -1,0 +1,10 @@
+[Unit]
+Description=Console in the desktop's display mode
+ConditionPathExists=/etc/entropy/cmdline
+
+[Service]
+Type=oneshot
+Nice=19
+CPUWeight=idle
+IOSchedulingClass=idle
+ExecStart=/usr/bin/entropy-uki monitor

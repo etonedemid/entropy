@@ -1,0 +1,17 @@
+#!/usr/bin/entropy-net
+# entropy:summary=Control Bluetooth power, scanning, pairing, and devices
+# entropy:group=bluetooth
+# entropy:subcommand=status [--json] — Show Bluetooth adapter power, controller, and connected devices
+# entropy:subcommand=on|off|toggle [--json] — Turn Bluetooth on, off, or toggle it (persists across reboots)
+# entropy:subcommand=list [--connected] [--paired] [--all] [--json] — List known or discovered Bluetooth devices
+# entropy:subcommand=scan [--timeout <sec>] [--all] [--json] — Scan for nearby Bluetooth devices
+# entropy:subcommand=info <device> [--json] — Show detailed info for a Bluetooth device (name or MAC)
+# entropy:subcommand=pair <device> [--json] — Pair, trust, and connect to a Bluetooth device (name or MAC)
+# entropy:subcommand=connect <device> [--json] — Connect to a Bluetooth device (name or MAC)
+# entropy:subcommand=disconnect <device> [--json] — Disconnect a Bluetooth device (name or MAC)
+# entropy:subcommand=forget <device> [--json] — Disconnect and remove a paired Bluetooth device (name or MAC)
+# entropy:subcommand=trust|untrust <device> [--json] — Mark or unmark a Bluetooth device as trusted
+# entropy:examples=entropy bluetooth status | entropy bluetooth scan | entropy bluetooth connect "AirPods Pro" | entropy bluetooth off
+
+# Entropy's own program does this (docs/net.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-net "$0" "$@"

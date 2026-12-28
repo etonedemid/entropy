@@ -1,0 +1,9 @@
+#!/bin/bash
+
+# entropy:summary=Open the current theme's user background folder
+
+CURRENT_THEME_NAME=$(cat "$HOME/.local/state/entropy/current/theme.name")
+THEME_USER_BACKGROUNDS="$HOME/.config/entropy/backgrounds/$CURRENT_THEME_NAME"
+
+mkdir -p "$THEME_USER_BACKGROUNDS"
+dolphin "$THEME_USER_BACKGROUNDS"

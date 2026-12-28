@@ -1,0 +1,88 @@
+#!/usr/bin/env python3
+"""The browser extensions, packed and signed for Google Chrome, which loads none from a folder. Run it after a change to one of them.
+  art/extensions          packs them and writes the ids into updates.xml, chrome-extensions.json and the hosts' allowed_origins
+  art/extensions --check  reads what is packed: signatures, ids, and the same files as in the folders
+The keys are made for each run and kept nowhere, so each run gives new ids; Chrome then takes the old ones out by itself."""
+import base64, hashlib, io, json, pathlib, re, struct, subprocess, sys, tempfile, zipfile
+ROOT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith("-") else pathlib.Path(__file__).resolve().parent.parent)
+HERE = ROOT / "pkgs/entropy-desktop/files/usr/share/entropy/desktop/default/chromium"; ICON = ROOT / "pkgs/entropy-look/files/usr/share/entropy/desktop/icon.png"
+CRX = "/usr/share/entropy/desktop/default/chromium/crx"
+HOSTS = {"copy-url": "com.entropy.copy_url", "yt-dlp": "com.entropy.ytdlp", "whatsapp-slim": None}
+
+def ssl(*words, stdin=b""): return subprocess.run(["openssl", *map(str, words)], input=stdin, capture_output=True, check=True).stdout
+def number(n):
+    out = b""
+    while n > 127: out += bytes([n & 127 | 128]); n >>= 7
+    return out + bytes([n])
+def field(n, data): return number(n << 3 | 2) + number(len(data)) + data
+def fields(b):
+    i = 0
+    def one():
+        nonlocal i
+        n = s = 0
+        while True:
+            c = b[i]; i += 1; n |= (c & 127) << s; s += 7
+            if c < 128: return n
+    while i < len(b):
+        tag = one(); n = one(); yield tag >> 3, b[i:i + n]; i += n
+def id_of(public): return "".join(chr(97 + int(c, 16)) for c in hashlib.sha256(public).hexdigest()[:32])
+def signed(head, data): return b"CRX3 SignedData\0" + struct.pack("<I", len(head)) + head + data
+
+def content(name):
+    """The files of an extension, without the key that gives the unpacked one its id."""
+    for f in sorted((HERE / "extensions" / name).iterdir()):
+        data = ICON.read_bytes() if f.is_symlink() else f.read_bytes()
+        if f.name == "manifest.json": data = re.sub(rb' *"key": "[^"]*",\n', b"", data)
+        yield f.name, data
+
+def pack(name):
+    z = io.BytesIO()
+    with zipfile.ZipFile(z, "w") as f:
+        for n, data in content(name): f.writestr(zipfile.ZipInfo(n), data, zipfile.ZIP_DEFLATED, 9)
+    with tempfile.TemporaryDirectory() as t:
+        key = pathlib.Path(t, "key"); ssl("genpkey", "-algorithm", "RSA", "-pkeyopt", "rsa_keygen_bits:2048", "-out", key)
+        public = ssl("pkey", "-in", key, "-pubout", "-outform", "DER"); head = field(1, hashlib.sha256(public).digest()[:16])
+        signature = ssl("dgst", "-sha256", "-sign", key, stdin=signed(head, z.getvalue()))
+    whole = field(2, field(1, public) + field(2, signature)) + field(10000, head)
+    (HERE / "crx" / f"{name}.crx").write_bytes(b"Cr24" + struct.pack("<II", 3, len(whole)) + whole + z.getvalue()); return id_of(public)
+
+def read(path):
+    b = path.read_bytes(); magic, (version, n) = b[:4], struct.unpack("<II", b[4:12]); parts = {}
+    assert magic == b"Cr24" and version == 3, path
+    for k, v in fields(b[12:12 + n]): parts.setdefault(k, []).append(v)
+    head, data = parts[10000][0], b[12 + n:]; ours = dict(fields(head))[1]; name = None
+    for proof in parts[2]:
+        p = dict(fields(proof))
+        with tempfile.TemporaryDirectory() as t:
+            (k := pathlib.Path(t, "k")).write_bytes(p[1]); (s := pathlib.Path(t, "s")).write_bytes(p[2])
+            ssl("dgst", "-sha256", "-verify", k, "-keyform", "DER", "-signature", s, stdin=signed(head, data))      # fails when it does not fit
+        if hashlib.sha256(p[1]).digest()[:16] == ours: name = id_of(p[1])
+    assert name, f"{path}: no key fits the id"
+    with zipfile.ZipFile(io.BytesIO(data)) as z: return name, {i: z.read(i) for i in z.namelist()}
+
+def check():
+    bad = 0; update = (HERE / "crx/updates.xml").read_text(); policy = json.loads((HERE / "policies/chrome-extensions.json").read_text())["ExtensionSettings"]; ids = set()
+    def ok(what, good):
+        nonlocal bad
+        bad += not good; print("ok    " if good else "FAIL  ", what)
+    for name, host in HOSTS.items():
+        i, files = read(HERE / "crx" / f"{name}.crx"); ids.add(i); m = json.loads((HERE / "extensions" / name / "manifest.json").read_text())
+        ok(f"{name}: signed, id {i}", True); ok(f"{name}: the files of its folder", files == dict(content(name)))
+        ok(f"{name}: updates.xml", f"appid='{i}'><updatecheck codebase='file://{CRX}/{name}.crx' version='{m['version']}'" in update); ok(f"{name}: Chrome's policy", i in policy)
+        if not host: continue
+        h = json.loads((HERE / "native-messaging-hosts" / f"{host}.json").read_text()); folder = id_of(base64.b64decode(m["key"]))
+        ok(f"{name}: {host} lets both in", h["name"] == host and h["allowed_origins"] == [f"chrome-extension://{x}/" for x in (folder, i)])
+        ok(f"{name}: calls {host}", f"'{host}'".encode() in files[m["background"]["service_worker"]])
+    ok("nothing else is allowed or offered", set(policy) == ids == set(re.findall("appid='([a-p]+)'", update))); return bad
+
+if "--check" in sys.argv: sys.exit(bool(check()))
+ids = {}
+for name, host in HOSTS.items():
+    ids[name] = pack(name); m = json.loads((HERE / "extensions" / name / "manifest.json").read_text())
+    if host:
+        f = HERE / "native-messaging-hosts" / f"{host}.json"; h = json.loads(f.read_text())
+        h["allowed_origins"] = [f"chrome-extension://{x}/" for x in (id_of(base64.b64decode(m["key"])), ids[name])]; f.write_text(json.dumps(h, indent=2) + "\n")
+rows = "".join(f"  <app appid='{ids[n]}'><updatecheck codebase='file://{CRX}/{n}.crx' version='{json.loads((HERE / 'extensions' / n / 'manifest.json').read_text())['version']}' /></app>\n" for n in sorted(ids))
+(HERE / "crx/updates.xml").write_text(f"<?xml version='1.0' encoding='UTF-8'?>\n<gupdate xmlns='http://www.google.com/update2/response' protocol='2.0'>\n{rows}</gupdate>\n")
+(HERE / "policies/chrome-extensions.json").write_text(json.dumps({"ExtensionSettings": {ids[n]: {"installation_mode": "force_installed", "update_url": f"file://{CRX}/updates.xml"} for n in sorted(ids)}}, indent=2) + "\n")
+sys.exit(bool(check()))

@@ -1,0 +1,19 @@
+#!/bin/bash
+# What a plain pacman does for Entropy. `entropy update` does both itself and sets ENTROPY_UPDATE.
+[[ -z ${ENTROPY_UPDATE:-} ]] || exit 0
+case ${1:-} in
+  before)
+    # Not while an image is being built or from inside a chroot: there is no snapper to ask.
+    [[ -f /etc/snapper/configs/root && -S /run/dbus/system_bus_socket ]] || exit 0
+    mapfile -d '' -t line 2>/dev/null </proc/$PPID/cmdline
+    line=("${line[0]##*/}" "${line[@]:1}")
+    [[ ! -e /run/entropy/next-system ]] || echo "entropy: the next start uses an older system, so this change will be left behind"
+    kind=timeline; [[ " ${line[*]} " =~ \ (-S[a-z]*u[a-z]*|--sysupgrade)\  ]] && kind=update
+    timeout 60 /usr/lib/entropy/entropy-py reverse mark --system --kind "$kind" "before ${line[*]}" || echo "entropy: no checkpoint; going on without one"
+    ;;
+  after)
+    QT_QPA_PLATFORM=offscreen timeout 20 quickshell --private-check-compat >/dev/null 2>&1 ||
+      echo "entropy: the desktop shell was built for another Qt. Run  entropy update  before you log out."
+    ;;
+esac
+exit 0

@@ -1,0 +1,162 @@
+{
+  "metadata": {
+    "name": "Entropy",
+    "revision": 1
+  },
+  "editor-colors": {
+    "BackgroundColor": "#040202",
+    "CodeFolding": "#140809",
+    "BracketMatching": "#5c1f22",
+    "CurrentLine": "#140809",
+    "IconBorder": "#040202",
+    "IndentationLine": "#5c1f22",
+    "LineNumbers": "#a83c3a",
+    "CurrentLineNumber": "#ffe8e0",
+    "MarkBookmark": "#5c1f22",
+    "MarkBreakpointActive": "#e01414",
+    "MarkBreakpointDisabled": "#5c1f22",
+    "MarkBreakpointReached": "#e0a040",
+    "MarkError": "#ff4848",
+    "MarkExecution": "#5c1f22",
+    "MarkWarning": "#e0a040",
+    "ModifiedLines": "#e8602c",
+    "ReplaceHighlight": "#5c1f22",
+    "SavedLines": "#5c1f22",
+    "SearchHighlight": "#5c1f22",
+    "Separator": "#5c1f22",
+    "SpellChecking": "#ff4848",
+    "TabMarker": "#5c1f22",
+    "TemplateBackground": "#140809",
+    "TemplateFocusedPlaceholder": "#5c1f22",
+    "TemplatePlaceholder": "#5c1f22",
+    "TemplateReadOnlyPlaceholder": "#140809",
+    "TextSelection": "#ffe8e0",
+    "WordWrapMarker": "#5c1f22"
+  },
+  "text-styles": {
+    "Keyword": {
+      "text-color": "#ffe8e0",
+      "selected-text-color": "#040202"
+    },
+    "ControlFlow": {
+      "text-color": "#ffe8e0",
+      "selected-text-color": "#040202"
+    },
+    "Alert": {
+      "text-color": "#ffe8e0",
+      "selected-text-color": "#040202"
+    },
+    "String": {
+      "text-color": "#e0a040",
+      "selected-text-color": "#040202"
+    },
+    "VerbatimString": {
+      "text-color": "#e0a040",
+      "selected-text-color": "#040202"
+    },
+    "SpecialString": {
+      "text-color": "#e0a040",
+      "selected-text-color": "#040202"
+    },
+    "Char": {
+      "text-color": "#e0a040",
+      "selected-text-color": "#040202"
+    },
+    "DecVal": {
+      "text-color": "#e8602c",
+      "selected-text-color": "#040202"
+    },
+    "BaseN": {
+      "text-color": "#e8602c",
+      "selected-text-color": "#040202"
+    },
+    "Float": {
+      "text-color": "#e8602c",
+      "selected-text-color": "#040202"
+    },
+    "Constant": {
+      "text-color": "#e8602c",
+      "selected-text-color": "#040202"
+    },
+    "SpecialChar": {
+      "text-color": "#e8602c",
+      "selected-text-color": "#040202"
+    },
+    "DataType": {
+      "text-color": "#d8609a",
+      "selected-text-color": "#040202"
+    },
+    "Function": {
+      "text-color": "#ffb0a0",
+      "selected-text-color": "#040202"
+    },
+    "Preprocessor": {
+      "text-color": "#4fb8b0",
+      "selected-text-color": "#040202"
+    },
+    "Import": {
+      "text-color": "#4fb8b0",
+      "selected-text-color": "#040202"
+    },
+    "Extension": {
+      "text-color": "#4fb8b0",
+      "selected-text-color": "#040202"
+    },
+    "Attribute": {
+      "text-color": "#4fb8b0",
+      "selected-text-color": "#040202"
+    },
+    "Annotation": {
+      "text-color": "#4fb8b0",
+      "selected-text-color": "#040202"
+    },
+    "Comment": {
+      "text-color": "#c25a56",
+      "selected-text-color": "#040202"
+    },
+    "Documentation": {
+      "text-color": "#c25a56",
+      "selected-text-color": "#040202"
+    },
+    "CommentVar": {
+      "text-color": "#c25a56",
+      "selected-text-color": "#040202"
+    },
+    "Information": {
+      "text-color": "#c25a56",
+      "selected-text-color": "#040202"
+    },
+    "RegionMarker": {
+      "text-color": "#c25a56",
+      "selected-text-color": "#040202"
+    },
+    "Normal": {
+      "text-color": "#ff6a60",
+      "selected-text-color": "#040202"
+    },
+    "Variable": {
+      "text-color": "#ff6a60",
+      "selected-text-color": "#040202"
+    },
+    "Operator": {
+      "text-color": "#ff6a60",
+      "selected-text-color": "#040202"
+    },
+    "BuiltIn": {
+      "text-color": "#ff6a60",
+      "selected-text-color": "#040202"
+    },
+    "Others": {
+      "text-color": "#ff6a60",
+      "selected-text-color": "#040202"
+    },
+    "Error": {
+      "text-color": "#ff4848",
+      "selected-text-color": "#040202"
+    },
+    "Warning": {
+      "text-color": "#ff4848",
+      "selected-text-color": "#040202"
+    }
+  }
+}

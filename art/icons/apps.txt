@@ -1,0 +1,154 @@
+// Which program drawing (icons24.txt) stands for which Icon= name in desktop entries. The names in apps.json, which are ids and
+// window classes, count too; here is what they leave out.   DRAWING: NAME NAME ...
+activity: btop btop-logo org.gnome.SystemMonitor org.kde.plasma-systemmonitor utilities-system-monitor
+alacritty: Alacritty
+androidstudio: android-studio
+archive: ark org.gnome.FileRoller utilities-file-archiver
+audacity: org.audacityteam.Audacity
+battledotnet: battle-net
+blender: org.blender.Blender
+block: minecraft-launcher org.prismlauncher.PrismLauncher
+brave: brave-desktop brave-origin
+brush: com.github.PintaProject.Pinta
+bulb: ktip org.openrgb.OpenRGB
+calculator: accessories-calculator kcalc omacalc org.gnome.Calculator
+calendar: google-calendar office-calendar org.gnome.Calendar
+camera: qv4l2 qvidcap
+chat: dingtalk google-messages microsoft-teams wechat
+chip: hwinfo hwloc
+claude: claude-desktop entropy-agent-claude entropy-agent-claude-logo
+clipboard: klipper
+cmake: CMakeSetup
+coffee: java17-openjdk
+coldstart: cold-start ColdStart steam_icon_5537560
+contacts: google-contacts
+cube: openusd
+cursor: co.anysphere.cursor entropy-agent-cursor-agent entropy-agent-cursor-agent-logo
+davinciresolve: davinci-resolve-panels-setup
+deepseek: entropy-agent-dsh entropy-agent-dsh-logo
+diff: org.gnome.Meld
+discord: com.discordapp.Discord discord-tray entropy-discord
+disk-usage: disktree org.gnome.baobab
+document: libreoffice-writer microsoft-word monologue omawrite ONLYOFFICE org.gnome.Papers plain
+drive: LimineSnapperSync microsoft-onedrive org.gnome.DiskUtility
+dropbox: dropbox
+epicgames: lutris_epic-games-store
+film: multimedia-video-player org.gnome.Showtime org.gnome.Totem
+firefoxbrowser: firefox firefox-developer-edition firefox-esr org.mozilla.firefox
+folder: file-manager nautilus org.gnome.Files org.gnome.Nautilus system-file-manager thunar
+freecad: org.freecad.FreeCAD org.freecadweb.FreeCAD
+gamepad: cards moonlight entropy-game-vibes steam_icon_generic xbox-cloud-gaming
+ghostty: com.mitchellh.ghostty
+gimp: org.gimp.GIMP
+globe: microsoft-edge entropy-browser plasma-browser-integration zen-browser
+gnuemacs: emacs
+godotengine: org.godotengine.Godot
+googlechrome: chromium google-chrome org.ladybird.Ladybird
+heroicgameslauncher: com.heroicgameslauncher.hgl heroic
+image: multimedia-photo-viewer omaview org.gnome.eog org.gnome.Loupe org.kde.gwenview
+inkscape: org.inkscape.Inkscape
+kdenlive: omacut org.kde.kdenlive
+keepassxc: org.keepassxc.KeePassXC
+key: pinentry
+keyboard: fcitx org.fcitx.Fcitx5
+krita: org.kde.krita
+libreoffice: libreoffice-base libreoffice-draw libreoffice-math libreoffice-startcenter
+lmstudio: ai.elementlabs.lmstudio lmstudio-bin
+localsend: org.localsend.localsend_app
+lutris: net.lutris.Lutris
+mail: gmail google-mail internet-mail microsoft-outlook
+mixer: org.pulseaudio.pavucontrol
+mpv: io.mpv.Mpv
+music: elisa org.fooyin.fooyin multimedia-audio-player org.gnome.Music org.kde.elisa
+navigate: amap
+network: knetattach
+notion: com.notion.app.desktop.notion
+nvidia: com.nvidia.geforcenow nvidia-settings
+obsidian: md.obsidian.Obsidian
+obsstudio: com.obsproject.Studio obs
+openai: entropy-agent-codex entropy-agent-codex-logo
+opencode: ai.opencode entropy-agent-opencode entropy-agent-opencode-logo
+openscad: org.openscad.OpenSCAD
+package: system-software-package
+pen: accessories-text-editor kate kwrite org.gnome.gedit org.gnome.TextEditor text-editor
+phone: kdeconnect
+pi: entropy-agent-pi entropy-agent-pi-logo
+printer: cups
+protondb: com.vysp3r.ProtonPlus net.davidotek.pupgui2 protonup-qt
+qbittorrent: org.qbittorrent.qBittorrent
+qwen: entropy-agent-qwen entropy-agent-qwen-logo
+retroarch: com.libretro.RetroArch org.libretro.RetroArch
+robot: amp-desktop antigravity grok-bot herdr-app hermes-desktop entropy-agent openclaw t3code
+screenshot: applets-screenshooter omasnap org.kde.spectacle
+settings: org.kde.systemsettings
+shelly: shelly-tray
+slides: libreoffice-impress microsoft-powerpoint
+spotify: entropy-spotify spotify-client
+youtubemusic: youtube-music ytmusic com.github.th_ch.youtube_music
+steam: com.valvesoftware.Steam steam-native steam_tray_mono
+sun: lighttable redshift-status-on sunshine
+syncthing: syncthing-gtk syncthing-tray syncthing-tray-symbolic
+table: libreoffice-calc microsoft-excel
+telegram: org.telegram.desktop org.telegram.desktop-attention telegram-desktop
+terminal: foot herdr konsole entropy-terminal entropy-terminal-logo org.gnome.Ptyxis org.gnome.Terminal org.kde.konsole utilities-terminal xterm
+thunderbird: org.mozilla.Thunderbird
+unity: unity-editor-icon unityhub-unity-editor
+update: cachy-update-blue cachy-update_updates-available-blue
+videocam: zoom
+vlcmediaplayer: org.videolan.VLC
+vm: windows
+vscode: vscode code code-oss com.visualstudio.code visual-studio-code
+vscodium: com.vscodium.codium
+vulkan: vkcube vkcubepp
+wallet: kwalletmanager
+window: xorg
+wireshark: org.wireshark.Wireshark
+
+// KDE's own programs and a few more, which the fallback theme would show in color. Each also answers to org.kde.NAME.
+gamepad: blinken bomber bovo fifteenpuzzle granatier kajongg kapman katomic kblackbox kblocks kbreakout kdiamond kfourinline kiriki kjumpingcube klines kmahjongg knights kolf kpat kshisen ksirk skladnik kigo knetwalk ksudoku kubrick kpatience
+code: juliabackend octavebackend kapptemplate kde-builder kdesrc-build cuttlefish iconexplorer kirigami-gallery kuiviewer kimagemapeditor symboleditor okteta umbrello korg-todo
+calculator: kalgebra kalgebrabackend cantor octave kmplot kig rocs step kbruch
+chat: choqok konversation kopete quassel telepathy-kde im-chat internet-telephony kde-im-log-viewer neochat kaidan
+mail: akonadi akregator alligator kontact kube-mail mail-client ktnef kmail korgac trojita
+music: amarok cantata juk kwave phonon-gstreamer vvave minuet nota
+film: dragonplayer kaffeine kmplayer plasma-media-center subtitlecomposer parley
+image: kphotoalbum showfoto photolayoutseditor kipi-dngconverter kipi-expoblending kipi-panorama koko
+palette: kcolorchooser kontrast breeze-settings kcolorschemeeditor
+brush: karbon calligrakarbon kolourpaint kxstitch
+document: calligrawords kword words kile okular graphics-viewer-document blogilo kblogger planwork calligraplanwork knotes
+table: calligrasheets kspread sheets kmymoney skrooge skrooge-black skrooge-initial kchart labplot labplot2
+slides: calligrastage kpresenter stage
+calendar: calligraplan kplato plan planner kongress zanshin korganizer
+book: kanagram khangman kiten ktouch lokalize artikulate gcompris-qt kjots
+globe: konqueror kget planetkde qupzilla rekonq falkon angelfish kgeography
+search: kfind homerun
+drive: k3b kfloppy ntfs-config usb-creator-kde org.gnome.DiskUtility.Devel calamares calindori
+contacts: kaddressbook office-address-book kuser goa-panel
+camera: kamoso ksnapshot accessories-screenshot-tool org.xfce.screenshooter
+printer: skanlite skanpage
+network: krdc krfb smb4k hotspot TeamViewer krusader_root kdeconnectindicator kdeconnectindicatordark ModemManager
+activity: kcachegrind ksysguardd massif-visualizer utilities-energy-monitor
+clock: kronometer kteatime ktimer ktimetracker
+diff: kompare cervisia kdesvn
+download: ktorrent muon muondiscover plasmadiscover apper
+folder: krusader_user krusader buho
+shield: fingerprint-gui firewall-config kleopatra
+wallet: kwalletmanager2 plasmavault
+settings: kwin kup sweeper latte-dock plank plasma-nano plasma-mobile-phone kde-frameworks kmag kmousetool kmouth
+window: kde kdeapp plasma wayland ubiquity-kde org.fedoraproject.AnacondaInstaller
+terminal: yakuake kjournaldbrowser utilities-log-viewer
+ruler: kruler
+planet: kstars
+car: ktrip
+languages: CrowTranslate
+map: puremaps marble
+chip: org.freedesktop.fwupd kalzium
+cube: Ikona
+pen: krename
+robot: kirogi entropy-agent-*
+telegram: org.telegram.desktop-mute
+qbittorrent: qbittorrent-tray*
+overlay: io.github.flightlessmango.mangohud
+
+// Desktop entries also use names of the theme's own drawings (names.txt). Entropy's launcher needs these of them.
+*: application-x-executable applications-games applications-other applications-system audio-card baloo camera-web dialog-information dialog-password document-print-preview drive-harddisk drive-removable-media get-hot-new-stuff help-about input-gaming input-keyboard input-keyboard-virtual krunner map-globe network-vpn network-wireless-hotspot phone plasma-search preferences-desktop preferences-desktop-accessibility preferences-desktop-activities preferences-desktop-animations preferences-desktop-baloo preferences-desktop-color preferences-desktop-cursors preferences-desktop-default-applications preferences-desktop-display-randr preferences-desktop-effects preferences-desktop-emoticons preferences-desktop-feedback preferences-desktop-filetype-association preferences-desktop-font preferences-desktop-font-installer preferences-desktop-gaming preferences-desktop-icons preferences-desktop-keyboard preferences-desktop-keyboard-shortcut preferences-desktop-locale preferences-desktop-mouse preferences-desktop-notification-bell preferences-desktop-plasma-theme preferences-desktop-sound preferences-desktop-tablet preferences-desktop-theme preferences-desktop-theme-applications preferences-desktop-theme-global preferences-desktop-theme-windowdecorations preferences-desktop-thunderbolt preferences-desktop-touchpad preferences-desktop-touchscreen preferences-desktop-user-password preferences-desktop-virtual preferences-desktop-wallpaper preferences-online-accounts preferences-security-firewall preferences-system preferences-system-bluetooth preferences-system-login preferences-system-network preferences-system-network-proxy preferences-system-power-management preferences-system-session-services preferences-system-splash preferences-system-tabbox preferences-system-time preferences-system-users preferences-system-windows preferences-system-windows-actions preferences-web-browser-shortcuts printer security-medium smartphone system-log-out system-run system-user-prompt systemsettings tools-check-spelling tools-report-bug user-trash

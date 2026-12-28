@@ -1,0 +1,167 @@
+{
+  "root": {
+    "label": "Téigh"
+  },
+  "look": {
+    "label": "Cuma"
+  },
+  "look.theme": {
+    "label": "Téama"
+  },
+  "look.wallpaper": {
+    "label": "Cúlra"
+  },
+  "look.font": {
+    "label": "Clú"
+  },
+  "look.icons": {
+    "label": "Deilbhíní"
+  },
+  "look.bar.clock": {
+    "label": "Clog"
+  },
+  "look.bar.clock.sunday-24h": {
+    "label": "Dé Domhnaigh 14:30"
+  },
+  "look.bar.clock.sunday-12h": {
+    "label": "Dé Domhnaigh 2:30 PM"
+  },
+  "look.bar.clock.sunday-seconds-24h": {
+    "label": "Dé Domhnaigh 14:30:05"
+  },
+  "look.bar.clock.sunday-seconds-12h": {
+    "label": "Dé Domhnaigh 2:30:05 PM"
+  },
+  "look.bar.clock.time-24h": {
+    "label": "14:30"
+  },
+  "look.bar.clock.time-12h": {
+    "label": "2:30 PM"
+  },
+  "look.bar.clock.date-24h": {
+    "label": "Domh 3 Beal 14:30"
+  },
+  "look.bar.clock.date-12h": {
+    "label": "Domh 3 Beal 2:30 PM"
+  },
+  "look.bar.clock.week": {
+    "label": "3 Beal W18 2026"
+  },
+  "look.bar.clock.iso": {
+    "label": "2026-05-03 14:30"
+  },
+  "look.bar.clock.stacked-24h": {
+    "label": "14 — 30"
+  },
+  "look.bar.clock.stacked-12h": {
+    "label": "2 — 30 PM"
+  },
+  "look.bar.clock.stacked-date": {
+    "label": "03 Beal W18 '26"
+  },
+  "look.bar.clock.stacked-time": {
+    "label": "14 30"
+  },
+  "look.windows": {
+    "label": "Fuinneoga"
+  },
+  "look.windows.opaque": {
+    "label": "Fuinneoga teimhneacha"
+  },
+  "look.windows.transparent": {
+    "label": "Fuinneoga trédhearcacha"
+  },
+  "look.windows.glassy": {
+    "label": "Fuinneoga gloineacha"
+  },
+  "look.workspaces.windows": {
+    "label": "Foluaineach"
+  },
+  "look.workspaces.tiles": {
+    "label": "Tíliú"
+  },
+  "look.workspaces.columns": {
+    "label": "Scrollú"
+  },
+  "programs.browsers": {
+    "label": "Brabhsálaí"
+  },
+  "programs.editors": {
+    "label": "Eagarthóir"
+  },
+  "programs.terminals": {
+    "label": "Críochfort"
+  },
+  "programs.games": {
+    "label": "Cluichí"
+  },
+  "programs.services": {
+    "label": "Seirbhís"
+  },
+  "programs.fonts": {
+    "label": "Clú"
+  },
+  "settings.network": {
+    "label": "Líonra"
+  },
+  "settings.network.name": {
+    "label": "Óstainm"
+  },
+  "settings.input-methods": {
+    "label": "Modhanna Ionchuir"
+  },
+  "settings.language": {
+    "label": "Teanga"
+  },
+  "settings.region.timezone": {
+    "label": "Crios ama"
+  },
+  "settings.region.formats": {
+    "label": "Formáidí"
+  },
+  "settings.plugins": {
+    "label": "Forlíontáin"
+  },
+  "settings.security": {
+    "label": "Slándáil"
+  },
+  "settings.git": {
+    "label": "Git"
+  },
+  "capture.screenshot": {
+    "label": "Seat scáileáin"
+  },
+  "capture.record.silent": {
+    "label": "Gan fuaim"
+  },
+  "capture.record.microphone": {
+    "label": "Le fuaim deisce + micreafóin"
+  },
+  "capture.record.camera": {
+    "label": "Le fuaim deisce + micreafóin + ceamara gréasáin"
+  },
+  "tools.emoji": {
+    "label": "Emoji"
+  },
+  "tools.send.clipboard": {
+    "label": "Gearrthaisce"
+  },
+  "tools.send.file": {
+    "label": "Comhad"
+  },
+  "help.keys": {
+    "label": "Naisc eochrach"
+  },
+  "help.about": {
+    "label": "Faisnéis"
+  },
+  "leave.lock": {
+    "label": "Glasáil"
+  },
+  "leave.hibernate": {
+    "label": "Geimhrigh"
+  },
+  "leave.screensaver": {
+    "label": "Coigilteoir scáileáin"
+  }
+}

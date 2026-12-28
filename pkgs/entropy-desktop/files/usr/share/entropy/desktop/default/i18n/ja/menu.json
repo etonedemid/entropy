@@ -1,0 +1,167 @@
+{
+  "root": {
+    "label": "移動"
+  },
+  "look": {
+    "label": "外観"
+  },
+  "look.theme": {
+    "label": "テーマ"
+  },
+  "look.wallpaper": {
+    "label": "壁紙"
+  },
+  "look.font": {
+    "label": "フォント"
+  },
+  "look.icons": {
+    "label": "アイコン"
+  },
+  "look.bar.clock": {
+    "label": "時計"
+  },
+  "look.bar.clock.sunday-24h": {
+    "label": "日曜日 14:30"
+  },
+  "look.bar.clock.sunday-12h": {
+    "label": "日曜日 午後2:30"
+  },
+  "look.bar.clock.sunday-seconds-24h": {
+    "label": "日曜日 14:30:05"
+  },
+  "look.bar.clock.sunday-seconds-12h": {
+    "label": "日曜日 午後2:30:05"
+  },
+  "look.bar.clock.time-24h": {
+    "label": "14:30"
+  },
+  "look.bar.clock.time-12h": {
+    "label": "午後2:30"
+  },
+  "look.bar.clock.date-24h": {
+    "label": "5月3日（日）14:30"
+  },
+  "look.bar.clock.date-12h": {
+    "label": "5月3日（日）午後2:30"
+  },
+  "look.bar.clock.week": {
+    "label": "2026年5月3日 第18週"
+  },
+  "look.bar.clock.iso": {
+    "label": "2026-05-03 14:30"
+  },
+  "look.bar.clock.stacked-24h": {
+    "label": "14 — 30"
+  },
+  "look.bar.clock.stacked-12h": {
+    "label": "2 — 30 午後"
+  },
+  "look.bar.clock.stacked-date": {
+    "label": "5月3日 第18週 '26"
+  },
+  "look.bar.clock.stacked-time": {
+    "label": "14 30"
+  },
+  "look.windows": {
+    "label": "ウィンドウ"
+  },
+  "look.windows.opaque": {
+    "label": "不透明ウィンドウ"
+  },
+  "look.windows.transparent": {
+    "label": "透明ウィンドウ"
+  },
+  "look.windows.glassy": {
+    "label": "ガラス質ウィンドウ"
+  },
+  "look.workspaces.windows": {
+    "label": "フロート型"
+  },
+  "look.workspaces.tiles": {
+    "label": "タイル型"
+  },
+  "look.workspaces.columns": {
+    "label": "スクロール型"
+  },
+  "programs.browsers": {
+    "label": "ブラウザ"
+  },
+  "programs.editors": {
+    "label": "エディタ"
+  },
+  "programs.terminals": {
+    "label": "ターミナル"
+  },
+  "programs.games": {
+    "label": "ゲーム"
+  },
+  "programs.services": {
+    "label": "サービス"
+  },
+  "programs.fonts": {
+    "label": "フォント"
+  },
+  "settings.network": {
+    "label": "ネットワーク"
+  },
+  "settings.network.name": {
+    "label": "ホスト名"
+  },
+  "settings.input-methods": {
+    "label": "入力メソッド"
+  },
+  "settings.language": {
+    "label": "言語"
+  },
+  "settings.region.timezone": {
+    "label": "タイムゾーン"
+  },
+  "settings.region.formats": {
+    "label": "書式"
+  },
+  "settings.plugins": {
+    "label": "プラグイン"
+  },
+  "settings.security": {
+    "label": "セキュリティ"
+  },
+  "settings.git": {
+    "label": "Git"
+  },
+  "capture.screenshot": {
+    "label": "スクリーンショット"
+  },
+  "capture.record.silent": {
+    "label": "音声なし"
+  },
+  "capture.record.microphone": {
+    "label": "デスクトップ＋マイク音声"
+  },
+  "capture.record.camera": {
+    "label": "デスクトップ＋マイク＋カメラ"
+  },
+  "tools.emoji": {
+    "label": "絵文字"
+  },
+  "tools.send.clipboard": {
+    "label": "クリップボード"
+  },
+  "tools.send.file": {
+    "label": "ファイル"
+  },
+  "help.keys": {
+    "label": "キーバインド"
+  },
+  "help.about": {
+    "label": "情報"
+  },
+  "leave.lock": {
+    "label": "ロック"
+  },
+  "leave.hibernate": {
+    "label": "休止状態"
+  },
+  "leave.screensaver": {
+    "label": "スクリーンセーバー"
+  }
+}

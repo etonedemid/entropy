@@ -1,0 +1,7 @@
+#!/usr/bin/entropy-capture
+# entropy:summary=Extract text from a screenshot region with OCR
+# entropy:group=capture
+# entropy:examples=entropy capture text
+
+# Entropy's own program does this (docs/capture.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-capture "$0" "$@"

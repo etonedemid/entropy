@@ -1,0 +1,1 @@
+com.teamspeak.teamspeak.svg.tpl

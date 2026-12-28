@@ -1,0 +1,6 @@
+#!/usr/bin/entropy-facts
+# entropy:summary=Wait at login until the cameras are ready for libcamera
+# entropy:hidden=true
+
+# Entropy's own program does this (docs/facts.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-facts "$0" "$@"

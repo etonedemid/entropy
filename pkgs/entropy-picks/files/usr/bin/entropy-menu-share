@@ -1,0 +1,9 @@
+#!/usr/bin/entropy-picks
+# entropy:summary=Send the clipboard or files to a phone through KDE Connect
+# entropy:group=share
+# entropy:name=
+# entropy:args=<clipboard|file> [path...]
+# entropy:examples=entropy share clipboard | entropy share file ~/Downloads/example.txt
+
+# Entropy's own program does this (docs/picks.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-picks "$0" "$@"

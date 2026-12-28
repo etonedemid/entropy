@@ -1,0 +1,10 @@
+title = "Music"
+about = "a studio: recording, synthesizers, effects, and Windows plugins"
+packages = ["reaper", "ardour", "audacity", "surge-xt", "dexed", "sfizz", "lsp-plugins", "zam-plugins", "x42-plugins", "guitarix", "hydrogen", "calf", "carla",
+  "yabridge", "yabridgectl", "qpwgraph", "pipewire-jack", "realtime-privileges", "fluidsynth", "soundfont-fluid"]
+aur = ["vital-synth"]
+services = []
+groups = ["realtime"]
+notes = """
+Log in again so that audio programs may run ahead of the others.
+Windows plugins: yabridgectl add FOLDER, then  yabridgectl sync"""

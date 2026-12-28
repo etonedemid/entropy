@@ -1,0 +1,25 @@
+# Author: etonedemid
+# Pictures and films of the screen: one program that shows the screens standing still, lets a part be picked, saves and copies it, and
+# keeps gpu-screen-recorder, in place of six scripts, slurp, grim, hyprpicker and wl-copy (docs/capture.md).
+pkgname=entropy-capture
+pkgver=1.0
+pkgrel=4
+pkgdesc="Entropy capture: pictures and films of the screen, the text and the QR codes on it, and its colors"
+arch=(x86_64)
+license=(MIT)
+# entropy-keys sends the notices. What follows zbar is for the scripts in /usr/lib/entropy/capture.
+depends=(glibc zlib bash entropy-theme entropy-keys libnotify gpu-screen-recorder ffmpeg tesseract zbar grim slurp hyprpicker wl-clipboard jq)
+options=(!debug)
+build() {
+  # As in entropy-core: for any computer with this kind of processor, and hardened.
+  CXXFLAGS="${CXXFLAGS//-march=native/-march=x86-64-v3} -O2 -fhardened -Wno-hardened"
+  cd "$startdir/src"
+  local lib=/src/pkgs/lib; [[ -d $lib ]] || lib=$startdir/../lib
+  g++ $CXXFLAGS -std=c++23 -Wall -Wextra -Wconversion -Wshadow -Wnon-virtual-dtor -Werror -I"$lib" -static-libstdc++ -static-libgcc -o entropy-capture *.cpp $LDFLAGS -lz
+}
+package() {
+  cp -a --no-preserve=ownership "$startdir/files/." "$pkgdir/"
+  install -Dm755 -t "$pkgdir/usr/lib/entropy" "$startdir/src/entropy-capture"
+  mkdir -p "$pkgdir/usr/bin"
+  ln -s ../lib/entropy/entropy-capture "$pkgdir/usr/bin/entropy-capture"
+}

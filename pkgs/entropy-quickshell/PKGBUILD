@@ -1,0 +1,48 @@
+# Author: etonedemid
+# Quickshell, the program that draws the desktop's shell, from its own source. It uses parts of Qt that belong to one version of
+# Qt only, so it has to be built again for every new one: the source lies in /usr/share/entropy/rebuild and entropy update does it.
+pkgname=entropy-quickshell
+pkgver=0.3.2.r11.g9b0f339
+pkgrel=4
+pkgdesc="Quickshell, which draws Entropy's shell, built for this Qt"
+arch=(x86_64)
+url="https://quickshell.org"
+license=(LGPL-3.0-only)
+depends=(glibc hicolor-icon-theme jemalloc libdrm libgcc libglvnd libpipewire libstdc++ mesa pam polkit qt6-base qt6-declarative qt6-svg
+         qt6-wayland wayland)
+makedepends=(cli11 cmake ninja qt6-shadertools spirv-tools vulkan-headers wayland-protocols)
+provides=("quickshell=$pkgver")
+conflicts=(quickshell quickshell-git)
+replaces=(quickshell)
+options=(!debug lto)
+_commit=9b0f339b19057f4731bf3b48293307d7ef241671
+source=("https://github.com/quickshell-mirror/quickshell/archive/$_commit.tar.gz")
+sha256sums=(9107ae9179058ea26fafddfc294197fb0865714d227f4c27eaa650fc48537801)
+prepare() {
+  cd "quickshell-$_commit"
+  local p; for p in "$startdir"/patches/*.patch; do patch -Np1 --fuzz=0 -i "$p"; done
+}
+build() {
+  # For any computer with x86-64-v3, not for the builder's own processor.
+  CFLAGS="${CFLAGS//-march=native/-march=x86-64-v3}"; CFLAGS="${CFLAGS//-O3/-O2}"
+  CXXFLAGS="${CXXFLAGS//-march=native/-march=x86-64-v3}"; CXXFLAGS="${CXXFLAGS//-O3/-O2}"
+  # Left out: the window after a crash (the desktop starts the shell again itself), X11 windows and Sway.
+  cmake -G Ninja -B build -S "quickshell-$_commit" -Wno-dev -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS_RELEASE=-DNDEBUG -DCMAKE_C_FLAGS_RELEASE=-DNDEBUG \
+    -DCMAKE_INSTALL_PREFIX=/usr -DINSTALL_QML_PREFIX=lib/qt6/qml -DDISTRIBUTOR=Entropy -DGIT_REVISION="$_commit" \
+    -DCRASHREPORT_URL=https://github.com/etonedemid/entropy/issues -DCMAKE_SKIP_INSTALL_RPATH=ON \
+    -DCRASH_HANDLER=OFF -DX11=OFF -DI3=OFF
+  cmake --build build
+}
+package() {
+  DESTDIR="$pkgdir" cmake --install build --strip
+  cp -a --no-preserve=ownership "$startdir/files/." "$pkgdir/"
+  local l; for l in LICENSE LICENSE-GPL; do install -Dm644 "quickshell-$_commit/$l" "$pkgdir/usr/share/licenses/$pkgname/$l.quickshell"; done
+  install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgname" "$startdir"/patches/LICENSE.*
+  # What entropy update builds it from again, and the Qt this one is for.
+  local again=$pkgdir/usr/share/entropy/rebuild/$pkgname
+  install -Dm644 -t "$again" "$startdir/PKGBUILD" "$srcdir/$_commit.tar.gz"
+  install -Dm644 -t "$again/patches" "$startdir"/patches/*
+  mkdir -p "$again/files"; cp -a --no-preserve=ownership "$startdir/files/." "$again/files/"
+  readlink /usr/lib/libQt6Core.so.6 | sed 's/.*\.so\.//' >"$again/qt"
+  local -n more=provides; more+=("$pkgname-qt=$(<"$again/qt")")      # the updater asks a release for it. By another name, for makepkg reads such lines before there is a file
+}

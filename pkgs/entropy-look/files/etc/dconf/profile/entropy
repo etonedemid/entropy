@@ -1,0 +1,5 @@
+# Settings of GTK programs in our session (DCONF_PROFILE=entropy). What is changed here goes to ~/.config/dconf/entropy;
+# what the other system on this home has set is only read, and only where the look below does not say something else.
+user-db:entropy
+system-db:entropy
+user-db:user

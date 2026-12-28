@@ -1,0 +1,17 @@
+[Trigger]
+Type = Path
+Operation = Install
+Operation = Upgrade
+Operation = Remove
+Target = usr/lib/modules/*/vmlinuz
+Target = usr/lib/initcpio/*
+Target = usr/lib/entropy/boot/*
+Target = usr/lib/systemd/systemd
+Target = usr/lib/systemd/boot/efi/linuxx64.efi.stub
+Target = usr/lib/firmware/intel-ucode/*
+Target = usr/bin/btrfs
+[Action]
+Description = Making the start-up images...
+When = PostTransaction
+Exec = /usr/bin/entropy-uki build --hook
+Depends = mkinitcpio

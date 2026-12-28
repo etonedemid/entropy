@@ -1,0 +1,6 @@
+#!/usr/bin/entropy-picks
+# entropy:summary=Launch or focus on a given web app identified by the window-pattern.
+# entropy:args=<window-pattern> <url-and-flags...>
+
+# Entropy's own program does this (docs/picks.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-picks "$0" "$@"

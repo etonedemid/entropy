@@ -1,0 +1,7 @@
+#!/usr/bin/entropy-theme
+# entropy:summary=Resolve semantic colors from an Entropy theme colors.toml
+# entropy:args=[--file <colors.toml>] (--all | --raw | <key> [fallback])
+# entropy:hidden=true
+
+# Entropy's own program does this (docs/theme.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-theme "$0" "$@"

@@ -1,0 +1,7 @@
+#!/usr/bin/entropy-theme
+# entropy:summary=Sync the generated Entropy theme to the Fcitx candidate window
+# entropy:args=[--activate]
+# entropy:hidden=true
+
+# Entropy's own program does this (docs/theme.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-theme "$0" "$@"

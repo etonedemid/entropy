@@ -1,0 +1,31 @@
+# Author: etonedemid
+# What `entropy adopt` leaves behind in the other system, and why. Everything here can still be chosen by hand in its list,
+# except [never]. Patterns are shell patterns for the whole name. The first line that fits wins, from top to bottom.
+
+# Comes along although a line below would keep it.
+comes = ["cachyos-gaming-*"]
+
+[packages]
+"starts the other system" = ["limine*", "grub*", "refind*", "systemd-boot*", "os-prober", "mkinitcpio*", "dracut*", "booster", "*plymouth*",
+    "cachyos-drm-awaiter", "chwd", "hwdetect", "*-eac-signing-key"]
+"its kernels" = ["linux", "linux-headers", "linux-lts*", "linux-zen*", "linux-hardened*", "linux-rt*", "linux-cachyos*", "nvidia", "nvidia-lts", "nvidia-dkms", "nvidia-open*"]
+"its look and settings" = ["cachyos-*", "cachy-*", "garuda-*", "endeavouros-*", "eos-*", "manjaro-*", "char-white"]
+"its way to sign in" = ["plasma-login-manager", "sddm*", "gdm", "lightdm*", "ly", "greetd*"]
+"its desktop" = ["plasma-*", "kdeplasma-*", "powerdevil", "bluedevil", "kscreen", "kinfocenter", "kwin*", "kde-gtk-config", "kwallet-pam",
+    "kwalletmanager", "breeze-gtk", "xsettingsd", "phonon-*", "gnome-shell*", "gnome-session"]
+"Entropy has its own" = ["konsole", "alacritty", "spectacle", "haruna", "btrfs-assistant", "partitionmanager", "shelly", "octopi", "pamac*",
+    "iwd", "netctl", "power-profiles-daemon", "ufw-extras", "rebuild-detector"]
+"came with it" = ["awesome-terminal-fonts", "bluez-hid2hci", "cantarell-fonts", "cpupower", "dmraid", "dnsmasq", "duf", "fsarchiver", "glances",
+    "hwinfo", "jfsutils", "logrotate", "lsscsi", "lvm2", "nano-syntax-highlighting", "nilfs-utils", "python-defusedxml", "s-nail", "sg3_utils",
+    "sysfsutils", "ttf-bitstream-vera", "ttf-meslo-nerd", "xl2tpd"]
+
+# Files nobody's package owns, from / on.
+[files]
+"takes the graphics driver out" = ["usr/local/*nvidia*", "usr/local/*nouveau*"]
+"its look and settings" = ["*cachy*"]
+
+[never]
+"starts the other system" = ["*mkinitcpio*", "*limine*", "*grub*", "*dracut*", "*plymouth*", "*snapper*"]
+"signs in to the other system" = ["*/getty@*", "*/autovt@*", "*/serial-getty@*", "*/display-manager*", "*autologin*"]
+"the installer sets the card up" = ["etc/*nvidia*", "etc/*nouveau*"]
+"made anew here" = ["*/mimeinfo.cache", "*/intent.cache", "*/icon-theme.cache"]

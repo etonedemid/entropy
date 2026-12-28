@@ -1,0 +1,6 @@
+#!/usr/bin/entropy-panels
+# entropy:summary=Returns true when the laptop lid is closed
+# entropy:hidden=true
+
+# Entropy's own program does this (docs/panels.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-panels "$0" "$@"

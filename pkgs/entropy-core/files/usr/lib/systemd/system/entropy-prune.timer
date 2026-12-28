@@ -1,0 +1,10 @@
+[Unit]
+Description=Keep checkpoints within their limits
+
+[Timer]
+OnBootSec=15min
+OnUnitActiveSec=3h
+RandomizedDelaySec=10min
+
+[Install]
+WantedBy=timers.target

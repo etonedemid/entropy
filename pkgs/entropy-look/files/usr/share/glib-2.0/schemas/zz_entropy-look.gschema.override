@@ -1,0 +1,10 @@
+# What programs see that ask without our session's profile (/etc/dconf/profile/entropy), the login screen for one.
+[org.gnome.desktop.interface]
+color-scheme='prefer-dark'
+gtk-theme='Entropy'
+icon-theme='Entropy'
+cursor-theme='Entropy'
+cursor-size=32
+font-name='Entropy Mono 12'
+document-font-name='Entropy Mono 12'
+monospace-font-name='Entropy Mono 12'

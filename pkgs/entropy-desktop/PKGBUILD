@@ -1,0 +1,50 @@
+# Author: etonedemid
+# The desktop's own files: what is left of the packages omarchy and omarchy-settings that no other package of ours holds.
+pkgname=entropy-desktop
+pkgver=1.0
+pkgrel=2
+pkgdesc="Entropy desktop: commands, settings, themes and the shell's plain parts"
+arch=(any)
+license=(MIT)
+# It takes the place of these two. The lists of other packages may still ask for them by name, and so may a home's scripts.
+conflicts=(omarchy omarchy-settings omarchy-dev omarchy-settings-dev)
+replaces=(omarchy omarchy-settings)
+# In the order of the two lists it came from. Gone from them, with the reason:
+#   omarchy-settings, omarchy-security-functions, bash-completions of the dispatcher     its files are here
+#   omarchy-boot, omarchy-themes-intros     Entropy starts by entropy-boot, and the whirl takes the films' place
+#   fakeroot, pacman-contrib                for the updater that is gone; entropy-core names them for ours
+#   seatd, wlroots0.20                      parts of sway, which brings them
+depends=(
+  entropy-core entropy-boot                      # the command, and the start that omarchy-boot stood for
+  entropy-programs                               # adds and removes the programs of the menu
+  hyprland entropy-quickshell uwsm xdg-desktop-portal-hyprland greetd      # the desktop itself
+  wireplumber pipewire                           # sound: the volume keys and the audio panel
+  gnome-keyring                                  # the passwords of programs
+  gum jq git perl python curl sudo               # what the commands are written with
+  entropy-fonts                                  # the font's icons
+  entropy-share-picker                           # what to share, when a program asks for the screen
+  sway                                           # a screen without a card: tests/on-nvidia, and agents' work offscreen
+  inotify-tools                                  # the shell hears of new plugins and input devices
+  hicolor-icon-theme plymouth                    # the icons' and the shutdown picture's folders
+)
+optdepends=('inxi: more in the debug report' 'zram-generator: swap in memory')
+backup=(
+  etc/docker/daemon.json etc/gnupg/dirmngr.conf
+  etc/modprobe.d/entropy-usb-autosuspend.conf
+  etc/pam.d/entropy-login
+  etc/sysctl.d/{90-entropy-arp,90-entropy-file-watchers,99-entropy-sysctl}.conf
+  etc/systemd/logind.conf.d/{10-ignore-power-button,20-inhibit-delay}.conf
+  etc/systemd/oomd.conf.d/10-entropy.conf
+  etc/systemd/resolved.conf.d/{10-disable-multicast,20-docker-dns}.conf
+  etc/systemd/system.conf.d/{10-faster-shutdown,20-entropy-nofile}.conf etc/systemd/user.conf.d/20-entropy-nofile.conf
+  etc/systemd/system/user@.service.d/10-faster-shutdown.conf
+  etc/systemd/system/docker.service.d/no-block-boot.conf etc/systemd/system/plocate-updatedb.service.d/ac-only.conf
+  etc/udev/rules.d/{60-entropy-io-scheduler,99-entropy-wifi-powersave}.rules
+)
+install=entropy-desktop.install
+options=(!debug !strip)
+package() {
+  cp -a --no-preserve=ownership "$startdir/files/." "$pkgdir/"
+  # Git keeps no such modes. sudo reads only files that nobody else can write.
+  chmod 750 "$pkgdir/etc/sudoers.d"; chmod 440 "$pkgdir"/etc/sudoers.d/*
+}

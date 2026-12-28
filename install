@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Author: etonedemid
+# Puts Entropy beside the Linux that runs now, from the newest ISO in build/out. It shows the plan and asks before it writes.
+#   ./install               beside this system, in the same btrfs pool, with the same home folder
+#   ./install --dry-run     shows the plan and changes nothing
+#   ./install remove        takes Entropy out again
+set -euo pipefail
+[[ $EUID -ne 0 ]] || { echo "Run this as yourself. It asks for sudo where it needs it." >&2; exit 1; }
+here=$(dirname "$(readlink -f "$0")")
+iso=$(ls -t "$here"/build/out/*.iso 2>/dev/null | sed -n 1p)
+[[ -n $iso ]] || { echo "There is no ISO in $here/build/out. ./forge all makes one." >&2; exit 1; }
+[[ ${1:-} == remove || ${1:-} == beside ]] || set -- beside "$@"
+at=$(sudo mktemp -d /run/entropy-iso.XXXXXX)
+trap 'sudo umount "$at" 2>/dev/null || sudo umount -l "$at" 2>/dev/null; sudo rmdir "$at"' EXIT
+sudo mount -o ro,loop "$iso" "$at"
+bash "$at/install.sh" "$@"

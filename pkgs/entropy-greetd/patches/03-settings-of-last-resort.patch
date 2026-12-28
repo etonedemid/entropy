@@ -1,0 +1,19 @@
+Find the settings after a change of packages that was cut short
+
+diff --git a/greetd/src/config/mod.rs b/greetd/src/config/mod.rs
+index f049b42..1bd8922 100644
+--- a/greetd/src/config/mod.rs
++++ b/greetd/src/config/mod.rs
+@@ -244,7 +244,11 @@ pub fn read_config() -> Result<Config, Error> {
+     let config_str = match matches.opt_str("config") {
+         Some(v) => read_to_string(v),
+         None => read_to_string("/etc/greetd/greetd.conf")
+-            .or_else(|_| read_to_string("/etc/greetd/config.toml")),
++            .or_else(|_| read_to_string("/etc/greetd/config.toml"))
++            // Where pacman puts the owner's settings when another package takes greetd's place, and the delivered ones. Without
++            // these, a power cut in the middle of such a change would leave a computer that nobody can sign in to.
++            .or_else(|_| read_to_string("/etc/greetd/config.toml.pacsave"))
++            .or_else(|_| read_to_string("/usr/share/entropy/greetd/config.toml")),
+     }?;
+     let mut file = parse_config(&config_str)?;
+ 

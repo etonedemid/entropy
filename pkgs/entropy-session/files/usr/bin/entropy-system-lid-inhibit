@@ -1,0 +1,7 @@
+#!/usr/bin/entropy-session
+# entropy:summary=Keep logind from suspending on lid close while a display it misses is in use
+# entropy:group=system
+# entropy:hidden=true
+
+# Entropy's own program does this (docs/session.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-session "$0" "$@"

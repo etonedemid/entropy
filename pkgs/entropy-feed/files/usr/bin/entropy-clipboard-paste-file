@@ -1,0 +1,9 @@
+#!/usr/bin/entropy-feed
+# entropy:summary=Copy a file to the clipboard and paste it
+# entropy:group=clipboard
+# entropy:args=[--copy-only] <mime-type> <path>
+# entropy:examples=entropy clipboard paste file image/png /tmp/screenshot.png
+# entropy:hidden=true
+
+# Entropy's own program does this (docs/feed.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-feed "$0" "$@"

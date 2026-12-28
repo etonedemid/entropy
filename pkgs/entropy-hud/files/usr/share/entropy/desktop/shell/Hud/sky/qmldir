@@ -1,0 +1,5 @@
+module qs.Hud.sky
+Paint 1.0 Paint.qml
+Painting 1.0 Painting.qml
+Sprites 1.0 Sprites.qml
+Data 1.0 Data.qml

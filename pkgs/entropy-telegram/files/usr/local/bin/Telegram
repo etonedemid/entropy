@@ -1,0 +1,18 @@
+#!/bin/bash
+# Entropy: Telegram with the desktop's look, or telegram-desktop's own program whenever ours cannot or should not.
+# This stands before /usr/bin/Telegram in PATH; nothing of telegram-desktop's is changed.
+if [[ -x /usr/lib/entropy/clients/telegram ]] && reason=$(/usr/lib/entropy/clients/telegram why 2>/dev/null); then
+  if [[ -z $reason ]]; then
+    export ENTROPY_TELEGRAM_LOOK=1
+    # A note that our build takes away once its window is up. Only for a first start: a second one just calls the first.
+    note=${XDG_STATE_HOME:-$HOME/.local/state}/entropy/clients/telegram.starting
+    if ! pgrep -x -U "$(id -u)" Telegram >/dev/null && mkdir -p "${note%/*}" 2>/dev/null \
+        && cp /usr/lib/entropy/telegram/version "$note" 2>/dev/null; then
+      export ENTROPY_TELEGRAM_STARTING=$note
+    fi
+    exec /usr/lib/entropy/telegram/Telegram "$@"
+  fi
+  echo "Telegram starts plain: $reason" >&2
+fi
+unset ENTROPY_TELEGRAM_LOOK ENTROPY_TELEGRAM_STARTING
+exec /usr/bin/Telegram "$@"

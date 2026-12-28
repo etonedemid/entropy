@@ -1,0 +1,7 @@
+[Unit]
+Description=Start-up log on the desktop's first frames
+DefaultDependencies=no
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=/usr/lib/entropy/boot/entropy-cover

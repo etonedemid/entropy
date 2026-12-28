@@ -1,0 +1,9 @@
+#!/usr/bin/entropy-capture
+# entropy:summary=Start or stop screen recording
+# entropy:group=capture
+# entropy:args=[--fullscreen] [--with-desktop-audio] [--with-microphone-audio] [--with-webcam] [--webcam-device=<device>] [--webcam-size=<small|medium|large>] [--resolution=<size>] [--stop-recording] [--pause] [--status]
+# entropy:examples=entropy screenrecord | entropy capture screenrecording --with-desktop-audio
+# entropy:aliases=entropy screenrecord
+
+# Entropy's own program does this (docs/capture.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-capture "$0" "$@"

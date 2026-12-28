@@ -1,0 +1,21 @@
+#!/bin/bash
+# Records which files of other packages an overlay was made for, from the untouched base system.   lib/overlay-sums PACKAGE...
+# PKGS=FOLDER works on a copy of pkgs/.
+set -euo pipefail -f; export LC_ALL=C        # the same order whoever asks: the lists count for "changed"
+cd -- "$(dirname -- "$(realpath -- "$0")")/.."
+pkgs=${PKGS:-pkgs}
+for p in "$@"; do
+  o=$pkgs/$p/files/usr/share/entropy/overlay out=$pkgs/$p/files/usr/share/entropy/overlay.sums.d/$p
+  [[ -d $o ]] || continue
+  if [[ ! -d build/base/usr ]]; then         # a fresh checkout keeps what is recorded, when that is of the same files
+    [[ -f $out && $(sed 's|^[^ ]*  /||' "$out") == "$(cd "$o" && find . -type f -printf '%P\n' | sort)" ]] && continue
+    echo "overlay-sums: no build/base (./forge root)" >&2; exit 1
+  fi
+  sudo -n true 2>/dev/null || { echo "overlay-sums: this needs sudo without a question (sudo -v first)" >&2; exit 1; }
+  mkdir -p "${out%/*}"; n=0
+  while IFS= read -r f; do
+    sum=$(sudo -n sha256sum "build/base/$f" 2>/dev/null) || { echo "$p: /$f is not in the base system" >&2; continue; }
+    echo "${sum%% *}  /$f"; n=$((n + 1))
+  done < <(cd "$o" && find . -type f -printf '%P\n' | sort) > "$out.$$"
+  mv "$out.$$" "$out"; echo "$p: $n files"
+done

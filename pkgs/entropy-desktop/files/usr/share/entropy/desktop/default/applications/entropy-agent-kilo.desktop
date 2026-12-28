@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=Kilo
+Comment=Start Kilo in a terminal
+Exec=entropy-agent --agent kilo --app-id=org.entropy.kilo
+Icon=entropy-agent-kilo
+X-Entropy-Titlebar-Icon=entropy-agent-kilo-logo
+StartupWMClass=org.entropy.kilo
+Terminal=false
+Type=Application
+Categories=Development;
+X-Entropy-Dock-Click=new

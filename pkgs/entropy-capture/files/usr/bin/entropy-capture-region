@@ -1,0 +1,7 @@
+#!/usr/bin/entropy-capture
+# entropy:summary=Pick a screen region over frozen screen content
+# entropy:args=[region|windows|smart|fullscreen] [--keep-freeze] [--match-monitor] | --take-fullscreen | --take-window | --select-window <next|prev|left|right|up|down>
+# entropy:hidden=true
+
+# Entropy's own program does this (docs/capture.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-capture "$0" "$@"

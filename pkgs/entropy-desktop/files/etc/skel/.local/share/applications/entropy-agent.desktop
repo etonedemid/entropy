@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=Agent
+Comment=Start a coding agent in a terminal
+Exec=entropy-agent --pick
+Icon=entropy-agent
+X-Entropy-Titlebar-Icon=entropy-agent-logo
+StartupWMClass=org.entropy.agent
+Terminal=false
+Type=Application
+Categories=Development;
+X-Entropy-Dock-Click=new

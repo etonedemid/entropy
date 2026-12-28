@@ -1,0 +1,7 @@
+#!/usr/bin/entropy-settings
+# entropy:summary=Show or set the Entropy language and the session's locale
+# entropy:args=[<code>|list|locale [<code>]|seed <code>]
+# entropy:examples=entropy language | entropy language da | entropy language list
+
+# Entropy's own program does this (docs/settings.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-settings "$0" "$@"

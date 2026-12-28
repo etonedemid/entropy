@@ -1,0 +1,1 @@
+com.discord.libdiscord.svg.tpl

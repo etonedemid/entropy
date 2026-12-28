@@ -1,0 +1,8 @@
+#!/bin/bash
+# The live desktop's first words: what this is, and the way to install it. The installer's window takes them away.
+sleep 3
+# notify-send ends once the notice is answered or gone; its number goes where the installer's window finds it.
+answer=$(notify-send --app-name=Entropy --icon=entropyos-install --transient --urgency=low --hint=boolean:entropy-sticky:true \
+  --id-fd=9 --action=default=install --action=install=install "Running from the medium" "Look around. Nothing on this computer changes until you install Entropy." \
+  9>"$XDG_RUNTIME_DIR/entropy-offer")
+[[ -z $answer ]] || exec gtk-launch entropyos-install

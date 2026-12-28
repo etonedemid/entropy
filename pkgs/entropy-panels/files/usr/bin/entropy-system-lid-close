@@ -1,0 +1,7 @@
+#!/usr/bin/entropy-panels
+# entropy:summary=Lock and reconcile displays when the laptop lid closes
+# entropy:group=system
+# entropy:hidden=true
+
+# Entropy's own program does this (docs/panels.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-panels "$0" "$@"

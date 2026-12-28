@@ -1,0 +1,2 @@
+module qs.Feed
+singleton Feed 1.0 Feed.qml

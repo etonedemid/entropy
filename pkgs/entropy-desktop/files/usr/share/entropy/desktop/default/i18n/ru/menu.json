@@ -1,0 +1,917 @@
+{
+  "root": {
+    "label": "Меню"
+  },
+  "apps": {
+    "label": "Открыть"
+  },
+  "look": {
+    "label": "Внешний вид"
+  },
+  "look.theme": {
+    "label": "Тема"
+  },
+  "look.wallpaper": {
+    "label": "Обои"
+  },
+  "look.font": {
+    "label": "Шрифт"
+  },
+  "look.icons": {
+    "label": "Значки"
+  },
+  "look.bar": {
+    "label": "Панель"
+  },
+  "look.bar.shown": {
+    "label": "Показывать панель"
+  },
+  "look.bar.top": {
+    "label": "Вверху"
+  },
+  "look.bar.bottom": {
+    "label": "Внизу"
+  },
+  "look.bar.left": {
+    "label": "Слева"
+  },
+  "look.bar.right": {
+    "label": "Справа"
+  },
+  "look.bar.battery": {
+    "label": "Процент заряда"
+  },
+  "look.bar.clock": {
+    "label": "Часы"
+  },
+  "look.bar.clock.sunday-24h": {
+    "label": "Воскресенье 14:30"
+  },
+  "look.bar.clock.sunday-12h": {
+    "label": "Воскресенье 2:30 PM"
+  },
+  "look.bar.clock.sunday-seconds-24h": {
+    "label": "Воскресенье 14:30:05"
+  },
+  "look.bar.clock.sunday-seconds-12h": {
+    "label": "Воскресенье 2:30:05 PM"
+  },
+  "look.bar.clock.time-24h": {
+    "label": "14:30"
+  },
+  "look.bar.clock.time-12h": {
+    "label": "2:30 PM"
+  },
+  "look.bar.clock.date-24h": {
+    "label": "Вс 3 мая 14:30"
+  },
+  "look.bar.clock.date-12h": {
+    "label": "Вс 3 мая 2:30 PM"
+  },
+  "look.bar.clock.week": {
+    "label": "3 мая Н18 2026"
+  },
+  "look.bar.clock.iso": {
+    "label": "2026-05-03 14:30"
+  },
+  "look.bar.clock.stacked-24h": {
+    "label": "14 — 30"
+  },
+  "look.bar.clock.stacked-12h": {
+    "label": "2 — 30 PM"
+  },
+  "look.bar.clock.stacked-date": {
+    "label": "03 мая Н18 '26"
+  },
+  "look.bar.clock.stacked-time": {
+    "label": "14 30"
+  },
+  "look.windows": {
+    "label": "Окна"
+  },
+  "look.windows.gaps": {
+    "label": "Промежутки между окнами"
+  },
+  "look.windows.opaque": {
+    "label": "Непрозрачные"
+  },
+  "look.windows.transparent": {
+    "label": "Прозрачные"
+  },
+  "look.windows.glassy": {
+    "label": "Матовые"
+  },
+  "look.workspaces": {
+    "label": "Рабочие столы"
+  },
+  "look.workspaces.windows": {
+    "label": "Окна"
+  },
+  "look.workspaces.tiles": {
+    "label": "Плитки"
+  },
+  "look.workspaces.columns": {
+    "label": "Колонки"
+  },
+  "look.animations": {
+    "label": "Анимация"
+  },
+  "look.moving": {
+    "label": "Движение обоев"
+  },
+  "programs": {
+    "label": "Программы"
+  },
+  "programs.find": {
+    "label": "Найти пакет"
+  },
+  "programs.update": {
+    "label": "Обновить"
+  },
+  "programs.find-aur": {
+    "label": "Найти в AUR"
+  },
+  "programs.remove-package": {
+    "label": "Удалить пакет"
+  },
+  "programs.browsers": {
+    "label": "Браузеры"
+  },
+  "programs.browsers.chromium": {
+    "label": "Chromium"
+  },
+  "programs.browsers.chrome": {
+    "label": "Chrome"
+  },
+  "programs.browsers.edge": {
+    "label": "Edge"
+  },
+  "programs.browsers.brave": {
+    "label": "Brave"
+  },
+  "programs.browsers.brave-origin": {
+    "label": "Brave Origin"
+  },
+  "programs.browsers.firefox": {
+    "label": "Firefox"
+  },
+  "programs.browsers.zen": {
+    "label": "Zen"
+  },
+  "programs.browsers.ladybird": {
+    "label": "Ladybird"
+  },
+  "programs.editors": {
+    "label": "Редакторы"
+  },
+  "programs.editors.vscode": {
+    "label": "VSCode"
+  },
+  "programs.editors.cursor": {
+    "label": "Grok Build"
+  },
+  "programs.editors.zed": {
+    "label": "Zed"
+  },
+  "programs.editors.sublime": {
+    "label": "Sublime Text"
+  },
+  "programs.editors.helix": {
+    "label": "Helix"
+  },
+  "programs.editors.vim": {
+    "label": "Vim"
+  },
+  "programs.editors.emacs": {
+    "label": "Emacs"
+  },
+  "programs.terminals": {
+    "label": "Терминалы"
+  },
+  "programs.terminals.alacritty": {
+    "label": "Alacritty"
+  },
+  "programs.terminals.foot": {
+    "label": "Foot"
+  },
+  "programs.terminals.ghostty": {
+    "label": "Ghostty"
+  },
+  "programs.terminals.kitty": {
+    "label": "Kitty"
+  },
+  "programs.games": {
+    "label": "Игры"
+  },
+  "programs.games.steam": {
+    "label": "Steam"
+  },
+  "programs.games.heroic": {
+    "label": "Heroic Launcher"
+  },
+  "programs.games.lutris": {
+    "label": "Lutris"
+  },
+  "programs.games.epic": {
+    "label": "Epic Games"
+  },
+  "programs.games.battlenet": {
+    "label": "Battle.net"
+  },
+  "programs.games.minecraft": {
+    "label": "Minecraft"
+  },
+  "programs.games.retroarch": {
+    "label": "RetroArch"
+  },
+  "programs.games.rom": {
+    "label": "RetroArch: добавить игру"
+  },
+  "programs.games.moonlight": {
+    "label": "Moonlight"
+  },
+  "programs.games.geforce-now": {
+    "label": "NVIDIA GeForce NOW"
+  },
+  "programs.games.xbox-cloud": {
+    "label": "Xbox Cloud Gaming"
+  },
+  "programs.games.xbox-controllers": {
+    "label": "Геймпады Xbox"
+  },
+  "programs.games.tools": {
+    "label": "MangoHud, Gamescope, GameMode"
+  },
+  "programs.services": {
+    "label": "Сервисы"
+  },
+  "programs.services.1password": {
+    "label": "1Password"
+  },
+  "programs.services.bitwarden": {
+    "label": "Bitwarden"
+  },
+  "programs.services.dropbox": {
+    "label": "Dropbox"
+  },
+  "programs.services.dingtalk": {
+    "label": "DingTalk"
+  },
+  "programs.services.nordvpn": {
+    "label": "NordVPN"
+  },
+  "programs.services.signal": {
+    "label": "Signal"
+  },
+  "programs.services.slack": {
+    "label": "Slack"
+  },
+  "programs.services.tailscale": {
+    "label": "Tailscale"
+  },
+  "programs.services.wechat": {
+    "label": "WeChat"
+  },
+  "programs.services.github": {
+    "label": "GitHub CLI"
+  },
+  "programs.services.hunk": {
+    "label": "Hunk"
+  },
+  "programs.services.microsoft": {
+    "label": "Веб-приложения Microsoft"
+  },
+  "programs.ai": {
+    "label": "Программы с ИИ"
+  },
+  "programs.ai.amp": {
+    "label": "Amp Desktop"
+  },
+  "programs.ai.antigravity": {
+    "label": "Antigravity Desktop"
+  },
+  "programs.ai.claude": {
+    "label": "Claude Desktop"
+  },
+  "programs.ai.grok-bot": {
+    "label": "Grok Bot"
+  },
+  "programs.ai.herdr": {
+    "label": "Herdr Desktop"
+  },
+  "programs.ai.lm-studio": {
+    "label": "LM Studio"
+  },
+  "programs.ai.opencode": {
+    "label": "OpenCode Desktop"
+  },
+  "programs.ai.t3-code": {
+    "label": "T3 Code"
+  },
+  "programs.ai.voxtype": {
+    "label": "Voxtype (диктовка)"
+  },
+  "programs.ai.hex": {
+    "label": "Hex (диктовка)"
+  },
+  "programs.agents": {
+    "label": "ИИ в терминале"
+  },
+  "programs.agents.claude": {
+    "label": "Claude Code"
+  },
+  "programs.agents.codex": {
+    "label": "Codex"
+  },
+  "programs.agents.opencode": {
+    "label": "OpenCode"
+  },
+  "programs.agents.antigravity": {
+    "label": "Antigravity"
+  },
+  "programs.agents.copilot": {
+    "label": "GitHub Copilot"
+  },
+  "programs.agents.crush": {
+    "label": "Crush"
+  },
+  "programs.agents.cursor": {
+    "label": "Cursor CLI"
+  },
+  "programs.agents.kimi": {
+    "label": "Kimi Code"
+  },
+  "programs.agents.minimax": {
+    "label": "MiniMax Code"
+  },
+  "programs.agents.oh-my-pi": {
+    "label": "Oh My Pi"
+  },
+  "programs.agents.qwen": {
+    "label": "Qwen Code"
+  },
+  "programs.agents.ollama": {
+    "label": "Ollama"
+  },
+  "programs.development": {
+    "label": "Языки программирования"
+  },
+  "programs.development.rails": {
+    "label": "Ruby on Rails"
+  },
+  "programs.development.node": {
+    "label": "Node.js"
+  },
+  "programs.development.bun": {
+    "label": "Bun"
+  },
+  "programs.development.deno": {
+    "label": "Deno"
+  },
+  "programs.development.go": {
+    "label": "Go"
+  },
+  "programs.development.php": {
+    "label": "PHP"
+  },
+  "programs.development.laravel": {
+    "label": "Laravel"
+  },
+  "programs.development.symfony": {
+    "label": "Symfony"
+  },
+  "programs.development.python": {
+    "label": "Python"
+  },
+  "programs.development.elixir": {
+    "label": "Elixir"
+  },
+  "programs.development.phoenix": {
+    "label": "Phoenix"
+  },
+  "programs.development.zig": {
+    "label": "Zig"
+  },
+  "programs.development.rust": {
+    "label": "Rust"
+  },
+  "programs.development.java": {
+    "label": "Java"
+  },
+  "programs.development.dotnet": {
+    "label": ".NET"
+  },
+  "programs.development.ocaml": {
+    "label": "OCaml"
+  },
+  "programs.development.clojure": {
+    "label": "Clojure"
+  },
+  "programs.development.scala": {
+    "label": "Scala"
+  },
+  "programs.development.databases": {
+    "label": "Базы данных в Docker"
+  },
+  "programs.fonts": {
+    "label": "Шрифты"
+  },
+  "programs.fonts.cascadia": {
+    "label": "Cascadia Mono"
+  },
+  "programs.fonts.meslo": {
+    "label": "Meslo LG Mono"
+  },
+  "programs.fonts.fira": {
+    "label": "Fira Code"
+  },
+  "programs.fonts.victor": {
+    "label": "Victor Code"
+  },
+  "programs.fonts.bitstream": {
+    "label": "Bitstream Vera Mono"
+  },
+  "programs.fonts.iosevka": {
+    "label": "Iosevka"
+  },
+  "programs.fonts.maple": {
+    "label": "Maple Mono CN"
+  },
+  "programs.themes": {
+    "label": "Ещё темы и значки"
+  },
+  "programs.themes.add": {
+    "label": "Добавить тему"
+  },
+  "programs.themes.remove": {
+    "label": "Удалить тему"
+  },
+  "programs.themes.update": {
+    "label": "Обновить темы"
+  },
+  "programs.themes.wallpaper": {
+    "label": "Добавить обои"
+  },
+  "programs.themes.icons-add": {
+    "label": "Добавить значки"
+  },
+  "programs.themes.icons-remove": {
+    "label": "Удалить значки"
+  },
+  "programs.themes.icons-update": {
+    "label": "Обновить значки"
+  },
+  "programs.windows": {
+    "label": "Windows в окне"
+  },
+  "programs.tui": {
+    "label": "Программа терминала: добавить"
+  },
+  "programs.tui-remove": {
+    "label": "Программа терминала: удалить"
+  },
+  "programs.webapp-remove": {
+    "label": "Веб-приложение: удалить"
+  },
+  "programs.firmware": {
+    "label": "Обновить прошивку"
+  },
+  "settings": {
+    "label": "Настройки"
+  },
+  "settings.displays": {
+    "label": "Экраны"
+  },
+  "settings.sound": {
+    "label": "Звук"
+  },
+  "settings.network": {
+    "label": "Сеть"
+  },
+  "settings.network.connections": {
+    "label": "Подключения"
+  },
+  "settings.network.dns-automatic": {
+    "label": "DNS от роутера"
+  },
+  "settings.network.dns-cloudflare": {
+    "label": "DNS от Cloudflare"
+  },
+  "settings.network.dns-google": {
+    "label": "DNS от Google"
+  },
+  "settings.network.dns-alidns": {
+    "label": "DNS от Alibaba"
+  },
+  "settings.network.dns-own": {
+    "label": "Другой DNS"
+  },
+  "settings.network.name": {
+    "label": "Имя компьютера"
+  },
+  "settings.network.wifi": {
+    "label": "Wi-Fi в QR-коде"
+  },
+  "settings.bluetooth": {
+    "label": "Bluetooth"
+  },
+  "settings.battery": {
+    "label": "Батарея"
+  },
+  "settings.look": {
+    "label": "Внешний вид"
+  },
+  "settings.lock": {
+    "label": "Блокировка экрана"
+  },
+  "settings.lock.sleep": {
+    "label": "После сна: заблокирован"
+  },
+  "settings.lock.5": {
+    "label": "Через 5 минут"
+  },
+  "settings.lock.15": {
+    "label": "Через 15 минут"
+  },
+  "settings.lock.30": {
+    "label": "Через 30 минут"
+  },
+  "settings.lock.60": {
+    "label": "Через 60 минут"
+  },
+  "settings.lock.never": {
+    "label": "Никогда"
+  },
+  "settings.screensaver": {
+    "label": "Заставка"
+  },
+  "settings.screensaver.5": {
+    "label": "Через 5 минут"
+  },
+  "settings.screensaver.10": {
+    "label": "Через 10 минут"
+  },
+  "settings.screensaver.30": {
+    "label": "Через 30 минут"
+  },
+  "settings.screensaver.60": {
+    "label": "Через 60 минут"
+  },
+  "settings.screensaver.never": {
+    "label": "Никогда"
+  },
+  "settings.keyboard": {
+    "label": "Раскладки клавиатуры"
+  },
+  "settings.input-methods": {
+    "label": "Методы ввода"
+  },
+  "settings.defaults": {
+    "label": "Программы по умолчанию"
+  },
+  "settings.defaults.browser-chromium": {
+    "label": "Браузер: Chromium"
+  },
+  "settings.defaults.browser-chrome": {
+    "label": "Браузер: Chrome"
+  },
+  "settings.defaults.browser-brave": {
+    "label": "Браузер: Brave"
+  },
+  "settings.defaults.browser-brave-origin": {
+    "label": "Браузер: Brave Origin"
+  },
+  "settings.defaults.browser-edge": {
+    "label": "Браузер: Edge"
+  },
+  "settings.defaults.browser-firefox": {
+    "label": "Браузер: Firefox"
+  },
+  "settings.defaults.browser-zen": {
+    "label": "Браузер: Zen"
+  },
+  "settings.defaults.browser-ladybird": {
+    "label": "Браузер: Ladybird"
+  },
+  "settings.defaults.terminal-alacritty": {
+    "label": "Терминал: Alacritty"
+  },
+  "settings.defaults.terminal-foot": {
+    "label": "Терминал: Foot"
+  },
+  "settings.defaults.terminal-ghostty": {
+    "label": "Терминал: Ghostty"
+  },
+  "settings.defaults.terminal-kitty": {
+    "label": "Терминал: Kitty"
+  },
+  "settings.defaults.editor-neovim": {
+    "label": "Редактор: Neovim"
+  },
+  "settings.defaults.editor-vscode": {
+    "label": "Редактор: VSCode"
+  },
+  "settings.defaults.editor-cursor": {
+    "label": "Редактор: Grok Build"
+  },
+  "settings.defaults.editor-zed": {
+    "label": "Редактор: Zed"
+  },
+  "settings.defaults.editor-sublime": {
+    "label": "Редактор: Sublime Text"
+  },
+  "settings.defaults.editor-helix": {
+    "label": "Редактор: Helix"
+  },
+  "settings.defaults.editor-vim": {
+    "label": "Редактор: Vim"
+  },
+  "settings.defaults.editor-emacs": {
+    "label": "Редактор: Emacs"
+  },
+  "settings.defaults.dictation-hex": {
+    "label": "Диктовка: Hex"
+  },
+  "settings.defaults.dictation-voxtype": {
+    "label": "Диктовка: Voxtype"
+  },
+  "settings.language": {
+    "label": "Язык"
+  },
+  "settings.region": {
+    "label": "Регион и время"
+  },
+  "settings.region.sync": {
+    "label": "Время из сети"
+  },
+  "settings.region.timezone": {
+    "label": "Часовой пояс"
+  },
+  "settings.region.formats": {
+    "label": "Форматы"
+  },
+  "settings.plugins": {
+    "label": "Плагины"
+  },
+  "settings.plugins.on": {
+    "label": "Включить"
+  },
+  "settings.plugins.off": {
+    "label": "Выключить"
+  },
+  "settings.plugins.add": {
+    "label": "Добавить"
+  },
+  "settings.plugins.copy": {
+    "label": "Копировать"
+  },
+  "settings.plugins.remove": {
+    "label": "Удалить"
+  },
+  "settings.security": {
+    "label": "Безопасность"
+  },
+  "settings.security.fingerprint": {
+    "label": "Отпечаток пальца"
+  },
+  "settings.security.key": {
+    "label": "Ключ безопасности"
+  },
+  "settings.security.ssh": {
+    "label": "Вход по SSH"
+  },
+  "settings.security.ssh-agent": {
+    "label": "Агент SSH"
+  },
+  "settings.security.docker": {
+    "label": "Docker без sudo"
+  },
+  "settings.security.sudo": {
+    "label": "sudo без пароля"
+  },
+  "settings.security.login": {
+    "label": "Вход без пароля"
+  },
+  "settings.security.password": {
+    "label": "Пароль"
+  },
+  "settings.git": {
+    "label": "Git"
+  },
+  "settings.files": {
+    "label": "Файлы настроек"
+  },
+  "settings.files.desktop": {
+    "label": "Hyprland"
+  },
+  "settings.files.keys": {
+    "label": "Клавиши"
+  },
+  "settings.files.input": {
+    "label": "Мышь и клавиатура"
+  },
+  "settings.files.night": {
+    "label": "Hyprsunset"
+  },
+  "settings.files.compose": {
+    "label": "XCompose"
+  },
+  "capture": {
+    "label": "Снимок и запись"
+  },
+  "capture.screenshot": {
+    "label": "Снимок экрана"
+  },
+  "capture.record": {
+    "label": "Запись экрана"
+  },
+  "capture.record.stop": {
+    "label": "Остановить"
+  },
+  "capture.record.pause": {
+    "label": "Приостановить"
+  },
+  "capture.record.resume": {
+    "label": "Продолжить"
+  },
+  "capture.record.silent": {
+    "label": "Без звука"
+  },
+  "capture.record.sound": {
+    "label": "Со звуком"
+  },
+  "capture.record.microphone": {
+    "label": "Со звуком и микрофоном"
+  },
+  "capture.record.camera": {
+    "label": "Со звуком, микрофоном и камерой"
+  },
+  "capture.text": {
+    "label": "Текст с экрана"
+  },
+  "capture.qr": {
+    "label": "QR-код с экрана"
+  },
+  "capture.color": {
+    "label": "Цвет с экрана"
+  },
+  "tools": {
+    "label": "Инструменты"
+  },
+  "tools.emoji": {
+    "label": "Эмодзи"
+  },
+  "tools.clipboard": {
+    "label": "Буфер обмена"
+  },
+  "tools.reminder": {
+    "label": "Напомнить"
+  },
+  "tools.reminders": {
+    "label": "Показать напоминания"
+  },
+  "tools.reminders-clear": {
+    "label": "Удалить напоминания"
+  },
+  "tools.send": {
+    "label": "Отправить"
+  },
+  "tools.send.clipboard": {
+    "label": "Буфер обмена"
+  },
+  "tools.send.file": {
+    "label": "Файл"
+  },
+  "tools.send.phone": {
+    "label": "Телефон"
+  },
+  "tools.convert": {
+    "label": "Конвертация файлов"
+  },
+  "tools.disk": {
+    "label": "Скорость диска"
+  },
+  "tools.network": {
+    "label": "Скорость сети"
+  },
+  "switches": {
+    "label": "Переключатели"
+  },
+  "switches.awake": {
+    "label": "Не засыпать"
+  },
+  "switches.silence": {
+    "label": "Без уведомлений"
+  },
+  "switches.night": {
+    "label": "Ночной свет"
+  },
+  "switches.devices": {
+    "label": "Устройства"
+  },
+  "switches.devices.laptop": {
+    "label": "Экран ноутбука"
+  },
+  "switches.devices.mirror": {
+    "label": "Дублировать экран"
+  },
+  "switches.devices.gpu": {
+    "label": "Вторая видеокарта"
+  },
+  "switches.devices.touchpad": {
+    "label": "Тачпад"
+  },
+  "switches.devices.click-low": {
+    "label": "Слабый отклик тачпада"
+  },
+  "switches.devices.click-mid": {
+    "label": "Средний отклик тачпада"
+  },
+  "switches.devices.click-high": {
+    "label": "Сильный отклик тачпада"
+  },
+  "switches.devices.touchscreen": {
+    "label": "Сенсорный экран"
+  },
+  "switches.crashes": {
+    "label": "Отчёты о сбоях"
+  },
+  "switches.screensaver": {
+    "label": "Заставка"
+  },
+  "help": {
+    "label": "Справка"
+  },
+  "help.keys": {
+    "label": "Клавиши"
+  },
+  "help.commands": {
+    "label": "Команды"
+  },
+  "help.about": {
+    "label": "О системе"
+  },
+  "help.wiki": {
+    "label": "Руководство Hyprland"
+  },
+  "help.repair": {
+    "label": "Исправить"
+  },
+  "help.repair.browser": {
+    "label": "Браузер: перезапустить"
+  },
+  "help.repair.sound": {
+    "label": "Звук: перезапустить"
+  },
+  "help.repair.wifi": {
+    "label": "Wi-Fi: перезапустить"
+  },
+  "help.repair.bluetooth": {
+    "label": "Bluetooth: перезапустить"
+  },
+  "help.repair.touchpad": {
+    "label": "Тачпад: перезапустить"
+  },
+  "help.repair.bar": {
+    "label": "Панель и меню: перезапустить"
+  },
+  "help.repair.night": {
+    "label": "Ночной свет: перезапустить"
+  },
+  "help.repair.desktop-reset": {
+    "label": "Рабочий стол: сбросить"
+  },
+  "help.repair.night-reset": {
+    "label": "Ночной свет: сбросить"
+  },
+  "help.repair.bar-reset": {
+    "label": "Панель: сбросить"
+  },
+  "leave": {
+    "label": "Выход"
+  },
+  "leave.lock": {
+    "label": "Заблокировать"
+  },
+  "leave.sleep": {
+    "label": "Сон"
+  },
+  "leave.hibernate": {
+    "label": "Гибернация"
+  },
+  "leave.logout": {
+    "label": "Выйти"
+  },
+  "leave.restart": {
+    "label": "Перезагрузить"
+  },
+  "leave.firmware": {
+    "label": "Перезагрузить в прошивку"
+  },
+  "leave.off": {
+    "label": "Выключить"
+  },
+  "leave.screensaver": {
+    "label": "Заставка"
+  }
+}

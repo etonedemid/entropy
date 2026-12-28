@@ -1,0 +1,82 @@
+A window that closed stays closed.
+
+refreshToplevels() asks Hyprland for all windows. When one closes while the answer is on its way, "closewindow" removes it first and the
+older answer then puts it back, for good: no event will ever remove it again. After a fullscreen game this left a fullscreen window that
+is not there. What closed meanwhile is left out now, and a question that comes while one is out is asked again after it, not dropped.
+
+--- a/src/wayland/hyprland/ipc/connection.cpp
++++ b/src/wayland/hyprland/ipc/connection.cpp
+@@ -493,6 +493,9 @@
+ 
+ 		if (!ok) return;
+ 
++		// A new window can have the address of one that just closed.
++		this->closedWhileRequesting.remove(windowAddress);
++
+ 		auto workspaceName = QString::fromUtf8(args.at(1));
+ 		auto windowClass = QString::fromUtf8(args.at(2));
+ 		auto windowTitle = QString::fromUtf8(args.at(3));
+@@ -524,6 +527,9 @@
+ 
+ 		if (!ok) return;
+ 
++		// An answer to j/clients that is still on its way may list this window.
++		if (this->requestingToplevels) this->closedWhileRequesting.insert(windowAddress);
++
+ 		const auto& mList = this->mToplevels.valueList();
+ 		auto toplevelIter = std::ranges::find_if(mList, [&](HyprlandToplevel* m) {
+ 			return m->address() == windowAddress;
+@@ -747,11 +753,22 @@
+ }
+ 
+ void HyprlandIpc::refreshToplevels() {
+-	if (this->requestingToplevels) return;
++	if (this->requestingToplevels) {
++		// The answer on its way may be older than what the caller wants to know about.
++		this->refreshToplevelsAgain = true;
++		return;
++	}
++
+ 	this->requestingToplevels = true;
++	this->refreshToplevelsAgain = false;
++	this->closedWhileRequesting.clear();
+ 
+ 	this->makeRequest("j/clients", [this](bool success, const QByteArray& resp) {
+ 		this->requestingToplevels = false;
++		const auto closed = std::exchange(this->closedWhileRequesting, {});
++
++		// The next answer comes from the event loop, after this one is dealt with.
++		if (this->refreshToplevelsAgain) this->refreshToplevels();
+ 		if (!success) return;
+ 
+ 		qCDebug(logHyprlandIpc) << "Parsing j/clients response";
+@@ -776,6 +793,10 @@
+ 			auto* toplevel = toplevelsIter == mList.end() ? nullptr : *toplevelsIter;
+ 			auto exists = toplevel != nullptr;
+ 
++			// Closed after this answer was made: no event would ever remove it again. An entry that is there all
++			// the same came from a late title or focus event, and learns nothing about the closed window here.
++			if (closed.contains(address)) continue;
++
+ 			if (!exists) toplevel = new HyprlandToplevel(this);
+ 			toplevel->updateFromObject(object);
+ 
+--- a/src/wayland/hyprland/ipc/connection.hpp
++++ b/src/wayland/hyprland/ipc/connection.hpp
+@@ -9,6 +9,7 @@
+ #include <qobject.h>
+ #include <qproperty.h>
+ #include <qqmlintegration.h>
++#include <qset.h>
+ #include <qtmetamacros.h>
+ #include <qtypes.h>
+ 
+@@ -143,6 +144,8 @@
+ 	bool requestingMonitors = false;
+ 	bool requestingWorkspaces = false;
+ 	bool requestingToplevels = false;
++	bool refreshToplevelsAgain = false;
++	QSet<quint64> closedWhileRequesting;
+ 	bool monitorsRequested = false;
+ 
+ 	ObjectModel<HyprlandMonitor> mMonitors {this};

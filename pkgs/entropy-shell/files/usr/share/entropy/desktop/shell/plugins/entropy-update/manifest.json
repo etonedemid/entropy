@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "entropy.update",
+  "name": "Update",
+  "version": "1.0.0",
+  "author": "etonedemid",
+  "description": "What is new, and the update while it runs",
+  "kinds": ["panel"],
+  "entryPoints": { "panel": "Update.qml" }
+}

@@ -1,0 +1,10 @@
+#!/usr/bin/entropy-panels
+# entropy:summary=Set and show lightweight desktop notification reminders
+# entropy:subcommand=<minutes> [message] — Remind after the given number of minutes
+# entropy:subcommand=-i|--interactive — Ask for the minutes and message
+# entropy:subcommand=show [-j|--json] — Show the pending reminders
+# entropy:subcommand=clear — Cancel all pending reminders
+# entropy:examples=entropy reminder -i | entropy reminder 5 | entropy reminder 30 "Check the oven" | entropy reminder show | entropy reminder show --json | entropy reminder clear
+
+# Entropy's own program does this (docs/panels.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-panels "$0" "$@"

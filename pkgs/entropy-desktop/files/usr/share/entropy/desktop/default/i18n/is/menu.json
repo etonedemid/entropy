@@ -1,0 +1,167 @@
+{
+  "root": {
+    "label": "Fara"
+  },
+  "look": {
+    "label": "Útlit"
+  },
+  "look.theme": {
+    "label": "Þema"
+  },
+  "look.wallpaper": {
+    "label": "Bakgrunnur"
+  },
+  "look.font": {
+    "label": "Leturgerð"
+  },
+  "look.icons": {
+    "label": "Tákn"
+  },
+  "look.bar.clock": {
+    "label": "Klukka"
+  },
+  "look.bar.clock.sunday-24h": {
+    "label": "Sunnudagur 14:30"
+  },
+  "look.bar.clock.sunday-12h": {
+    "label": "Sunnudagur 2:30 PM"
+  },
+  "look.bar.clock.sunday-seconds-24h": {
+    "label": "Sunnudagur 14:30:05"
+  },
+  "look.bar.clock.sunday-seconds-12h": {
+    "label": "Sunnudagur 2:30:05 PM"
+  },
+  "look.bar.clock.time-24h": {
+    "label": "14:30"
+  },
+  "look.bar.clock.time-12h": {
+    "label": "2:30 PM"
+  },
+  "look.bar.clock.date-24h": {
+    "label": "Sun 3. maí 14:30"
+  },
+  "look.bar.clock.date-12h": {
+    "label": "Sun 3. maí 2:30 PM"
+  },
+  "look.bar.clock.week": {
+    "label": "3. maí V18 2026"
+  },
+  "look.bar.clock.iso": {
+    "label": "2026-05-03 14:30"
+  },
+  "look.bar.clock.stacked-24h": {
+    "label": "14 — 30"
+  },
+  "look.bar.clock.stacked-12h": {
+    "label": "2 — 30 PM"
+  },
+  "look.bar.clock.stacked-date": {
+    "label": "03. maí V18 '26"
+  },
+  "look.bar.clock.stacked-time": {
+    "label": "14 30"
+  },
+  "look.windows": {
+    "label": "Gluggar"
+  },
+  "look.windows.opaque": {
+    "label": "Ógegnsæir gluggar"
+  },
+  "look.windows.transparent": {
+    "label": "Gegnsæir gluggar"
+  },
+  "look.windows.glassy": {
+    "label": "Glergluggar"
+  },
+  "look.workspaces.windows": {
+    "label": "Fljótandi"
+  },
+  "look.workspaces.tiles": {
+    "label": "Flísalögn"
+  },
+  "look.workspaces.columns": {
+    "label": "Skrunun"
+  },
+  "programs.browsers": {
+    "label": "Vafri"
+  },
+  "programs.editors": {
+    "label": "Ritill"
+  },
+  "programs.terminals": {
+    "label": "Útstöð"
+  },
+  "programs.games": {
+    "label": "Leikir"
+  },
+  "programs.services": {
+    "label": "Þjónusta"
+  },
+  "programs.fonts": {
+    "label": "Leturgerð"
+  },
+  "settings.network": {
+    "label": "Net"
+  },
+  "settings.network.name": {
+    "label": "Vélarnafn"
+  },
+  "settings.input-methods": {
+    "label": "Inntaksaðferðir"
+  },
+  "settings.language": {
+    "label": "Tungumál"
+  },
+  "settings.region.timezone": {
+    "label": "Tímabelti"
+  },
+  "settings.region.formats": {
+    "label": "Snið"
+  },
+  "settings.plugins": {
+    "label": "Viðbætur"
+  },
+  "settings.security": {
+    "label": "Öryggi"
+  },
+  "settings.git": {
+    "label": "Git"
+  },
+  "capture.screenshot": {
+    "label": "Skjámynd"
+  },
+  "capture.record.silent": {
+    "label": "Án hljóðs"
+  },
+  "capture.record.microphone": {
+    "label": "Með skjáborðs- + hljóðnemahljóði"
+  },
+  "capture.record.camera": {
+    "label": "Með skjáborðs- + hljóðnemahljóði + vefmyndavél"
+  },
+  "tools.emoji": {
+    "label": "Emoji"
+  },
+  "tools.send.clipboard": {
+    "label": "Klippiborð"
+  },
+  "tools.send.file": {
+    "label": "Skrá"
+  },
+  "help.keys": {
+    "label": "Flýtilyklar"
+  },
+  "help.about": {
+    "label": "Um"
+  },
+  "leave.lock": {
+    "label": "Læsa"
+  },
+  "leave.hibernate": {
+    "label": "Dvala"
+  },
+  "leave.screensaver": {
+    "label": "Skjáverji"
+  }
+}

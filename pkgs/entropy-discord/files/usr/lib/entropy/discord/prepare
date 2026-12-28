@@ -1,0 +1,57 @@
+#!/bin/bash
+# Author: etonedemid
+# Makes Sunbird's folder for our session and points ~/.local/state/entropy/discord/home at it, or at the person's own
+# when our look is off. PHOENIX_HOME names that link (60-discord.lua), so every way of starting the client goes through it.
+# Their folder stays as it is: what is in it is linked or copied, and only our theme, our one plugin and our library are ours.
+# Runs when the session starts, after a change of theme (60-discord.lua), after an update of this package (renew) and from
+# `entropy-clients discord on|off`.
+state=${XDG_STATE_HOME:-$HOME/.local/state}/entropy/discord
+data=${LIBDISCORD_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/discord-phoenix}
+theirs=$data/sunbird ours=$state/sunbird lib=/usr/lib/entropy/discord
+
+mkdir -p -- "$state" || exit 1
+[[ -d $state/home && ! -L $state/home ]] && mv -T -- "$state/home" "$state/home.was-$$"   # made by a client that came first
+point() { ln -sfn -- "$1" "$state/home.new" && mv -Tf -- "$state/home.new" "$state/home"; }
+plain() { mkdir -p -- "$theirs"; point "$theirs"; }                                       # their folder, as without us
+ln -sfn -- "$data/store" "$state/store"                                                   # Sunbird looks for it beside its folder
+
+if [[ -e $state/off || ${ENTROPY_PLAIN_CLIENTS:-0} != 0 ]]; then plain; exit; fi
+
+make() {
+  local f name sha
+  shopt -s nullglob dotglob
+  mkdir -p -- "$ours/themes" "$ours/native" "$ours/plugins" || return
+  "$lib/colors" > "$ours/colors.new" && mv -f -- "$ours/colors.new" "$ours/colors" || return
+  # safe.css goes on the end unless look.so has drawn black letters for this very client: it cuts it off itself when it does.
+  local safe=/usr/share/entropy/discord/safe.css was= client=
+  [[ -f $ours/scene-ok ]] && read -r was client < "$ours/scene-ok"
+  [[ -n $was && $was == "$(stat -L -c %s-%Y -- "$client" 2>/dev/null)" ]] && safe=/dev/null
+  { "$lib/colors" css && cat /usr/share/entropy/discord/theme.css "$safe"; } > "$ours/themes/.new" || return
+  mv -f -- "$ours/themes/.new" "$ours/themes/entropy.theme.css" || return
+  [[ -f $ours/themes.json || ! -f $theirs/themes.json ]] || cp -- "$theirs/themes.json" "$ours/themes.json"
+  [[ -d $theirs/themes ]] && cp -ru -- "$theirs/themes/." "$ours/themes/"                 # copies: a link out is refused
+  # A theme file alone does nothing without Sunbird's theme plugin; this one line of a plugin puts ours on.
+  cp -- /usr/share/entropy/discord/entropy.js "$ours/plugins/.new" && mv -f -- "$ours/plugins/.new" "$ours/plugins/entropy.js" || return
+  for f in "$theirs"/plugins/*; do [[ -e $ours/plugins/${f##*/} || -L $ours/plugins/${f##*/} ]] || ln -s -- "$f" "$ours/plugins/${f##*/}"; done
+
+  # Everything else of theirs, linked. What Sunbird has since replaced here by a file of its own gives way to a newer one.
+  for f in "$theirs"/*; do
+    name=${f##*/}
+    case $name in themes|themes.json|plugins|native|native.json|colors|look.log|scene-ok|places-*) continue ;; esac
+    if [[ ! -e $ours/$name && ! -L $ours/$name ]] || [[ -f $ours/$name && ! -L $ours/$name && $f -nt $ours/$name ]]; then
+      ln -sfn -- "$f" "$ours/$name"
+    fi
+  done
+  for f in "$theirs"/native/*; do [[ -e $ours/native/${f##*/} ]] || ln -s -- "$f" "$ours/native/${f##*/}"; done
+
+  # Our library, under the name Sunbird asks for, and the note that it may start before the client.
+  sha=$(sha256sum < "$lib/look.so") && sha=${sha%% *} && [[ -n $sha ]] || return
+  [[ -f $ours/native/$sha.so ]] || { cp -- "$lib/look.so" "$ours/native/.new" && mv -f -- "$ours/native/.new" "$ours/native/$sha.so"; } || return
+  ln -sfn -- "$lib/ink.wgsl" "$ours/native/ink.wgsl"
+  local a=$theirs/native.json b=$ours/native.json
+  [[ -f $a ]] || a=/dev/null; [[ -f $b ]] || b=/dev/null
+  jq -s --arg h "$sha" 'add // {} | .entropy = {libraries: [$h], running: [$h]}' "$a" "$b" > "$ours/native.new" || return
+  mv -f -- "$ours/native.new" "$ours/native.json"
+}
+# Status 1 says the look is missing although it is on, so the next reload of the settings tries again (60-discord.lua).
+if make; then point "$ours"; else echo "entropy: could not make Discord's look, the plain client starts" >&2; plain; exit 1; fi

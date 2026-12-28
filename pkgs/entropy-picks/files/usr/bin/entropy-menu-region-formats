@@ -1,0 +1,7 @@
+#!/usr/bin/entropy-picks
+# entropy:summary=Pick how dates, times, numbers and units are written
+# entropy:group=menu
+# entropy:name=region
+
+# Entropy's own program does this (docs/picks.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-picks "$0" "$@"

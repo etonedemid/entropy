@@ -1,0 +1,10 @@
+title = "Switch homebrew"
+about = "devkitA64, libnx and the ported libraries, and an emulator to try the result in"
+packages = ["devkitA64", "devkitA64-gdb", "libnx", "switch-tools", "switch-cmake", "switch-pkg-config", "switch-mesa", "switch-glad", "switch-glm",
+  "switch-sdl2", "switch-sdl2_image", "switch-sdl2_mixer", "switch-sdl2_ttf", "switch-sdl2_net", "switch-curl", "switch-mbedtls", "switch-zlib",
+  "switch-libwebp", "ryujinx", "hactool", "libmtp"]
+aur = ["ns-usbloader"]
+services = []
+notes = """
+Log in again, or run  source /etc/profile.d/devkit-env.sh  first: it sets DEVKITPRO.
+Send a build to a console that waits in hbmenu: nxlink -s NAME.nro"""

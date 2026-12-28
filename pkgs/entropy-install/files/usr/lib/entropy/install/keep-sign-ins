@@ -1,0 +1,21 @@
+#!/bin/bash
+# For a home folder shared with KDE. Programs with a browser inside seal their sign-ins with a key that KDE keeps in its wallet.
+# On another desktop they look for the key elsewhere, find none, and sign the person out for good, in both systems. So each
+# gets a starter here that says where the key is. The installer runs this, and puts a pacman hook in place that runs it again
+# when such a program comes or goes.
+mark="# Entropy: the sign-ins in this shared home are sealed with KDE's wallet."
+mkdir -p /usr/local/bin
+for name in brave brave-origin chromium google-chrome-stable microsoft-edge-stable vivaldi-stable code claude-desktop; do
+  to=/usr/local/bin/$name
+  [[ ! -e $to ]] || grep -qxF "$mark" "$to" || continue        # someone else's
+  rm -f "$to"
+  [[ -x /usr/bin/$name ]] || continue
+  printf '#!/bin/sh\n%s\nexec /usr/bin/%s --password-store=kwallet6 "$@"\n' "$mark" "$name" >"$to" && chmod 755 "$to"
+done
+if [[ ${1:-} == hook ]]; then
+  mkdir -p /etc/pacman.d/hooks
+  printf '%s\n' '[Trigger]' 'Operation = Install' 'Operation = Remove' 'Type = Path' \
+    'Target = usr/bin/'{'brave*',chromium,google-chrome-stable,microsoft-edge-stable,vivaldi-stable,code,claude-desktop} '' \
+    '[Action]' "Description = Pointing browsers at KDE's wallet..." 'When = PostTransaction' "Exec = $(readlink -f "$0")" >/etc/pacman.d/hooks/entropy-keep-sign-ins.hook
+fi
+exit 0

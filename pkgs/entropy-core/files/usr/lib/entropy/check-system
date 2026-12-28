@@ -1,0 +1,149 @@
+#!/bin/bash
+# What has to hold for this system to start and show a desktop. Prints one line per problem, nothing when all is well:
+#   KIND<tab>WHAT<tab>WHY
+# `entropy update` runs it on the running system and on the rehearsed one; only a new line stops an update.
+#   check-system [USER]     also checks USER's Hyprland settings
+#   check-system --login [ROOT]     only the login screen, of the system in ROOT (tests/login)
+set -u
+say() { printf '%s\t%s\t%s\n' "$1" "$2" "$3"; }
+
+# The file a path of the system in $root leads to, links followed inside it.
+inside() {
+  local p=$1 i to
+  for ((i = 0; i < 16; i++)); do
+    [[ -L $root$p ]] || break
+    to=$(readlink "$root$p"); if [[ $to == /* ]]; then p=$to; else p=$(realpath -ms "${p%/*}/$to"); fi
+  done
+  printf '%s' "$root$p"
+}
+# Why the greeter's user could not run PATH, or nothing.
+unrunnable() {
+  local path=$1 file dir
+  file=$(inside "$path")
+  [[ -f $file ]] || { echo "$path is missing"; return; }
+  (( 8#$(stat -c %a "$file") & 1 )) || { echo "$path cannot be run by the greeter's user (mode $(stat -c %a "$file"))"; return; }
+  for dir in "${file%/*}"; do
+    while [[ $dir == "$root"/* ]]; do
+      (( 8#$(stat -c %a "$dir") & 1 )) || { echo "$path lies in a folder the greeter's user cannot enter (${dir#"$root"})"; return; }
+      dir=${dir%/*}
+    done
+  done
+}
+# A PAM service, with the files it includes and the modules it cannot do without.
+pam() {  # SERVICE WHO
+  local file line how what
+  [[ -z ${asked[$1]:-} ]] || return; asked[$1]=1
+  file=$(inside "/etc/pam.d/$1"); [[ -s $file ]] || file=$(inside "/usr/lib/pam.d/$1")
+  [[ -s $file ]] || { say login "/etc/pam.d/$1" "$2 this service and its file is missing or empty: every password is refused"; return; }
+  while IFS= read -r line; do
+    [[ $line =~ ^[[:space:]]*(auth|account|session)[[:space:]]+(\[[^]]*\]|[a-z]+)[[:space:]]+([^[:space:]]+) ]] || continue
+    how=${BASH_REMATCH[2]} what=${BASH_REMATCH[3]}
+    case $how in
+      include | substack) pam "$what" "/etc/pam.d/$1 names" ;;
+      required | requisite | \[*=bad* | \[*=die*) [[ $what == /* ]] || what=/usr/lib/security/$what
+        [[ -s $(inside "$what") ]] || say login "$what" "/etc/pam.d/$1 cannot do without it: every password is refused" ;;
+    esac
+  done <"$file"
+}
+# greetd asks PAM for the service its settings name and runs the greeter they name. Without either nobody gets in, and
+# nothing else here would notice: no program is gone and no library missing.
+login() {
+  local root=${1:-} conf service command why first interpreter
+  conf=$root/etc/greetd/config.toml
+  if [[ ! -r $conf ]]; then
+    [[ -e $conf || ! -e $(inside /usr/bin/greetd) ]] || say login /etc/greetd/config.toml "greetd's settings are missing"
+    return
+  fi
+  # A key's value in a section: quoted as TOML writes strings, or bare.
+  value() {
+    awk -v want="[$1]" -v key="$2" '
+      /^[[:space:]]*\[/ { s = $0; gsub(/[[:space:]]|#.*/, "", s); next }
+      s == want && $0 ~ "^[[:space:]]*" key "[[:space:]]*=" {
+        sub(/^[^=]*=[[:space:]]*/, "")
+        q = substr($0, 1, 1)
+        if (q == "\"" || q == "\047") { $0 = substr($0, 2); i = index($0, q); if (i) $0 = substr($0, 1, i - 1) } else sub(/[[:space:]]*(#.*)?$/, "")
+        print; exit
+      }' "$conf"
+  }
+  service=$(value general service); service=${service:-greetd}
+  local -A asked=(); pam "$service" "greetd's settings name"
+  # Who logs in by itself, and what our own greeter starts after the password.
+  read -r command _ <<<"$(value initial_session command)"
+  why=""; [[ $command != /* ]] || why=$(unrunnable "$command"); [[ -z $why ]] || say login "$command" "the session: $why"
+  command=$(value default_session command)
+  [[ -n $command ]] || { say login /etc/greetd/config.toml "it names no greeter"; return; }
+  read -r command _ <<<"$command"
+  if [[ $command != /* ]]; then
+    for first in /usr/local/bin /usr/bin; do [[ ! -e $(inside "$first/$command") ]] || break; done
+    command=$first/$command
+  fi
+  why=$(unrunnable "$command")
+  if [[ -z $why ]] && grep -qs '/login-session' "$(inside "$command")"; then
+    first=$(unrunnable "${command%/*}/login-session"); [[ -z $first ]] || say login "${command%/*}/login-session" "the session: $first"
+  fi
+  if [[ -z $why ]]; then
+    first=""; IFS= read -r -n 200 first <"$(inside "$command")" 2>/dev/null
+    if [[ $first == '#!'* ]]; then
+      read -r interpreter first <<<"${first:2}"
+      why=$(unrunnable "$interpreter")
+      [[ -n $why || $interpreter != */env || -z $first ]] || why=$(unrunnable "/usr/bin/${first%% *}")
+      # Entropy's greeter is a script that only starts the real one.
+      first=$(sed -nE 's/^[[:space:]]*exec[[:space:]]+(\/[^[:space:]"$]+).*/\1/p' "$(inside "$command")" | head -1)
+      [[ -n $why || -z $first ]] || { why=$(unrunnable "$first"); greeter=$first; }
+    fi
+  fi
+  greeter=${greeter:-$command}
+  [[ -z $why ]] || say login "$command" "the greeter: $why"
+}
+greeter=       # the program login found, for the look at its libraries below
+if [[ ${1:-} == --login ]]; then login "${2:-}"; exit 0; fi
+
+programs=(/usr/bin/{bash,sudo,pacman,python3,Hyprland,quickshell,greetd,agreety,uwsm,foot,Xwayland,NetworkManager,wpa_supplicant}
+  /usr/bin/{pipewire,wireplumber,dbus-broker,btrfs,snapper,mkinitcpio,sbctl,efibootmgr,mount,fzf,gum,brave-origin,claude,nvidia-smi}
+  /usr/lib/systemd/{systemd,systemd-udevd,systemd-logind,systemd-resolved,systemd-executor} /usr/lib/polkit-1/polkitd /usr/lib/bluetooth/bluetoothd /usr/lib/xdg-desktop-portal-hyprland
+  /usr/lib/qt6/plugins/platforms/libqwayland.so
+  /usr/lib/libEGL_nvidia.so.0 /usr/lib/libnvidia-egl-wayland.so.1 /usr/lib/gbm/nvidia-drm_gbm.so)
+login
+[[ -z $greeter || ! -e $greeter ]] || programs+=("$greeter")
+for p in "${programs[@]}"; do
+  [[ -e $p ]] || { say gone "$p" "it is not installed"; continue; }
+  read -rn4 magic <"$p" 2>/dev/null; [[ $magic == $'\x7fELF' ]] || continue
+  # A program must find every library and every function in them; a plugin gets some functions from its host.
+  flag=-r; [[ $p != *.so* ]] || flag=-d
+  bad=$(LC_ALL=C ldd "$flag" "$p" 2>&1 | grep -E 'not found|undefined symbol|error while loading' | head -3 | sed -E 's/^[[:space:]]+//; s/ \(0x[0-9a-f]+\)//' | paste -sd';')
+  [[ -z $bad ]] || say library "$p" "$bad"
+done
+
+# The entropy command, and what does its work when the quick front does not start.
+for p in /usr/bin/entropy /usr/lib/entropy/entropy-py; do
+  if [[ ! -e $p ]]; then say gone "$p" "it is not installed"
+  elif ! out=$(timeout 20 "$p" help 2>&1 >/dev/null); then say entropy "$p" "it does not start: $(tail -1 <<<"$out")"; fi
+done
+
+if command -v quickshell >/dev/null && ! out=$(QT_QPA_PLATFORM=offscreen timeout 20 quickshell --private-check-compat 2>&1); then
+  say shell quickshell "it was built for another version of Qt: $(tail -1 <<<"$out")"
+fi
+
+driver=$(LC_ALL=C pacman -Q nvidia-utils 2>/dev/null | sed -E 's/.* ([0-9]+:)?([^-]+)-.*/\2/')
+for k in /usr/lib/modules/*/vmlinuz; do
+  [[ -e $k ]] || { say kernel /usr/lib/modules "there is no kernel"; break; }
+  k=${k%/vmlinuz}; k=${k##*/}
+  [[ -n $driver ]] || continue
+  magic=$(modinfo -k "$k" -F vermagic nvidia 2>/dev/null | head -1)
+  if [[ -z $magic ]]; then say nvidia "$k" "the kernel has no NVIDIA module"
+  elif [[ ${magic%% *} != "$k" ]]; then say nvidia "$k" "the NVIDIA module is for ${magic%% *}"
+  else
+    version=$(modinfo -k "$k" -F version nvidia 2>/dev/null | head -1)
+    [[ $version == "$driver" ]] || say nvidia "$k" "the module is $version and the driver is $driver"
+  fi
+done
+
+if [[ -n ${1:-} ]] && home=$(getent passwd "$1" | cut -d: -f6) && [[ -e $home/.config/hypr/hyprland.lua || -e $home/.config/hypr/hyprland.conf ]]; then
+  run=$(mktemp -d); chown "$1:" "$run"
+  if ! out=$(timeout 30 setpriv --reuid "$1" --regid "$(id -g "$1")" --init-groups env -i HOME="$home" USER="$1" PATH=/usr/share/entropy/desktop/bin:/usr/bin LANG=C.UTF-8 \
+      ENTROPY_PATH=/usr/share/entropy/desktop XDG_RUNTIME_DIR="$run" Hyprland --verify-config 2>&1); then
+    say desktop "Hyprland settings" "$(grep -iE 'error|line' <<<"$out" | head -3 | paste -sd';')"
+  fi
+  rm -rf "$run"
+fi
+exit 0

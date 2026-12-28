@@ -1,0 +1,8 @@
+#!/usr/bin/entropy-panels
+# entropy:summary=Arrange monitors by placing each at a position in the layout
+# entropy:args=NAME=XxY [NAME=XxY...] | --resized NAME OLD_MODE OLD_SCALE NEW_MODE NEW_SCALE
+# entropy:examples=entropy hyprland monitor layout eDP-1=0x0 DP-1=1280x0 | entropy hyprland monitor layout --resized DP-1 6016x3384 2 5120x2880 2
+# entropy:hidden=true
+
+# Entropy's own program does this (docs/panels.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-panels "$0" "$@"

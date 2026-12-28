@@ -1,0 +1,7 @@
+#!/usr/bin/entropy-usage
+# entropy:summary=Print the Qwen Code usage record as JSON
+# entropy:args=[--force] [--limits-only]
+# entropy:hidden=true
+
+# Entropy's own program does this (docs/usage.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-usage "$0" "$@"

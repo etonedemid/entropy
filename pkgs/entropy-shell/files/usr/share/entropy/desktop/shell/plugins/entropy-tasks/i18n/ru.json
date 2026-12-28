@@ -1,0 +1,12 @@
+{
+  "menu.newWindow": "Новое окно",
+  "menu.open": "Открыть",
+  "menu.pin": "Закрепить на панели",
+  "menu.unpin": "Открепить от панели",
+  "menu.close": "Закрыть окно",
+  "menu.closeAll": "Закрыть все окна",
+  "menu.windowMenu": "Окно",
+  "menu.more": "и ещё %1",
+  "workspace.scratchpad": "черновик",
+  "workspace.minimized": "свёрнуто"
+}

@@ -1,0 +1,10 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = entropy-desktop
+
+[Action]
+Description = Keeping the desktop that runs until the restart...
+When = PostTransaction
+Exec = /usr/bin/bash -c '. /usr/lib/entropy/change-over; change_over finish || echo "entropy: some settings in /etc still have their names from before"'

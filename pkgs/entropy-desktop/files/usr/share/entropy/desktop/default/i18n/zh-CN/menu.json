@@ -1,0 +1,167 @@
+{
+  "root": {
+    "label": "前往"
+  },
+  "look": {
+    "label": "外观"
+  },
+  "look.theme": {
+    "label": "主题"
+  },
+  "look.wallpaper": {
+    "label": "背景"
+  },
+  "look.font": {
+    "label": "字体"
+  },
+  "look.icons": {
+    "label": "图标"
+  },
+  "look.bar.clock": {
+    "label": "时钟"
+  },
+  "look.bar.clock.sunday-24h": {
+    "label": "星期日 14:30"
+  },
+  "look.bar.clock.sunday-12h": {
+    "label": "星期日 2:30 PM"
+  },
+  "look.bar.clock.sunday-seconds-24h": {
+    "label": "星期日 14:30:05"
+  },
+  "look.bar.clock.sunday-seconds-12h": {
+    "label": "星期日 2:30:05 PM"
+  },
+  "look.bar.clock.time-24h": {
+    "label": "14:30"
+  },
+  "look.bar.clock.time-12h": {
+    "label": "2:30 PM"
+  },
+  "look.bar.clock.date-24h": {
+    "label": "周日 5月3日 14:30"
+  },
+  "look.bar.clock.date-12h": {
+    "label": "周日 5月3日 2:30 PM"
+  },
+  "look.bar.clock.week": {
+    "label": "5月3日 W18 2026"
+  },
+  "look.bar.clock.iso": {
+    "label": "2026-05-03 14:30"
+  },
+  "look.bar.clock.stacked-24h": {
+    "label": "14 — 30"
+  },
+  "look.bar.clock.stacked-12h": {
+    "label": "2 — 30 PM"
+  },
+  "look.bar.clock.stacked-date": {
+    "label": "5月03日 W18 '26"
+  },
+  "look.bar.clock.stacked-time": {
+    "label": "14 30"
+  },
+  "look.windows": {
+    "label": "窗口"
+  },
+  "look.windows.opaque": {
+    "label": "不透明窗口"
+  },
+  "look.windows.transparent": {
+    "label": "透明窗口"
+  },
+  "look.windows.glassy": {
+    "label": "玻璃窗口"
+  },
+  "look.workspaces.windows": {
+    "label": "浮动"
+  },
+  "look.workspaces.tiles": {
+    "label": "平铺"
+  },
+  "look.workspaces.columns": {
+    "label": "滚动"
+  },
+  "programs.browsers": {
+    "label": "浏览器"
+  },
+  "programs.editors": {
+    "label": "编辑器"
+  },
+  "programs.terminals": {
+    "label": "终端"
+  },
+  "programs.games": {
+    "label": "游戏"
+  },
+  "programs.services": {
+    "label": "服务"
+  },
+  "programs.fonts": {
+    "label": "字体"
+  },
+  "settings.network": {
+    "label": "网络"
+  },
+  "settings.network.name": {
+    "label": "主机名"
+  },
+  "settings.input-methods": {
+    "label": "输入法"
+  },
+  "settings.language": {
+    "label": "语言"
+  },
+  "settings.region.timezone": {
+    "label": "时区"
+  },
+  "settings.region.formats": {
+    "label": "格式"
+  },
+  "settings.plugins": {
+    "label": "插件"
+  },
+  "settings.security": {
+    "label": "安全"
+  },
+  "settings.git": {
+    "label": "Git"
+  },
+  "capture.screenshot": {
+    "label": "截图"
+  },
+  "capture.record.silent": {
+    "label": "无音频"
+  },
+  "capture.record.microphone": {
+    "label": "含桌面 + 麦克风音频"
+  },
+  "capture.record.camera": {
+    "label": "含桌面 + 麦克风音频 + 摄像头"
+  },
+  "tools.emoji": {
+    "label": "表情"
+  },
+  "tools.send.clipboard": {
+    "label": "剪贴板"
+  },
+  "tools.send.file": {
+    "label": "文件"
+  },
+  "help.keys": {
+    "label": "快捷键"
+  },
+  "help.about": {
+    "label": "关于"
+  },
+  "leave.lock": {
+    "label": "锁定"
+  },
+  "leave.hibernate": {
+    "label": "休眠"
+  },
+  "leave.screensaver": {
+    "label": "屏保"
+  }
+}

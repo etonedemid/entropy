@@ -1,0 +1,9 @@
+title = "Emulation"
+about = "consoles from the NES to the Switch"
+packages = ["retroarch", "retroarch-assets-ozone", "libretro-core-info", "libretro-overlays", "libretro-mesen",
+  "libretro-snes9x", "libretro-mgba", "libretro-gambatte", "libretro-genesis-plus-gx", "libretro-mupen64plus-next", "libretro-beetle-psx-hw",
+  "libretro-melonds", "libretro-flycast", "dolphin-emu", "ppsspp", "mgba-qt", "ryujinx", "scummvm"]
+aur = ["retroarch-joypad-autoconfig-git", "pcsx2-latest-bin", "rpcs3-bin", "cemu-bin", "azahar"]
+services = []
+notes = """
+Games and system files are yours to bring. RetroArch looks for system files in ~/.config/retroarch/system."""

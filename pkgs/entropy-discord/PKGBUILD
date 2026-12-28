@@ -1,0 +1,20 @@
+# Author: etonedemid
+# Discord Phoenix in the Entropy look: a Sunbird theme and a small library Sunbird starts with the client. Holds nothing of
+# Discord's or Sunbird's; without discord-phoenix-sunbird installed it does nothing.
+pkgname=entropy-discord
+pkgver=1.0
+pkgrel=6
+pkgdesc="Entropy look for Discord Phoenix"
+arch=(x86_64)
+license=(MIT)
+depends=(entropy-type freetype2 jq)
+optdepends=('discord-phoenix-sunbird: the client this dresses')
+options=(!debug)
+build() {
+  # As in entropy-core: for any computer with this kind of processor, and hardened.
+  CFLAGS_EXTRA="${CFLAGS//-march=native/-march=x86-64-v3} -O2 -fhardened -Wno-hardened" "$startdir/src/build.sh" "$srcdir/out"
+}
+package() {
+  cp -a --no-preserve=ownership "$startdir/files/." "$pkgdir/"
+  cp -a --no-preserve=ownership "$srcdir/out/." "$pkgdir/"
+}

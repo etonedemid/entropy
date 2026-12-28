@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=Qwen Code
+Comment=Start Qwen Code in a terminal
+Exec=entropy-agent --agent qwen --app-id=org.entropy.qwen
+Icon=entropy-agent-qwen
+X-Entropy-Titlebar-Icon=entropy-agent-qwen-logo
+StartupWMClass=org.entropy.qwen
+Terminal=false
+Type=Application
+Categories=Development;
+X-Entropy-Dock-Click=new

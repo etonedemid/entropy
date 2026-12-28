@@ -1,0 +1,12 @@
+# Only for what  ./forge here --offer  put into this computer's own source: else it does nothing.
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = entropy-*
+
+[Action]
+Description = Keeping the Entropy packages that are installed now...
+When = PreTransaction
+Exec = /usr/lib/entropy/kept before
+NeedsTargets

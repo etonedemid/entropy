@@ -1,0 +1,10 @@
+#!/bin/bash
+
+# entropy:summary=Keep legacy Plymouth theme hooks working without changing the splash
+# entropy:args=[background foreground logo.png]
+# entropy:hidden=true
+
+printf '%s\n' \
+  'entropy plymouth set is deprecated and does nothing. Remove it from your theme-set hook.' \
+  'Theme switches now apply splash colors from colors.toml (splash_background and splash_foreground override the defaults). The old logo PNG is ignored.' >&2
+exit 0

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Version=1.0
+Name=DeepSeek Harness
+Comment=Start DeepSeek Harness in a terminal
+Exec=entropy-agent --agent dsh --app-id=org.entropy.dsh
+Icon=entropy-agent-dsh
+X-Entropy-Titlebar-Icon=entropy-agent-dsh-logo
+StartupWMClass=org.entropy.dsh
+Terminal=false
+Type=Application
+Categories=Development;
+X-Entropy-Dock-Click=new

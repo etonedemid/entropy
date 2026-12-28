@@ -1,0 +1,6 @@
+#!/bin/bash
+# entropy:summary=Launch the clipboard manager
+# entropy:group=menu
+# entropy:examples=entropy menu clipboard
+
+entropy-shell shell toggle entropy.clipboard

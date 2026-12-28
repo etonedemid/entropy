@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# forge builds Entropy. Run it as yourself; it asks sudo only for the steps that need root,
+# and those run inside build/ with private mounts. Only `here` installs something on this computer.
+#
+#   ./forge tools      make the tools' root folder (once)
+#   ./forge pkgs       build Entropy's own packages into build/repo
+#   ./forge art        make every picture again: logo, theme, wallpapers, icons, pointer, galaxy (art/build)
+#   ./forge here       build what changed and install it on this computer; --back puts the earlier packages back,
+#                      --offer leaves the installing to the updater
+#   ./forge publish    sign what changed and put it where every computer with Entropy gets its updates (ARCHITECTURE.md)
+#   ./forge root       install the whole system into build/root
+#   ./forge iso        pack it into build/out/entropyos-<version>-x86_64.iso
+#   ./forge all        tools, pkgs, root and iso, in order
+#   ./forge vm         prepare the kernel for test machines
+#   ./forge shell      open a shell in the tools' root folder
+#   ./forge clean      drop build/root (add 'all' to drop the tools too)
+source "$(dirname "$(readlink -f "$0")")/lib/common.sh"
+[[ $EUID -ne 0 ]] || die "run forge as yourself, not as root"
+
+for stage in "$HERE"/lib/stage-*.sh "$HERE/lib/here.sh"; do source "$stage"; done
+
+usage() { sed -n '2,/^source/{/^source/d;s/^# \{0,1\}//;p}' "$HERE/forge"; }
+cmd=${1:-help}; shift || true
+case $cmd in tools|pkgs|art|root|iso|all|vm|shell|clean) keep_sudo ;; esac
+case $cmd in
+  tools|pkgs|root|iso|vm|publish) "stage_$cmd" "$@" ;;
+  art)   "$HERE/art/build" "$@" ;;
+  here)  stage_here "$@" ;;
+  all)   stage_tools; stage_pkgs; stage_root "$@"; stage_iso ;;
+  shell) in_root "$BUILDER" --bind "$HERE:/src" --bind "$CACHE:/var/cache/pacman/pkg" -- /bin/bash -l ;;
+  clean) drop_root "$ROOTFS"; [[ ${1:-} != all ]] || drop_root "$BUILDER" ;;
+  *)     usage ;;
+esac

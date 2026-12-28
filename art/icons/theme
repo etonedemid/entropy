@@ -1,0 +1,191 @@
+#!/usr/bin/env python3
+"""Makes the icon theme "Entropy" out of the drawings in this folder.        PKGS=FOLDER: into another copy of pkgs/
+
+theme16.txt theme24.txt theme32.txt   the theme's drawings, by size       emblems8.txt emblems16.txt   corner signs
+icons24.txt icons16.txt               programs                            names.txt apps.txt           who answers to what
+
+One drawing serves several sizes, always at a whole number of pixels: 16 (also 80, 112 ...), 24 (also 48), 32 (also 64, 96,
+128 ...), and 22 is the 24 one without its outer rim. The files are SVG, so a program can give them its own color: KDE through
+class="ColorScheme-Text", GTK through the "-symbolic" copies.
+"""
+import collections, fnmatch, functools, json, math, os, re, shutil, sys
+from pixels import Sheet, path, table
+
+here = os.path.dirname(os.path.realpath(__file__))
+sys.path.insert(0, os.path.dirname(here))
+import galaxy
+
+pkgs = os.environ.get("PKGS", os.path.join(here, "../../pkgs"))
+out = os.path.join(pkgs, "entropy-look/files/usr/share/icons/Entropy")
+others = next(p for p in ("/orig/usr/share/icons", os.path.join(here, "../../build/base/usr/share/icons")) if os.path.isdir(p))
+INK, BOX = "#ff6a60", "#040202"                                 # Hud.text and Hud.box
+f = lambda *names: [os.path.join(here, n) for n in names]
+
+theme = {16: Sheet(16, *f("theme16.txt")), 24: Sheet(24, *f("icons24.txt", "theme24.txt")), 32: Sheet(32, *f("theme32.txt"))}
+programs = {16: Sheet(16, *f("theme16.txt", "icons16.txt")), 24: Sheet(24, *f("icons24.txt"))}
+emblems = {8: Sheet(8, *f("emblems8.txt")), 16: Sheet(16, *f("theme16.txt", "emblems16.txt"))}
+PROGRAMS16 = set(Sheet(16, *f("icons16.txt")).names)
+whirl = lambda n, turn=0.0: {(x, y) for y, row in enumerate(galaxy.small(n, turn)) for x, v in enumerate(row) if v > 2}
+GALAXY = {n: whirl(n) for n in (16, 24, 32)}
+
+
+def cut_down(on):
+    """A 24 pixel program icon on 16: a pixel is ink where the drawing, without its rim, covers most of it."""
+    def covered(x, y):
+        at = [(i + .5) / 12 * 22 / 16 for i in range(12)]
+        return sum((int(1 + x * 22 / 16 + a), int(1 + y * 22 / 16 + b)) in on for a in at for b in at) >= .62 * 144
+    return {(x, y) for y in range(16) for x in range(16) if covered(x, y)}
+
+
+@functools.cache
+def views(kind, name):
+    """size -> (pixels, "x y w h" of what is shown)."""
+    if name == "start-here": a, b, c = GALAXY[16], GALAXY[24], GALAXY[32]
+    elif kind == "apps": b, c = programs[24][name], None; a = programs[16][name] if name in PROGRAMS16 else cut_down(b)
+    else: a, b = theme[16][name], theme[24][name]; c = theme[32][name] if name in theme[32].text else None
+    return {16: (a, "0 0 16 16"), 22: (b, "1 1 22 22"), 24: (b, "0 0 24 24"), 32: (c, "0 0 32 32") if c else (b, "-4 -4 32 32")}
+
+
+def svg(on, view, plate=0):
+    """Programs of KDE replace the style with one of their own colors."""
+    size, high = view.split()[2:]; back = f'<path d="M0 0h{plate}v{plate}h-{plate}z" fill="{BOX}"/>' if plate else ""
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{high}" viewBox="{view}"><style type="text/css" id="current-color-scheme">'
+            f'.ColorScheme-Text{{color:{INK}}}</style>{back}<path class="ColorScheme-Text" fill="currentColor" d="{path(on)}"/></svg>\n')
+
+
+def symbolic(on, size):
+    """GTK recolors these whatever they say; KDE only what carries its class, and showed them dark gray."""
+    return svg(on, f"0 0 {size} {size}")
+
+
+# ---- who answers to what
+known = collections.defaultdict(set)                            # name -> the contexts other themes have it in
+for t in ("breeze-dark", "breeze", "Adwaita", "AdwaitaLegacy", "HighContrast", "hicolor"):
+    for folder, _, files in os.walk(os.path.join(others, t)):
+        where = set(folder.split("/")) & {"mimetypes", "places", "apps"}
+        for n in files:
+            if n.endswith((".svg", ".png")): known[re.sub(r"(-symbolic)?(-rtl)?(\.symbolic)?\.(svg|png)$", "", n)] |= where or {"other"}
+
+wants, patterns = {}, []                                        # name -> (context, drawing)
+for section, drawing, names in table(f("names.txt")[0]):
+    if drawing not in theme[16].text or drawing not in theme[24].text: sys.exit(f"names.txt: no drawing called {drawing}")
+    wants.setdefault(drawing, (section, drawing))
+    for n in names:
+        if "*" in n: patterns.append((section, drawing, n))
+        elif wants.setdefault(n, (section, drawing)) != (section, drawing) and n not in theme[16].names: sys.exit(f"names.txt: {n} is both {wants[n][1]} and {drawing}")
+own = set(wants)
+unnamed = set(theme[16].names) - own
+for d in unnamed: wants[d] = "actions", d
+
+for name, drawing in json.load(open(os.path.join(pkgs, "entropy-shell/files/usr/share/entropy/icons/apps.json")))["apps"].items():
+    if not re.search(r"[ '&*?]", name): wants.setdefault(name, ("apps", drawing))
+for _, drawing, names in table(f("apps.txt")[0]):
+    if drawing == "*": continue
+    if drawing not in programs[24].names: sys.exit(f"apps.txt: no drawing called {drawing}")
+    for n in names:
+        if "*" in n: patterns.append(("apps", drawing, n)); continue
+        for m in [n] + ([f"org.kde.{n}"] if f"org.kde.{n}" in known else []):
+            if m not in own: wants[m] = "apps", drawing
+for n in ("start-here", "start-here-kde", "start-here-kde-plasma", "distributor-logo", "distributor-logo-entropy", "distributor-logo-arch", "entropy", "entropy", "archlinux-logo"):
+    wants[n] = "places", "start-here"
+
+for name, places in known.items():
+    if name in wants or re.search(r"[*?]", name): continue
+    for section, drawing, pattern in patterns:
+        fits = section in places if places & {"mimetypes", "places"} and "other" not in places else section not in ("mimetypes", "places") or "other" in places
+        if fits and fnmatch.fnmatchcase(name, pattern): wants[name] = section, drawing; break
+
+# KDE shortens the name of a file type at its dashes until something fits, and asks for the type's general icon only when all
+# that failed. So a type gets a name of its own where the short way leads to another drawing.
+def shortened(name):
+    while name not in wants and "-" in name: name = re.sub("-x$", "", name.rpartition("-")[0])
+    return wants.get(name) or wants.get(name + "-x-generic")
+
+
+mime = os.path.join(others, "../mime")
+general = dict(line.strip().split(":") for line in open(os.path.join(mime, "generic-icons")))
+for kind in sorted(open(os.path.join(mime, "types")).read().split(), key=len):
+    name = kind.replace("/", "-")
+    if name in wants or re.search(r"[*?]", name): continue
+    fits = [p for p in patterns if p[0] == "mimetypes" and p[2] not in ("text-*", "application-*") and fnmatch.fnmatchcase(name, p[2])]
+    drawing = fits[0][1] if fits else wants.get(general.get(kind, kind.split("/")[0] + "-x-generic"), ("", "unknown"))[1]
+    if (shortened(name) or ("", ""))[1] != drawing: wants[name] = "mimetypes", drawing
+
+# ---- the files
+LARGE = {48: 24, 64: 32, 72: 24, 80: 16, 96: 32, 112: 16, 128: 32, 144: 24, 160: 32, 176: 16, 192: 32, 208: 16, 224: 32, 240: 24, 256: 32}
+SEEN_LARGE = ("apps", "devices", "mimetypes", "places")
+os.makedirs(out, exist_ok=True)
+for old in os.listdir(out):                                     # the pointer lives in the same folder: art/cursor
+    if old in ("cursors", "hyprcursors", "manifest.hl"): continue
+    old = os.path.join(out, old); os.unlink(old) if os.path.islink(old) or os.path.isfile(old) else shutil.rmtree(old)
+made, count = {}, 0
+
+
+def put(folder, name, drawing, text):
+    """The first name of a drawing in a folder gets the file, the others are links to it."""
+    global count
+    d = os.path.join(out, folder); os.makedirs(d, exist_ok=True); count += 1
+    first = made.setdefault((folder, drawing), name); file = os.path.join(d, name + ".svg")
+    if first == name: open(file, "w").write(text())
+    else: os.symlink(first + ".svg", file)
+
+
+EMBLEMS = {"emblem-symbolic-link": "", "emblem-readonly": "emblem-locked emblem-encrypted-locked", "emblem-unlocked": "emblem-encrypted-unlocked",
+           "emblem-important": "emblem-warning vcs-conflicting emblem-urgent emblem-unreadable", "emblem-favorite": "", "emblem-shared": "",
+           "emblem-ok": "emblem-default emblem-checked emblem-success vcs-normal checkmark", "emblem-error": "emblem-unavailable", "emblem-pause": "",
+           "emblem-synchronizing": "", "emblem-added": "emblem-new vcs-added", "emblem-remove": "vcs-removed", "emblem-question": "vcs-unversioned",
+           "emblem-information": "", "emblem-mounted": "", "emblem-unmounted": "", "vcs-locally-modified": "vcs-locally-modified-unstaged",
+           "vcs-update-required": "", "emblem-ignored": "vcs-ignored"}
+signs = {n: d for d, more in EMBLEMS.items() for n in [d] + more.split()}
+for name, (section, drawing) in sorted(wants.items(), key=lambda w: (w[0] != w[1][1], w[0])):
+    v = views(section, drawing)
+    if name not in signs:
+        for size, (on, view) in v.items(): put(f"{size}/{section}", name, drawing, lambda: svg(on, view))
+    if name.endswith("-symbolic") or section == "apps": continue
+    put(f"symbolic/{section}", name + "-symbolic", drawing, lambda: symbolic(v[16][0], 16))
+    if section != "mimetypes": put(f"symbolic-24/{section}", name + "-symbolic", drawing, lambda: symbolic(v[24][0], 24))
+for name, drawing in sorted(signs.items(), key=lambda w: (w[0] != w[1], w[0])):
+    a, b = emblems[8][drawing], emblems[16][drawing]
+    for size, (on, view, plate) in {8: (a, "0 0 8 8", 8), 16: (b, "0 0 16 16", 16), 22: (b, "-3 -3 22 22", 16), 24: (a, "0 0 8 8", 8), 32: (b, "0 0 16 16", 16)}.items():
+        put(f"{size}/emblems", name, drawing, lambda: svg(on, view, plate))
+
+# Busy: the galaxy turns. KDE plays the frames of a strip, GTK turns the one picture itself.
+put("symbolic/status", "process-working-symbolic", "process-working-symbolic", lambda: symbolic(GALAXY[16], 16))
+for n in (16, 22):
+    strip = {(x, y + n * i) for i in range(16) for x, y in whirl(n, math.pi * i / 16)}
+    put(f"{n}/animations", "process-working", "process-working", lambda: svg(strip, f"0 0 {n} {16 * n}"))
+
+for large, small in LARGE.items(): os.symlink(str(small), os.path.join(out, str(large)))
+KDE = {"actions": "Actions", "animations": "Animations", "apps": "Applications", "categories": "Categories", "devices": "Devices", "emblems": "Emblems", "mimetypes": "MimeTypes", "places": "Places", "status": "Status"}
+folders = [(f"{size}/{c}", size, c, "Fixed") for size in sorted([8, 16, 22, 24, 32, *LARGE]) for c in KDE
+           if os.path.isdir(os.path.join(out, str(size), c)) and (size <= 64 or c in SEEN_LARGE)]
+folders += [(f"symbolic-24/{c}", 24, c, "Fixed") for c in KDE if os.path.isdir(f"{out}/symbolic-24/{c}")]
+folders += [(f"symbolic/{c}", 16, c, "Scalable") for c in KDE if os.path.isdir(f"{out}/symbolic/{c}")]
+index = f"""[Icon Theme]
+Name=Entropy
+Comment=One color on whole pixels
+Inherits=breeze-dark,Adwaita,hicolor
+Example=folder
+FollowsColorScheme=true
+DisplayDepth=32
+LinkOverlay=emblem-symbolic-link
+LockOverlay=emblem-readonly
+DesktopDefault=48
+DesktopSizes=16,22,32,48,64,128,256
+ToolbarDefault=22
+ToolbarSizes=16,22,32,48
+MainToolbarDefault=22
+MainToolbarSizes=16,22,32,48
+SmallDefault=16
+SmallSizes=16,22,32,48
+PanelDefault=48
+PanelSizes=16,22,32,48,64
+DialogDefault=32
+DialogSizes=16,22,32,48,64,128
+Directories={",".join(d[0] for d in folders)}
+"""
+for d, size, c, kind in folders:
+    index += f"\n[{d}]\nSize={size}\nContext={KDE[c]}\nType={kind}\n" + ("MinSize=8\nMaxSize=512\n" if kind == "Scalable" else "")
+open(os.path.join(out, "index.theme"), "w").write(index)
+print(f"{len(made)} files, {count - len(made)} links, {len(wants)} names, {len(folders)} folders")
+if unnamed: print("drawings without a line in names.txt:", *sorted(unnamed))

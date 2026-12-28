@@ -1,0 +1,8 @@
+title = "Unity"
+about = "the Unity editor, a C# toolchain and an editor that understands both"
+packages = ["dotnet-sdk", "mono", "mono-msbuild", "git-lfs", "ffmpeg", "blender"]
+aur = ["unityhub", "visual-studio-code-bin"]
+services = []
+notes = """
+Unity Hub downloads the editor versions into ~/Unity. In the editor, choose Visual Studio Code under
+Preferences, External Tools. Install its Unity extension once: code --install-extension visualstudiotoolsforunity.vstuc"""

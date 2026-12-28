@@ -1,0 +1,252 @@
+#!/bin/bash
+# Entropy's start-up images. Each is one signed file that the computer's firmware starts by itself, so there is
+# no boot menu and nothing to wait for before the kernel.
+#
+#   entropy-uki build [--check]             make, sign and place the images (--check: make them, change nothing)
+#   entropy-uki register [--next|--first]   add them to the firmware's list; start once, or always, from them
+#   entropy-uki unregister                  take them off the list and off the EFI partition
+#   entropy-uki status [--json]             what is there, and whether it would start
+#   entropy-uki monitor                     have the console start in the mode the desktop gave the monitor; also put back
+#                                           what the firmware forgot
+#
+# entropyos.efi         the system
+# entropyos-lts.efi     the same with the long-term kernel, for when a new kernel does not get along with something
+# entropyos-rewind.efi  picks an earlier checkpoint and starts it with its own kernel
+#
+# The kernel line is /etc/entropy/cmdline (this disk) and every *.conf in /usr/lib/entropy/boot/cmdline.d and
+# /etc/entropy/cmdline.d, where a file in /etc replaces one of the same name.
+set -euo pipefail
+shopt -s nullglob
+lib=/usr/lib/entropy/boot keep=/var/lib/entropy/boot
+esp=${ENTROPY_ESP:-/efi}; dir=$esp/EFI/entropyos
+efi() { command "${ENTROPY_EFIBOOTMGR:-efibootmgr}" "$@"; }
+declare -A label=([entropyos]="Entropy" [entropyos-lts]="Entropy (long-term kernel)" [entropyos-rewind]="Entropy Rewind")
+images=(entropyos entropyos-lts entropyos-rewind)
+if [[ -t 1 && -z ${NO_COLOR:-} ]]; then red=$'\e[38;2;224;20;20m' hot=$'\e[38;2;255;72;72m' dim=$'\e[38;2;142;108;110m' off=$'\e[0m'; else red='' hot='' dim='' off=''; fi
+say() { printf '%s%s%s %s\n' "$red" "■" "$off" "$*"; }
+warn() { printf '%s%s %s%s\n' "$hot" "■" "$*" "$off" >&2; }
+die() { warn "$*"; exit 1; }
+root_only() { (( EUID == 0 )) || die "Run this with sudo."; }
+
+on_esp() { [[ $(findmnt -nro FSTYPE --target "$esp" 2>/dev/null | tail -1) == vfat ]]; }
+open_esp() { ls "$esp" >/dev/null 2>&1 || true; on_esp || mount "$esp" 2>/dev/null || true; on_esp; }     # the first look wakes an automount
+
+kernels() { # prints "main KVER" and "lts KVER", the newest of each
+  local f base kver; declare -A best=()
+  for f in /usr/lib/modules/*/pkgbase; do
+    [[ -f ${f%/pkgbase}/vmlinuz ]] || continue
+    base=$(<"$f") kver=${f%/pkgbase}; kver=${kver##*/}
+    [[ $base == *-lts ]] && base=lts || base=main
+    [[ -z ${best[$base]:-} || $(printf '%s\n%s\n' "${best[$base]}" "$kver" | sort -V | tail -1) == "$kver" ]] && best[$base]=$kver
+  done
+  [[ -n ${best[main]:-} ]] || best[main]=${best[lts]:-}
+  [[ -n ${best[main]} ]] || return 1
+  echo "main ${best[main]}"; [[ -z ${best[lts]:-} ]] || echo "lts ${best[lts]}"
+}
+cmdline() { # [KIND]: the rewind image keeps to the monitor's own mode, which always shows
+  local f n; [[ -s /etc/entropy/cmdline ]] || return 1
+  { grep -hv '^\s*#' /etc/entropy/cmdline
+    [[ ${1:-} == rewind || ! -f $keep/monitor ]] || cat "$keep/monitor"
+    for n in $(for f in $lib/cmdline.d/*.conf /etc/entropy/cmdline.d/*.conf; do echo "${f##*/}"; done | sort -u); do
+      f=/etc/entropy/cmdline.d/$n; [[ -e $f ]] || f=$lib/cmdline.d/$n; grep -hv '^\s*#' "$f" || true
+    done; } | tr '\n' ' ' | sed 's/  */ /g; s/ $//'
+}
+# /proc/self/fd/1, never /dev/stdout: when objcopy cannot read an image it removes its output, and as root that took /dev/stdout away.
+field() { objcopy -O binary --only-section="$1" "$2" /proc/self/fd/1 2>/dev/null | tr -d '\0' | tr -s ' \n' ' ' | sed 's/^ //; s/ $//'; }
+signed() { [[ $(sbctl verify "$1" 2>/dev/null) == *"is signed"* ]]; }
+ours() { # an image with Entropy's name, or one from before it had that: it starts this very system
+  local mine theirs word; mine=" $(cmdline) " theirs=" $(field .cmdline "$1") "
+  [[ " $(field .osrel "$1") " != *" ID=entropyos "* ]] || return 0
+  [[ $mine == *" root="* && $theirs == *" root="* ]] || return 1
+  for word in $mine $theirs; do [[ $word != root=* && $word != rootflags=* ]] || [[ $mine == *" $word "* && $theirs == *" $word "* ]] || return 1; done
+}
+secure_boot() { local f=(/sys/firmware/efi/efivars/SecureBoot-*); (( ${#f[@]} )) && [[ $(od -An -tu1 -j4 -N1 "${f[0]}" | tr -d ' ') == 1 ]]; }
+
+# Entropy's own first stage does for btrfs, named by its UUID, on disks whose drivers it carries. Anything else, encryption and
+# suspend to disk included, takes the usual one.
+quick() {
+  [[ -z ${ENTROPY_NOT_QUICK:-} ]] || return 1
+  local line uuid dev path module f own=(/etc/entropy/mkinitcpio.d/*.conf)
+  (( ${#own[@]} == 0 )) && [[ -x $lib/entropy-first ]] || return 1
+  line=" $(cmdline) "; [[ $line =~ \ (rd\.luks|luks|cryptdevice|resume|rd\.lvm|rd\.md)[.=] ]] && return 1
+  [[ $line =~ \ root=UUID=([0-9A-Fa-f-]{36})\  ]] || return 1
+  uuid=${BASH_REMATCH[1],,}
+  local parts=(/sys/fs/btrfs/"$uuid"/devices/*); (( ${#parts[@]} )) || { dev=$(blkid -U "$uuid" 2>/dev/null) || return 1; parts=("/sys/class/block/${dev##*/}"); }
+  [[ $(blkid -o value -s TYPE "/dev/$(basename "$(readlink -f "${parts[0]}")")" 2>/dev/null) == btrfs ]] || return 1
+  for f in "${parts[@]}"; do
+    path=$(readlink -f "$f"); [[ $path != */virtual/* ]] || return 1       # a mapped, encrypted or loop disk
+    while [[ $path == /sys/devices/*/* ]]; do
+      if [[ -e $path/driver/module ]]; then
+        module=$(basename "$(readlink -f "$path/driver/module")")
+        case $module in nvme | nvme_core | vmd | uas | usb_storage) ;; *) [[ ! -e /sys/module/$module/initstate ]] || return 1 ;; esac      # only what is loaded has a state; the rest is the kernel's own
+      fi
+      path=${path%/*}
+    done
+  done
+}
+make_one() { # NAME KVER KIND: leaves $work/NAME.efi and $work/NAME.initrd
+  local name=$1 kver=$2 kind=$3 first='lib/systemd/systemd$' os=/etc/os-release
+  [[ -s $os ]] || os=/usr/lib/os-release
+  if [[ $kind == main ]] && quick; then kind=quick first='first/modules$'; fi
+  printf '%s' "$(cmdline "$kind")" >"$work/$name.cmdline"
+  ENTROPY_IMAGE=$kind mkinitcpio -c $lib/mkinitcpio.conf -k "$kver" --kernelimage "/usr/lib/modules/$kver/vmlinuz" \
+    --cmdline "$work/$name.cmdline" --osrelease "$os" --no-ukify -g "$work/$name.initrd" -U "$work/$name.efi" >"$work/$name.log" 2>&1 || true
+  # mkinitcpio also ends with an error for a missing optional module; what counts is a whole image.
+  if [[ ! -s $work/$name.efi || $(field .uname "$work/$name.efi") != "$kver" || $(field .cmdline "$work/$name.efi") != "$(<"$work/$name.cmdline")" ]] ||
+    ! lsinitcpio "$work/$name.initrd" 2>/dev/null | grep "$first" >/dev/null; then
+    [[ $kind != quick ]] || { ENTROPY_NOT_QUICK=1 make_one "$name" "$kver" main; return; }
+    echo "$name failed:" >&2; grep -iE 'error|warn' "$work/$name.log" | head -12 >&2; return 1
+  fi
+}
+
+build() {
+  local check="" kind kver name bad=0 made=() pids=() need free f
+  [[ ${1:-} == --check ]] && check=1
+  root_only
+  if ! cmdline >/dev/null; then
+    [[ -n $check || ${1:-} == --hook ]] && { say "No disk is set in /etc/entropy/cmdline yet, so no start-up image is made."; return 0; }
+    die "/etc/entropy/cmdline is missing: it names the disk to start from, for example  root=UUID=... rootflags=subvol=/@entropyos"
+  fi
+  mkdir -p /run/lock; exec 9>/run/lock/entropy-uki.lock; flock 9     # one at a time: an upgrade and the monitor's turn can meet
+  work=$(mktemp -d /var/tmp/entropy-uki.XXXXXX); trap 'rm -rf "${work:?}"' EXIT
+  declare -A ver=()
+  while read -r kind kver; do ver[$kind]=$kver; done < <(kernels) || true
+  [[ -n ${ver[main]:-} ]] || die "There is no kernel in /usr/lib/modules."
+  # A container or a rehearsal has no EFI partition: making the images there is still a good test of them.
+  if [[ -z $check ]] && ! open_esp; then
+    [[ ${1:-} == --hook ]] || die "$esp is not an EFI partition. Mount it there first."
+    check=1
+  fi
+  make_one entropyos "${ver[main]}" main & pids+=($!); made+=(entropyos)
+  [[ -z ${ver[lts]:-} ]] || { make_one entropyos-lts "${ver[lts]}" lts & pids+=($!); made+=(entropyos-lts); }
+  make_one entropyos-rewind "${ver[main]}" rewind & pids+=($!); made+=(entropyos-rewind)
+  for f in "${!pids[@]}"; do wait "${pids[f]}" || { bad=1; [[ ${made[f]} != entropyos ]] || die "The start-up image could not be made. What was there before is untouched."; made[f]=""; }; done
+  if [[ -f /var/lib/sbctl/keys/db/db.key ]]; then
+    for name in "${made[@]}"; do [[ -z $name ]] || sbctl sign "$work/$name.efi" >/dev/null || die "Signing $name failed. What was there before is untouched."; done
+  elif secure_boot; then warn "Secure Boot is on and there are no keys in /var/lib/sbctl: the firmware will refuse these images."; bad=1; fi
+  if [[ -n $check ]]; then for name in "${made[@]}"; do [[ -z $name ]] || say "$name  ${dim}$(field .uname "$work/$name.efi"), $(( $(stat -c %s "$work/$name.efi") / 1048576 )) MiB, not placed${off}"; done; return $bad; fi
+
+  # The kernel's own start-up image stays in the system, so that every checkpoint can start by itself later.
+  mkdir -p "$keep"; install -m600 "$work/entropyos.initrd" "$keep/${ver[main]}.initrd.new"; mv -f "$keep/${ver[main]}.initrd.new" "$keep/${ver[main]}.initrd"
+  for f in "$keep"/*.initrd; do [[ ${f##*/} == "${ver[main]}.initrd" ]] || rm -f "${f:?}"; done
+
+  mkdir -p "$dir"; rm -f "${dir:?}"/*.new
+  for name in "${made[@]}"; do
+    [[ -n $name ]] || continue
+    need=$(stat -c %s "$work/$name.efi") free=$(( $(stat -f -c '%a*%S' "$esp") ))
+    if (( free < need + 8388608 )); then
+      # Too tight for old and new side by side. The spare images give way first, the system's own last.
+      if [[ $name != entropyos ]]; then rm -f "${dir:?}/$name.efi"; else rm -f "${dir:?}"/entropyos-{lts,rewind}.efi; fi
+      free=$(( $(stat -f -c '%a*%S' "$esp") ))
+      (( free >= need + 1048576 )) || { warn "The EFI partition is too full for $name ($(( need / 1048576 )) MiB needed, $(( free / 1048576 )) free)."; bad=1; [[ $name != entropyos ]] || return 1; continue; }
+    fi
+    cp "$work/$name.efi" "$dir/$name.efi.new"; sync -f "$dir/$name.efi.new"
+    cmp -s "$work/$name.efi" "$dir/$name.efi.new" || { rm -f "${dir:?}/$name.efi.new"; die "The EFI partition did not keep $name as written. What was there before is untouched."; }
+    mv -f "$dir/$name.efi.new" "$dir/$name.efi"; sync -f "$dir"
+    say "$name  ${dim}$(field .uname "$work/$name.efi"), $(( need / 1048576 )) MiB${off}"
+  done
+  [[ -n ${ver[lts]:-} ]] || rm -f "${dir:?}/entropyos-lts.efi"
+  spare
+  return $bad
+}
+
+# Where a firmware looks when its own list is empty, as after a flat battery or a BIOS update. Another system's file stays.
+spare() {
+  local to=$esp/EFI/BOOT/BOOTX64.EFI from=$dir/entropyos.efi
+  [[ -f $from ]] && { [[ ! -e $to ]] || ours "$to"; } && ! cmp -s "$from" "$to" || return 0
+  (( $(stat -f -c '%a*%S' "$esp") > $(stat -c %s "$from") + 67108864 )) || return 0
+  { mkdir -p "${to%/*}" && cp "$from" "$to.new" && sync -f "$to.new" && mv -f "$to.new" "$to" && sync -f "$esp"; } 2>/dev/null || rm -f "$to.new" 2>/dev/null || true
+}
+remember() { # started, but not on the firmware's list: it lost its settings
+  [[ -d /sys/firmware/efi/efivars && -f $dir/entropyos.efi ]] || return 0
+  esp_disk; [[ -n $(entry_of entropyos) ]] || if [[ -e $keep/first ]]; then register --first; else register; fi
+}
+
+# The desktop runs the monitor at its best rate, the console by itself does not, and a monitor goes black for a second to
+# change. So the console is told to start in the mode the desktop uses. Runs a while after each start (entropy-monitor.timer).
+monitor() {
+  local name now hz own own_hz want="" seen="" had
+  root_only; [[ -s /etc/entropy/cmdline ]] || return 0
+  if open_esp; then spare; remember || true; fi
+  compgen -G '/run/user/*/hypr/*/arrived' >/dev/null || return 0
+  while read -r name now hz own own_hz; do
+    seen=1; [[ "$now $hz" == "$own $own_hz" ]] || want+="${want:+ }video=$name:$now@$hz"
+  done < <($lib/entropy-console monitors | sort)
+  [[ -n $seen ]] || return 0                                # switched off, which says nothing about it
+  had=$(cat "$keep/monitor" 2>/dev/null || true); [[ $had != "$want" ]] || return 0
+  mkdir -p "$keep"; printf '%s\n' "$want" >"$keep/monitor"; say "The console now starts with ${want:-each monitor in its own mode}."
+  "$0" build || { printf '%s\n' "$had" >"$keep/monitor"; return 1; }
+}
+
+entry_of() { # NAME [LIST]: the firmware's list, when it was read already
+  { if [[ -n ${2:-} ]]; then printf '%s\n' "$2"; else efi 2>/dev/null; fi; } | tr '\\' '/' | sed -nE "s#^Boot([0-9A-Fa-f]{4})\*? .*${part_id:-.*}.*/EFI/entropyos/$1\.efi.*#\1#Ip" | head -1
+}
+esp_disk() { # sets part, disk, number, part_id
+  part=$(findmnt -nro SOURCE --target "$esp" | tail -1); [[ -b $part ]] || die "Cannot tell which partition $esp is."
+  disk=/dev/$(lsblk -ndo PKNAME "$part") number=$(<"/sys/class/block/${part##*/}/partition") part_id=$(lsblk -ndo PARTUUID "$part")
+}
+register() {
+  root_only; open_esp || die "$esp is not an EFI partition. Mount it there first."
+  [[ -d /sys/firmware/efi/efivars ]] || die "This computer was not started through UEFI, so its start-up list cannot be changed."
+  [[ -f $dir/entropyos.efi ]] || die "There is no start-up image yet. Run  entropy-uki build  first."
+  local name id order main ids="" rest="" o; esp_disk
+  for name in "${images[@]}"; do
+    [[ -f $dir/$name.efi ]] || continue
+    id=$(entry_of "$name")
+    if [[ -z $id ]]; then
+      efi -q --create-only --disk "$disk" --part "$number" --label "${label[$name]}" --loader "\\EFI\\entropyos\\$name.efi" || die "The firmware did not take a new entry."
+      id=$(entry_of "$name"); [[ -n $id ]] || die "The firmware took the entry for ${label[$name]} but does not list it."
+    fi
+    [[ $name == entropyos ]] && main=$id; ids+=${ids:+,}$id
+  done
+  order=$(efi | sed -n 's/^BootOrder: //p'); IFS=, read -ra o <<<"$order"
+  for id in "${o[@]}"; do [[ ,$ids, == *,"$id",* ]] || rest+=${rest:+,}$id; done
+  case ${1:-} in
+    --first) mkdir -p "$keep"; : >"$keep/first"; efi -q -o "$ids${rest:+,$rest}" && say "Entropy starts by itself from now on." ;;
+    # The others keep their places. Ours go last, so a plain restart still starts what it started before.
+    --next) efi -q -o "${rest:+$rest,}$ids"; efi -q -n "$main" && say "The next start is Entropy, once. After that it is as before." ;;
+    "") [[ ,$order, == *,"$main",* ]] || efi -q -o "${rest:+$rest,}$ids"; say "Entropy is on the firmware's list." ;;
+    *) die "register takes --next or --first." ;;
+  esac
+}
+unregister() {
+  root_only; open_esp || die "$esp is not an EFI partition. Mount it there first."
+  local name id; esp_disk
+  for name in "${images[@]}"; do while id=$(entry_of "$name") && [[ -n $id ]]; do efi -q -b "$id" -B; done; done
+  [[ ! -e $esp/EFI/BOOT/BOOTX64.EFI ]] || ! ours "$esp/EFI/BOOT/BOOTX64.EFI" || rm -f "${esp:?}/EFI/BOOT/BOOTX64.EFI"
+  rm -f "$keep/first" "${dir:?}"/entropyos{,-lts,-rewind}.efi "${dir:?}"/*.new; rmdir "$dir" 2>/dev/null || true
+  say "Entropy is off the firmware's list and off the EFI partition."
+}
+status() {
+  local json="" name id file kver ok current sep="" list order next booted sb=false have=false
+  [[ ${1:-} == --json ]] && json=1
+  if (( EUID != 0 )); then exec sudo "$0" status "$@"; fi
+  open_esp && have=true; secure_boot && sb=true
+  $have && esp_disk; list=$(efi 2>/dev/null || true)
+  order=$(sed -n 's/^BootOrder: //p' <<<"$list") next=$(sed -n 's/^BootNext: //p' <<<"$list") booted=$(sed -n 's/^BootCurrent: //p' <<<"$list")
+  declare -A ver=(); while read -r name kver; do ver[$name]=$kver; done < <(kernels) || true
+  [[ -n $json ]] && printf '{"esp":"%s","mounted":%s,"secure_boot":%s,"order":[%s],"next":%s,"booted":"%s","images":[' "$esp" $have $sb "$(sed -E 's/([^,]+)/"\1"/g' <<<"$order")" "$([[ -n $next ]] && echo "\"$next\"" || echo null)" "$booted"
+  # Reading an image and checking its signature take the time: all of them side by side.
+  local -A kernel_of=() seal_of=(); local a b
+  for name in "${images[@]}"; do
+    file=$dir/$name.efi; [[ -f $file ]] || continue
+    exec {a}< <(field .uname "$file") {b}< <(signed "$file" && echo true || echo false); kernel_of[$name]=$a seal_of[$name]=$b
+  done
+  for name in "${images[@]}"; do
+    file=$dir/$name.efi; [[ -f $file ]] || { [[ -n $json ]] || { [[ $name == entropyos-lts && -z ${ver[lts]:-} ]] || printf '%s■ %-18s missing%s\n' "$hot" "$name" "$off"; }; continue; }
+    kver="" ok=false; read -r kver <&"${kernel_of[$name]}" || true; read -r ok <&"${seal_of[$name]}" || true; id=$(entry_of "$name" "$list")
+    [[ $kver == "${ver[main]:-}" || $kver == "${ver[lts]:-}" ]] && current=true || current=false
+    if [[ -n $json ]]; then
+      printf '%s{"name":"%s","file":"%s","kernel":"%s","size":%s,"signed":%s,"current":%s,"entry":%s}' "$sep" "$name" "$file" "$kver" "$(stat -c %s "$file")" $ok $current "$([[ -n $id ]] && echo "\"$id\"" || echo null)"; sep=,
+    else
+      printf '%s■%s %-18s %-26s %s%s%s%s\n' "$red" "$off" "$name" "$kver" "$dim" "$([[ -n $id ]] && echo "entry $id" || echo "not on the list")$([[ -n $id && $id == "$booted" ]] && echo ", running")$([[ $id == "$next" && -n $id ]] && echo ", next")" "$off" \
+        "$($ok || { $sb && echo "  ${hot}not signed: Secure Boot will refuse it${off}" || echo "  ${dim}not signed${off}"; })$($current || echo "  ${hot}older than the installed kernel: run  sudo entropy-uki build${off}")"
+    fi
+  done
+  if [[ -n $json ]]; then echo ']}'; elif ! $have; then warn "$esp is not mounted, so the images cannot be checked."; fi
+}
+
+case ${1:-} in
+  build|register|unregister|status|monitor) c=$1; shift; "$c" "$@" ;;
+  *) sed -n '2,17s/^# \{0,1\}//p' "$0"; [[ ${1:-} == -h || ${1:-} == --help || ${1:-} == help ]] ;;
+esac

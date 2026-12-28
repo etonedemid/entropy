@@ -1,0 +1,7 @@
+#!/usr/bin/entropy-keys
+# entropy:summary=Show the Entropy Quickshell on-screen display
+# entropy:args=[-i|--icon <icon>] [-m|--message <text>] [-p|--progress <0-100>] [-d|--duration <ms>] [--audio-sink <name>]
+# entropy:examples=entropy osd -i brightness -p 50 | entropy osd -m "Hello"
+
+# Entropy's own program does this (docs/keys.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-keys "$0" "$@"

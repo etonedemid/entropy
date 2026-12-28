@@ -1,0 +1,6 @@
+#!/bin/bash
+
+# entropy:summary=Overwrite the user herdr config with the Entropy default and reload herdr.
+
+entropy-refresh-config herdr/config.toml
+entropy-restart-herdr

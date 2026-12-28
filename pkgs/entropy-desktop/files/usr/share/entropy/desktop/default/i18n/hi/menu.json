@@ -1,0 +1,167 @@
+{
+  "root": {
+    "label": "जाएं"
+  },
+  "look": {
+    "label": "दिखावट"
+  },
+  "look.theme": {
+    "label": "थीम"
+  },
+  "look.wallpaper": {
+    "label": "पृष्ठभूमि"
+  },
+  "look.font": {
+    "label": "फ़ॉन्ट"
+  },
+  "look.icons": {
+    "label": "आइकन"
+  },
+  "look.bar.clock": {
+    "label": "घड़ी"
+  },
+  "look.bar.clock.sunday-24h": {
+    "label": "रविवार 14:30"
+  },
+  "look.bar.clock.sunday-12h": {
+    "label": "रविवार 2:30 PM"
+  },
+  "look.bar.clock.sunday-seconds-24h": {
+    "label": "रविवार 14:30:05"
+  },
+  "look.bar.clock.sunday-seconds-12h": {
+    "label": "रविवार 2:30:05 PM"
+  },
+  "look.bar.clock.time-24h": {
+    "label": "14:30"
+  },
+  "look.bar.clock.time-12h": {
+    "label": "2:30 PM"
+  },
+  "look.bar.clock.date-24h": {
+    "label": "रवि 3 मई 14:30"
+  },
+  "look.bar.clock.date-12h": {
+    "label": "रवि 3 मई 2:30 PM"
+  },
+  "look.bar.clock.week": {
+    "label": "3 मई W18 2026"
+  },
+  "look.bar.clock.iso": {
+    "label": "2026-05-03 14:30"
+  },
+  "look.bar.clock.stacked-24h": {
+    "label": "14 — 30"
+  },
+  "look.bar.clock.stacked-12h": {
+    "label": "2 — 30 PM"
+  },
+  "look.bar.clock.stacked-date": {
+    "label": "03 मई W18 '26"
+  },
+  "look.bar.clock.stacked-time": {
+    "label": "14 30"
+  },
+  "look.windows": {
+    "label": "विंडो"
+  },
+  "look.windows.opaque": {
+    "label": "अपारदर्शी विंडो"
+  },
+  "look.windows.transparent": {
+    "label": "पारदर्शी विंडो"
+  },
+  "look.windows.glassy": {
+    "label": "ग्लासी विंडो"
+  },
+  "look.workspaces.windows": {
+    "label": "फ़्लोटिंग"
+  },
+  "look.workspaces.tiles": {
+    "label": "टाइलिंग"
+  },
+  "look.workspaces.columns": {
+    "label": "स्क्रॉलिंग"
+  },
+  "programs.browsers": {
+    "label": "ब्राउज़र"
+  },
+  "programs.editors": {
+    "label": "संपादक"
+  },
+  "programs.terminals": {
+    "label": "टर्मिनल"
+  },
+  "programs.games": {
+    "label": "गेमिंग"
+  },
+  "programs.services": {
+    "label": "सेवा"
+  },
+  "programs.fonts": {
+    "label": "फ़ॉन्ट"
+  },
+  "settings.network": {
+    "label": "नेटवर्क"
+  },
+  "settings.network.name": {
+    "label": "होस्टनेम"
+  },
+  "settings.input-methods": {
+    "label": "इनपुट विधियाँ"
+  },
+  "settings.language": {
+    "label": "भाषा"
+  },
+  "settings.region.timezone": {
+    "label": "समय क्षेत्र"
+  },
+  "settings.region.formats": {
+    "label": "प्रारूप"
+  },
+  "settings.plugins": {
+    "label": "प्लगइन्स"
+  },
+  "settings.security": {
+    "label": "सुरक्षा"
+  },
+  "settings.git": {
+    "label": "Git"
+  },
+  "capture.screenshot": {
+    "label": "स्क्रीनशॉट"
+  },
+  "capture.record.silent": {
+    "label": "बिना ऑडियो"
+  },
+  "capture.record.microphone": {
+    "label": "डेस्कटॉप + माइक्रोफ़ोन ऑडियो के साथ"
+  },
+  "capture.record.camera": {
+    "label": "डेस्कटॉप + माइक्रोफ़ोन ऑडियो + वेबकैम के साथ"
+  },
+  "tools.emoji": {
+    "label": "Emoji"
+  },
+  "tools.send.clipboard": {
+    "label": "क्लिपबोर्ड"
+  },
+  "tools.send.file": {
+    "label": "फ़ाइल"
+  },
+  "help.keys": {
+    "label": "कीबोर्ड शॉर्टकट"
+  },
+  "help.about": {
+    "label": "बारे में"
+  },
+  "leave.lock": {
+    "label": "लॉक करें"
+  },
+  "leave.hibernate": {
+    "label": "हाइबरनेट"
+  },
+  "leave.screensaver": {
+    "label": "स्क्रीनसेवर"
+  }
+}

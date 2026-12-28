@@ -1,0 +1,11 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = entropy-desktop
+
+[Action]
+Description = Reloading Hyprland after Entropy settings update...
+When = PostTransaction
+Depends = entropy-desktop
+Exec = /usr/bin/entropy-hyprland-reload-guard resume

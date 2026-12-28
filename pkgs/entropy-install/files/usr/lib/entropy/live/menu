@@ -1,0 +1,24 @@
+#!/bin/bash
+# Put the installer in the live desktop's menu, and an offer on its first screen. Runs with entropy-live.service, on the
+# live system only, so no installed system ever has these files.
+set -eu
+grep -qw entropy.live /proc/cmdline || exit 0
+install -d /usr/local/share/applications /etc/xdg/autostart
+cat > /usr/local/share/applications/entropyos-install.desktop <<'ENTRY'
+[Desktop Entry]
+Type=Application
+Name=Install Entropy
+Comment=Next to another system, or on a whole disk
+Exec=xdg-terminal-exec --app-id=org.entropy.install --title=Entropy /usr/lib/entropy/live/window
+Icon=entropyos-install
+StartupWMClass=org.entropy.install
+Categories=System;
+Keywords=install;setup;disk;entropyos;
+ENTRY
+cat > /etc/xdg/autostart/entropyos-install.desktop <<'ENTRY'
+[Desktop Entry]
+Type=Application
+Name=Offer to install Entropy
+Exec=/usr/lib/entropy/live/offer
+NoDisplay=true
+ENTRY

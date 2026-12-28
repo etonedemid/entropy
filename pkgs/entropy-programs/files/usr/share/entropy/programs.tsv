@@ -1,0 +1,91 @@
+# The programs the menu can add and remove, for entropy-programs. 13 columns with tabs between; "-" is empty, "|" separates words.
+# name	menu	label	from	add	drop	stop	data	open	then	add-run	remove-run	there
+font-cascadia	style.font.cascadia	Cascadia Mono	pacman	ttf-cascadia-mono-nerd	-	-	-	-	entropy-font-set|CaskaydiaMono Nerd Font	-	-	-
+font-meslo	style.font.meslo	Meslo LG Mono	pacman	ttf-meslo-nerd	-	-	-	-	entropy-font-set|MesloLGL Nerd Font	-	-	-
+font-fira	style.font.fira	Fira Code	pacman	ttf-firacode-nerd	-	-	-	-	entropy-font-set|FiraCode Nerd Font	-	-	-
+font-victor	style.font.victor	Victor Code	pacman	ttf-victor-mono-nerd	-	-	-	-	entropy-font-set|VictorMono Nerd Font	-	-	-
+font-bitstream	style.font.bitstream	Bitstream Vera Mono	pacman	ttf-bitstream-vera-mono-nerd	-	-	-	-	entropy-font-set|BitstromWera Nerd Font	-	-	-
+font-iosevka	style.font.iosevka	Iosevka	pacman	ttf-iosevka-nerd	-	-	-	-	entropy-font-set|Iosevka Nerd Font Mono	-	-	-
+font-maple	style.font.maple	Maple Mono CN	aur	maplemono-nf-cn	-	-	-	-	entropy-font-set|Maple Mono NF CN	-	-	-
+bitwarden	service.bitwarden	Bitwarden	curated	bitwarden|bitwarden-cli	bitwarden|bitwarden-cli	-	-	gtk-launch|bitwarden	-	-	-	-
+dingtalk	service.dingtalk	DingTalk	aur	dingtalk-bin	dingtalk-bin	-	-	gtk-launch|dingtalk	-	-	-	-
+slack	service.slack	Slack	aur	slack-desktop	slack-desktop	-	-	gtk-launch|slack	-	-	-	-
+wechat	service.wechat	WeChat	aur	wechat-bin	wechat-bin	-	-	gtk-launch|wechat	-	-	-	-
+cursor	editor.cursor	Grok Build	curated	cursor-bin	cursor-bin	-	-	gtk-launch|cursor	-	-	-	-
+sublime	editor.sublime	Sublime Text	aur	sublime-text-4	sublime-text-4	-	-	gtk-launch|sublime_text	-	-	-	-
+vim	editor.vim	Vim	curated	vim	vim	-	-	-	-	-	-	-
+amp-desktop	ai.desktop.amp	Amp Desktop	aur	amp-desktop-bin	amp-desktop-bin	amp-desktop	.config/amp-desktop|.cache/amp-desktop-updater	gtk-launch|amp-desktop	-	-	-	-
+antigravity-desktop	ai.desktop.antigravity	Antigravity Desktop	curated	antigravity	antigravity	antigravity	.config/Antigravity|.cache/antigravity-updater	gtk-launch|antigravity	-	-	-	-
+claude-desktop	ai.desktop.claude	Claude Desktop	curated	claude-desktop	claude-desktop	claude-desktop	.config/Claude|.cache/Claude	/usr/bin/claude-desktop	-	-	-	-
+grok-bot	ai.desktop.grok-bot	Grok Bot	aur	grok-bot	grok-bot	-	.config/Grok Bot|.grokbot	gtk-launch|grok-bot	-	-	-	-
+lm-studio	ai.desktop.lm-studio	LM Studio	aur	lmstudio-bin	-	-	-	-	-	-	entropy-remove-ai-lm-studio	pkg:lmstudio-bin
+opencode-desktop	ai.desktop.opencode	OpenCode Desktop	curated	opencode-desktop	opencode-desktop	-	-	gtk-launch|ai.opencode.desktop	-	-	-	-
+herdr	ai.desktop.herdr	Herdr Desktop	-	-	-	-	-	-	-	entropy-install-ai-herdr	-	path:.local/bin/herdr-app
+t3-code	ai.desktop.t3-code	T3 Code	-	-	-	-	-	-	-	entropy-install-ai-t3-code	entropy-remove-ai-t3-code	path:.local/share/t3code/T3-Code.AppImage|pkg:t3code-bin|pkg:t3code-nightly-bin
+claude-cli	ai.cli.claude	Claude Code	-	-	-	-	-	-	-	entropy-install-ai-cli|claude	entropy-remove-ai-cli|claude	pkg:claude-code
+codex-cli	ai.cli.codex	Codex	-	-	-	-	-	-	-	entropy-install-ai-cli|codex	entropy-remove-ai-cli|codex	pkg:openai-codex
+opencode-cli	ai.cli.opencode	OpenCode	-	-	-	-	-	-	-	entropy-install-ai-cli|opencode	entropy-remove-ai-cli|opencode	pkg:opencode
+antigravity-cli	ai.cli.antigravity	Antigravity	-	-	-	-	-	-	-	entropy-install-ai-cli|agy	entropy-remove-ai-cli|agy	pkg:antigravity-cli
+copilot-cli	ai.cli.copilot	GitHub Copilot	-	-	-	-	-	-	-	entropy-install-ai-cli|copilot	entropy-remove-ai-cli|copilot	pkg:github-copilot-cli
+crush-cli	ai.cli.crush	Crush	-	-	-	-	-	-	-	entropy-install-ai-cli|crush	entropy-remove-ai-cli|crush	pkg:crush-bin
+cursor-cli	ai.cli.cursor	Cursor CLI	-	-	-	-	-	-	-	entropy-install-ai-cli|cursor-agent	entropy-remove-ai-cli|cursor-agent	pkg:cursor-cli
+kimi-cli	ai.cli.kimi	Kimi Code	-	-	-	-	-	-	-	entropy-install-ai-cli|kimi	entropy-remove-ai-cli|kimi	pkg:kimi-code
+minimax-cli	ai.cli.minimax	MiniMax Code	-	-	-	-	-	-	-	entropy-install-ai-cli|mcode	entropy-remove-ai-cli|mcode	pkg:minimax-code
+oh-my-pi	ai.cli.oh-my-pi	Oh My Pi	-	-	-	-	-	-	-	entropy-install-ai-cli|omp	entropy-remove-ai-cli|omp	pkg:oh-my-pi
+qwen-cli	ai.cli.qwen	Qwen Code	-	-	-	-	-	-	-	entropy-install-ai-cli|qwen	entropy-remove-ai-cli|qwen	pkg:qwen-code
+ollama	ai.cli.ollama	Ollama	-	-	ollama|ollama-cuda|ollama-rocm|ollama-vulkan	-	-	-	-	/usr/lib/entropy/programs/add-ollama	entropy-remove-ai-ollama	pkg:ollama|pkg:ollama-cuda|pkg:ollama-rocm|pkg:ollama-vulkan
+github	cli.github	GitHub	curated	github-cli	github-cli	-	-	-	-	-	-	-
+hunk	cli.hunk	Hunk	aur	hunk	hunk	-	-	-	-	-	-	-
+1password	service.1password	1Password	-	-	-	-	-	-	-	entropy-install-service-1password	entropy-remove-service-1password	pkg:1password
+dropbox	service.dropbox	Dropbox	-	-	-	-	-	-	-	entropy-install-service-dropbox	entropy-remove-service-dropbox	pkg:dropbox
+nordvpn	service.nordvpn	NordVPN	-	-	-	-	-	-	-	entropy-install-service-nordvpn	-	pkg:nordvpn-bin
+signal	service.signal	Signal	pacman	signal-desktop	signal-desktop	-	-	/usr/bin/signal-desktop	-	-	-	-
+tailscale	service.tailscale	Tailscale	-	-	-	-	-	-	-	entropy-install-service-tailscale	entropy-remove-service-tailscale	pkg:tailscale
+vscode	editor.vscode	VSCode	-	-	visual-studio-code-bin	-	-	-	-	entropy-install-editor-vscode	-	pkg:visual-studio-code-bin
+zed	editor.zed	Zed	-	-	zed	-	-	-	-	entropy-install-editor-zed	-	pkg:zed
+helix	editor.helix	Helix	-	-	helix	-	-	-	-	entropy-install-editor-helix	-	pkg:helix
+emacs	editor.emacs	Emacs	-	-	emacs-wayland	-	-	-	-	entropy-install-editor-emacs	-	pkg:emacs-wayland
+alacritty	terminal.alacritty	Alacritty	-	-	alacritty	-	-	-	-	entropy-install-terminal|alacritty	-	pkg:alacritty
+foot	terminal.foot	Foot	-	-	-	-	-	-	-	entropy-install-terminal|foot	-	pkg:foot
+ghostty	terminal.ghostty	Ghostty	-	-	ghostty	-	-	-	-	entropy-install-terminal|ghostty	-	pkg:ghostty
+kitty	terminal.kitty	Kitty	-	-	kitty	-	-	-	-	entropy-install-terminal|kitty	-	pkg:kitty
+chromium	browser.chromium	Chromium	-	-	-	-	-	-	-	entropy-install-browser|chromium	entropy-remove-browser|chromium	pkg:chromium
+chrome	browser.chrome	Chrome	-	-	-	-	-	-	-	entropy-install-browser|chrome	entropy-remove-browser|chrome	pkg:google-chrome
+edge	browser.edge	Edge	-	-	-	-	-	-	-	entropy-install-browser|edge	entropy-remove-browser|edge	pkg:microsoft-edge-stable-bin
+brave	browser.brave	Brave	-	-	-	-	-	-	-	entropy-install-browser|brave	entropy-remove-browser|brave	pkg:brave-bin
+brave-origin	browser.brave-origin	Brave Origin	-	-	-	-	-	-	-	entropy-install-browser|brave-origin	entropy-remove-browser|brave-origin	pkg:brave-origin-bin
+firefox	browser.firefox	Firefox	-	-	-	-	-	-	-	entropy-install-browser|firefox	entropy-remove-browser|firefox	pkg:firefox
+zen	browser.zen	Zen	-	-	-	-	-	-	-	entropy-install-browser|zen	entropy-remove-browser|zen	pkg:zen-browser-bin
+ladybird	browser.ladybird	Ladybird	-	-	-	-	-	-	-	entropy-install-browser|ladybird	entropy-remove-browser|ladybird	pkg:ladybird-bin
+steam	gaming.steam	Steam	pacman	steam	-	-	-	gtk-launch|steam	-	entropy-install-gaming-steam	entropy-remove-gaming-steam	pkg:steam
+heroic	gaming.heroic	Heroic Launcher	pacman	heroic-games-launcher-bin|steam-devices	heroic-games-launcher-bin	-	.config/heroic|.local/share/heroic|.cache/heroic|Games/Heroic	gtk-launch|heroic	entropy-install-gaming-gpu-lib32	-	-	pkg:heroic-games-launcher-bin
+minecraft	gaming.minecraft	Minecraft	aur	minecraft-launcher	minecraft-launcher	-	.minecraft|.config/Minecraft Launcher|.local/share/minecraft-launcher|.cache/minecraft	gtk-launch|minecraft-launcher	-	-	-	-
+moonlight	gaming.moonlight	Moonlight	curated	moonlight-qt	moonlight-qt	-	.config/Moonlight Game Streaming Project|.cache/Moonlight Game Streaming Project	gtk-launch|com.moonlight_stream.Moonlight	-	-	-	-
+retroarch	gaming.retroarch	RetroArch	-	-	retroarch|retroarch-assets-glui|retroarch-assets-ozone|retroarch-assets-xmb|libretro-beetle-pce|libretro-beetle-pce-fast|libretro-beetle-psx|libretro-beetle-psx-hw|libretro-beetle-supergrafx|libretro-blastem|libretro-bsnes|libretro-bsnes-hd|libretro-core-info|libretro-desmume|libretro-dolphin|libretro-flycast|libretro-gambatte|libretro-genesis-plus-gx|libretro-kronos|libretro-mame|libretro-melonds|libretro-mesen|libretro-mesen-s|libretro-mgba|libretro-mupen64plus-next|libretro-nestopia|libretro-overlays|libretro-parallel-n64|libretro-picodrive|libretro-play|libretro-ppsspp|libretro-sameboy|libretro-scummvm|libretro-shaders-slang|libretro-snes9x|libretro-yabause|libretro-cap32-git|libretro-fbneo-git|libretro-uae-git|libretro-vice-x128-git|libretro-vice-x64-git|libretro-vice-x64dtv-git|libretro-vice-x64sc-git|libretro-vice-xcbm2-git|libretro-vice-xcbm5x0-git|libretro-vice-xpet-git|libretro-vice-xplus4-git|libretro-vice-xscpu64-git|libretro-vice-xvic-git|libretro-database-git|retroarch-joypad-autoconfig-git	-	.config/retroarch|.local/share/retroarch|.cache/retroarch	-	-	entropy-install-gaming-retroarch	-	pkg:retroarch
+lutris	gaming.lutris	Lutris	-	-	lutris|wine-staging|wine-mono|wine-gecko|winetricks|python-protobuf|umu-launcher	-	.config/lutris|.local/share/lutris|.cache/lutris|.local/share/umu|.cache/umu|.wine|.cache/wine|.cache/winetricks	-	-	entropy-install-gaming-lutris	-	pkg:lutris
+gaming-tools	gaming.tools	Gaming Tools	-	-	mangohud|gamescope|gamemode|lib32-mangohud|lib32-gamemode	-	-	-	-	entropy-install-gaming-tools	-	pkg:mangohud|pkg:gamescope|pkg:gamemode
+epic	gaming.epic	Epic Games	-	-	-	-	-	-	-	entropy-install-gaming-epic	entropy-remove-gaming-epic	pkg:epic-games-launcher-bin
+battlenet	gaming.battlenet	Battle.net	-	-	-	-	-	-	-	entropy-install-gaming-battlenet	entropy-remove-gaming-battlenet	path:Games/battlenet
+geforce-now	gaming.geforce-now	NVIDIA GeForce NOW	-	-	-	-	-	-	-	entropy-install-gaming-geforce-now	entropy-remove-gaming-geforce-now	path:.local/share/flatpak/app/com.nvidia.geforcenow|path:/var/lib/flatpak/app/com.nvidia.geforcenow
+xbox-controllers	gaming.xbox-controllers	Xbox Controllers	-	-	-	-	-	-	-	entropy-install-gaming-xbox-controllers	entropy-remove-gaming-xbox-controllers	pkg:xpadneo|pkg:xpadneo-dkms
+xbox-cloud	gaming.xbox-cloud	Xbox Cloud Gaming	-	-	-	-	-	-	-	-	entropy-remove-gaming-xbox-cloud	path:.local/share/applications/Xbox Cloud Gaming.desktop
+ruby	development.rails	Ruby on Rails	-	-	-	-	-	-	-	entropy-install-dev-env|ruby	entropy-remove-dev-env|ruby	path:.local/share/mise/installs/ruby
+node	development.javascript.node	Node.js	-	-	-	-	-	-	-	entropy-install-dev-env|node	entropy-remove-dev-env|node	path:.local/share/mise/installs/node
+bun	development.javascript.bun	Bun	-	-	-	-	-	-	-	entropy-install-dev-env|bun	entropy-remove-dev-env|bun	path:.local/share/mise/installs/bun
+deno	development.javascript.deno	Deno	-	-	-	-	-	-	-	entropy-install-dev-env|deno	entropy-remove-dev-env|deno	path:.local/share/mise/installs/deno
+go	development.go	Go	-	-	-	-	-	-	-	entropy-install-dev-env|go	entropy-remove-dev-env|go	path:.local/share/mise/installs/go
+php	development.php.php	PHP	-	-	-	-	-	-	-	entropy-install-dev-env|php	entropy-remove-dev-env|php	path:.local/share/mise/installs/php|pkg:php
+laravel	development.php.laravel	Laravel	-	-	-	-	-	-	-	entropy-install-dev-env|laravel	entropy-remove-dev-env|laravel	path:.local/bin/laravel|path:.config/composer/vendor/bin/laravel
+symfony	development.php.symfony	Symfony	-	-	-	-	-	-	-	entropy-install-dev-env|symfony	entropy-remove-dev-env|symfony	pkg:symfony-cli
+python	development.python	Python	-	-	-	-	-	-	-	entropy-install-dev-env|python	entropy-remove-dev-env|python	path:.local/share/mise/installs/python
+elixir	development.elixir.elixir	Elixir	-	-	-	-	-	-	-	entropy-install-dev-env|elixir	entropy-remove-dev-env|elixir	path:.local/share/mise/installs/elixir
+phoenix	development.elixir.phoenix	Phoenix	-	-	-	-	-	-	-	entropy-install-dev-env|phoenix	entropy-remove-dev-env|phoenix	path:.local/share/mise/installs/elixir
+zig	development.zig	Zig	-	-	-	-	-	-	-	entropy-install-dev-env|zig	entropy-remove-dev-env|zig	path:.local/share/mise/installs/zig
+rust	development.rust	Rust	-	-	-	-	-	-	-	entropy-install-dev-env|rust	entropy-remove-dev-env|rust	path:.rustup
+java	development.java	Java	-	-	-	-	-	-	-	entropy-install-dev-env|java	entropy-remove-dev-env|java	path:.local/share/mise/installs/java
+dotnet	development.dotnet	.NET	-	-	-	-	-	-	-	entropy-install-dev-env|dotnet	entropy-remove-dev-env|dotnet	path:.local/share/mise/installs/dotnet
+ocaml	development.ocaml	OCaml	-	-	-	-	-	-	-	entropy-install-dev-env|ocaml	entropy-remove-dev-env|ocaml	path:.opam
+clojure	development.clojure	Clojure	-	-	-	-	-	-	-	entropy-install-dev-env|clojure	entropy-remove-dev-env|clojure	path:.local/share/mise/installs/clojure
+scala	development.scala	Scala	-	-	-	-	-	-	-	entropy-install-dev-env|scala	entropy-remove-dev-env|scala	path:.local/share/mise/installs/scala
+dictation-voxtype	dictation.voxtype	Voxtype	-	-	-	-	-	-	-	entropy-install-dictation-voxtype	entropy-remove-dictation-voxtype	pkg:voxtype-bin
+dictation-hex	dictation.hex	Hex	-	-	-	-	-	-	-	entropy-install-dictation-hex	entropy-remove-dictation-hex	pkg:hex-bin

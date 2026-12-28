@@ -1,0 +1,17 @@
+# entropy: the command itself knows what can come next (docs/command.md).
+_entropy() {
+  local cur=${COMP_WORDS[COMP_CWORD]} cword=$COMP_CWORD said word plain
+  local -a words=("${COMP_WORDS[@]}")
+  # Bash takes home:42 apart at the colon; bash-completion puts it together again.
+  ! declare -F _get_comp_words_by_ref >/dev/null || _get_comp_words_by_ref -n : cur words cword
+  said=$(entropy --complete "${words[@]:1:cword-1}" "$cur" 2>/dev/null)
+  # 3: the name of a file goes here.
+  (($? != 3)) || { compopt -o default 2>/dev/null; return; }
+  # Names of themes and fonts have spaces in them, and what is typed of one may carry its quote or backslash.
+  plain=${cur//[\\\"\']/}
+  while IFS=$'\t' read -r word _; do
+    [[ -z $word || ${word,,} != "${plain,,}"* ]] || COMPREPLY+=("$(printf %q "$word")")
+  done <<<"$said"
+  ! declare -F __ltrim_colon_completions >/dev/null || __ltrim_colon_completions "$cur"
+}
+complete -F _entropy entropy

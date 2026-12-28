@@ -1,0 +1,22 @@
+{
+  "open": "Open",
+  "openWith": "Open with",
+  "rename": "Rename",
+  "copy": "Copy",
+  "trash": "Move to trash",
+  "allow": "Let it start programs",
+  "newFolder": "New folder",
+  "newFolderName": "New folder",
+  "paste": "Paste",
+  "openFolder": "Open this folder",
+  "terminal": "Terminal here",
+  "icons": "Icons",
+  "arrange": "Line up icons",
+  "background": "Background",
+  "menu": "Menu",
+  "moveHere": "Move here",
+  "copyHere": "Copy here",
+  "linkHere": "Link here",
+  "noApps": "No program opens this",
+  "more": "%1 more"
+}

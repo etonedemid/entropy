@@ -1,0 +1,95 @@
+# Which of our colors each of Discord's color names gets. A line is a role and shell patterns; the last line that fits wins.
+# src/build.sh writes the names (colors.names, taken from the client) and their roles into the theme.
+# Roles: box well faint dim text pale hot bad, code hues, and orders for ink.wgsl:
+#   none    nothing at all              over    a thin outline: the pointer is here
+#   off on  [ ] and [x]                 rest full   the two parts of a meter
+#   dash    a broken line               veil    darkens what lies behind
+
+text    *
+box     *background* *-bg *-bg-* background-* bg-* *-fallback* *-fill* *gradient* chat home-* panel-bg modal-* embed-* card-* mobile-* legacy-* tab-bar-* black
+faint   *border* *-track* *-thumb* *divider*
+text    *-icon* *-text* icon-* text-* *-foreground*
+pale    white *-strong* text-default *-text-active *-icon-active *-text-hover *-icon-hover *-text-focused *-icon-selected* *-text-selected*
+dim     *-muted* *-subtle *placeholder* *offline*
+none    background-mod-* interactive-background-default *-background-hover message-background-hover
+
+# lines
+dash    border-subtle border-muted border-normal border-strong app-frame-border standalone-channel-header-border thread-channel-spine spine-default
+pale    border-focus
+bad     border-feedback-critical inlinenotice-border-critical
+
+# text
+text    text-subtle text-brand text-link text-feedback-* icon-brand icon-subtle icon-feedback-* channels-default channel-icon text-voice-* icon-voice-* interactive-*-default
+dim     text-muted icon-muted chat-text-muted interactive-muted app-message-embed-secondary-text text-status-offline icon-status-offline channel-text-area-placeholder
+pale    text-feedback-positive icon-feedback-positive text-status-online icon-status-online status-online status-speaking text-voice-speaking icon-voice-speaking icon-link logo-primary
+bad     text-feedback-critical icon-feedback-critical text-code-error icon-feedback-notification text-voice-disconnected icon-voice-disconnected icon-voice-muted
+hot     icon-status-dnd text-status-dnd status-danger
+box     text-invert icon-invert text-overlay-dark icon-overlay-dark
+pale    text-overlay-light icon-overlay-light
+
+# what the pointer is over, what is chosen
+over    interactive-background-hover interactive-accent-background-hover background-mod-subtle background-mod-normal tablerow-background-pressed user-profile-background-hover
+pale    interactive-background-active interactive-background-selected interactive-accent-background-* background-mod-strong mobile-channel-item-background-selected togglebutton-background-selected* tabs-indicator-* mobile-segmented-control-indicator-background
+
+# A faded row (a long name in the chat list) is drawn apart, where look.so cannot turn its letters black: dark under them.
+faint   interactive-background-selected background-mod-strong
+
+# buttons: an outline at rest, a pale box under the pointer, red while pressed
+box     control-*-background-default
+pale    control-*-background-hover control-*-text-default control-*-icon-default control-primary-border-* control-expressive-border-*
+hot     control-*-background-active control-critical-*-border-default control-critical-*-background-hover
+dim     control-secondary-border-default control-overlay-*-border-default
+text    control-secondary-text-default control-secondary-icon-default control-icon-only-icon-default
+pale    control-*-border-hover
+hot     control-critical-*-border-hover control-*-border-active
+bad     control-critical-*-text-default control-critical-*-icon-default
+box     control-*-text-hover control-*-icon-hover control-*-text-active control-*-icon-active
+over    control-icon-only-background-*
+none    control-icon-only-border-*
+pale    control-icon-only-icon-hover control-icon-only-icon-active control-brand-foreground*
+hot     control-connected-background-* control-connected-border-*
+box     control-connected-text-* control-connected-icon-*
+dim     button-danger-background-disabled
+
+# what one types into
+dim     input-border-default input-border-readonly mobile-chatinput-border-default chat-border
+text    input-border-hover
+pale    input-border-active mobile-chatinput-border-active input-text-default
+bad     input-border-error-default input-text-error-default
+dim     input-placeholder-text-default input-icon-default
+
+# switches, meters
+off     switch-background-default switch-background-hover switch-background-active checkbox-background-default checkbox-background-hover checkbox-background-active radio-background-default radio-background-hover radio-background-active
+on      switch-background-selected-* checkbox-background-selected-* radio-background-selected-*
+none    switch-border-* switch-thumb-* checkbox-border-* checkbox-icon-* radio-border-* radio-foreground-* radio-thumb-*
+rest    slider-track-background progressbar-track-background *seekbar* polls-normal-image-background
+full    slider-indicator-background progressbar-indicator-background activity-timebar-progress-background creator-revenue-progress-bar gradient-progress-pill-background polls-voted-fill polls-victor-fill
+faint   scrollbar-*-thumb
+none    scrollbar-*-track
+
+# red boxes: counts, tags, news, danger
+hot     badge-*-background badge-*-background-gradient-* badge-*-border chip-*-background background-accent background-brand background-feedback-notification mobile-unreadbar-* reaction-background-reacted-* mention-background
+box     badge-*-text chip-*-text reaction-text-reacted-default notice-text-critical mobile-unreadbar-text-default
+hot     notice-background-critical toast-critical-background reaction-border-reacted-default
+well    badge-secondary-background badge-common-background badge-inverted-background notice-background-info notice-background-positive notice-background-warning toast-success-background
+text    badge-secondary-text badge-common-text badge-inverted-text
+pale    notice-text-info notice-text-positive notice-text-warning mention-foreground
+well    mention-background message-mentioned-background-* message-highlight-background-* background-code background-code-* spoiler-revealed-background background-feedback-* user-profile-note-background-focus
+well    message-automod-background-*
+dim     spoiler-hidden-background reaction-border-default
+text    spoiler-hidden-background-hover reaction-text-default reaction-border-hover
+over    reaction-background-hover
+none    reaction-background-default
+veil    background-scrim* overlay-backdrop-* context-menu-backdrop-background android-navigation-scrim-background
+
+# code, and the console colors people post
+pale    text-code text-code-variable text-code-operator ansi-white ansi-bright-white
+dim     text-code-comment ansi-bright-black
+orange  text-code-keyword text-code-tag text-code-section text-code-builtin
+yellow  text-code-string text-code-regexp text-code-escape ansi-yellow ansi-bright-yellow
+green   text-code-addition ansi-green ansi-bright-green
+cyan    text-code-type text-code-namespace text-code-property ansi-cyan ansi-bright-cyan
+blue    text-code-title text-code-link text-code-attribute ansi-blue ansi-bright-blue
+magenta text-code-number text-code-decorator ansi-magenta ansi-bright-magenta
+bad     text-code-deletion ansi-red ansi-bright-red
+box     ansi-black

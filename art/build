@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+# Makes every picture in the system and puts it in pkgs/entropy-look/files (icons: pkgs/entropy-shell/files).
+#   art/build [logo|theme|wallpapers|previews|sky|icons|cursor|boot] [NAME..]    all of it without arguments; NAMEs pick single wallpapers,
+#   for previews single themes. The previews lie beside the themes' colors in pkgs/entropy-desktop, and want the fonts of build/root.
+# Python runs in the tools' folder (build/builder), sees art/ read-only and writes only to the output folder.
+# DRAFT=4 makes wallpapers at a quarter of the size, into build/shots/look/draft, for judging an idea quickly.
+set -euo pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/../lib/common.sh"
+look=$HERE/pkgs/entropy-look/files theme=$HERE/pkgs/entropy-look/files/usr/share/entropy/desktop/themes/entropy
+tools() { # OUT CMD...
+  local out=$1; shift; mkdir -p "$out"
+  in_root "$BUILDER" --bind "$HERE/art:/art:ro" --bind "$BUILD/stable:/orig:ro" --bind "$HERE/pkgs:/pkgs:ro" --bind "$out:/out" ${fonts:+--bind "$fonts:/usr/share/fonts/entropy:ro"} -- \
+    nice -n 15 env OWNER="$(id -u):$(id -g)" PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 DRAFT="${DRAFT:-1}" SEED="${SEED:-0}" sh -c '"$@"; r=$?; chown -R $OWNER /out; exit $r' _ "$@"
+}
+what=${1:-all}; shift || true
+case $what in all|logo) tools "$look" python3 /art/logo.py /orig /out; "$HERE/lib/overlay-sums" entropy-look ;; esac
+case $what in all|theme) tools "$look" python3 /art/theme.py /orig /out ;; esac
+case $what in all|icons) tools "$HERE/pkgs/entropy-shell/files" python3 /art/icons.py /out ;; esac
+case $what in all|wallpapers)
+  if [[ ${DRAFT:-1} != 1 ]]; then out=$BUILD/shots/look/draft; else out=${theme%/*}; fi
+  tools "$out" python3 /art/wallpapers.py /out "$@" ;;
+esac
+case $what in all|previews) fonts=$BUILD/root/usr/share/fonts/entropy
+  tools "$HERE/pkgs/entropy-desktop/files/usr/share/entropy/desktop/themes" python3 /art/previews.py /out "/pkgs/${look#*/pkgs/}/usr/share/entropy/desktop/themes" "$@"; fonts= ;; esac
+# The same wallpapers taken apart, for the shaders that move them (pkgs/entropy-hud/src/sky).
+case $what in all|sky) tools "$HERE/pkgs/entropy-hud/files/usr/share/entropy/sky" python3 /art/sky/make.py /out "$@" ;; esac
+case $what in all|cursor) "$HERE/art/cursor" ;; esac
+# The whirl's letters come from the galaxy wallpaper, so this goes last. The lock screen's spare pictures need our font (build/font).
+case $what in all|boot)
+  tools "$HERE/pkgs/entropy-boot/src" sh -c 'python3 /art/whirl_map.py "/pkgs/${0#*/pkgs/}/backgrounds/0-galaxy.png" /out/whirl.bin && python3 /art/console_mark.py /out/mark.h' "$theme"
+  python3 "$HERE/art/lockdead.py" "$HERE/pkgs/entropy-hud/files/usr/share/entropy/overlay/usr/share/hypr"; "$HERE/lib/overlay-sums" entropy-hud ;;
+esac
+case $what in all|logo|theme|wallpapers|previews|sky|icons|cursor|boot) ;; *) die "art/build does not know '$what'; it takes logo, theme, wallpapers, previews, sky, icons, cursor or boot" ;; esac

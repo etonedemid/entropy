@@ -1,0 +1,3 @@
+# The mark Dolphin lays on an icon under the pointer is a gray see-through square. Ctrl + click selects without it.
+[General]
+ShowSelectionToggle=false

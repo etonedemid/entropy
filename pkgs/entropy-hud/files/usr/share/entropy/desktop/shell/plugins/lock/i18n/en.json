@@ -1,0 +1,15 @@
+{
+  "locked": "locked",
+  "lockedAt": "locked at %1",
+  "user": "user",
+  "password": "password",
+  "checking": "checking",
+  "wrong": { "one": "wrong password, %1 try", "other": "wrong password, %1 tries" },
+  "finger": "touch the fingerprint reader, or type",
+  "battery": "battery %1",
+  "charging": "battery %1, charging",
+  "playing": "playing %1",
+  "capsLock": "caps lock",
+  "unlock": "unlock",
+  "clear": "clear"
+}

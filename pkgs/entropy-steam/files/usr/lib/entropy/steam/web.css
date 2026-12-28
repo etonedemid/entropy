@@ -1,0 +1,25 @@
+/* Author: etonedemid */
+/* Valve's shop, community and help pages. Their own rules are repainted as they arrive (paint.py); this is what holds for
+   all of them. Pictures stay as they are. Nothing of what is typed or paid there is touched: only looks. */
+@layer part {
+  *, *::before, *::after { border-radius: 0 !important; box-shadow: none !important; text-shadow: none !important; backdrop-filter: none !important; letter-spacing: 0 !important; }
+  body, body *:not([class*="icon" i]):not(i) { font-family: Entropy !important; font-style: normal !important; }
+  html, body { background-color: var(--e-box) !important; background-image: none !important; color: var(--e-text) !important; }
+  :root { color-scheme: dark !important; }
+  ::selection { background-color: var(--e-focus) !important; color: var(--e-focus-text) !important; }
+  img, video, canvas { border-radius: 0 !important; }
+  *::-webkit-scrollbar { width: 12px !important; height: 12px !important; background: var(--e-box) !important; }
+  *::-webkit-scrollbar-thumb { background: var(--e-faint) !important; border: 0 solid var(--e-box) !important; border-width: 0 2px !important; }
+  *::-webkit-scrollbar-thumb:hover { background: var(--e-text) !important; }
+  *::-webkit-scrollbar-button { display: none !important; }
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="submit"], [type="button"], [type="image"]), textarea, select {
+    color-scheme: dark !important; background-color: var(--e-box) !important; color: var(--e-pale) !important; border: 0 !important; outline: 1px solid var(--e-faint) !important; outline-offset: -1px !important; }
+  input:focus:not([type="checkbox"], [type="radio"], [type="range"]), textarea:focus { outline-color: var(--e-text) !important; }
+}
+@layer part {
+  #global_header .menuitem.supernav_active, #global_header .menuitem:hover { border-bottom-color: var(--e-hot) !important; }
+  #global_header .menuitem.supernav_active::after, #global_header .menuitem:hover::after { background-color: var(--e-hot) !important; }
+  .discount_prices, .discount_prices > div, .discount_original_price, .discount_final_price { line-height: 16px !important; height: auto !important; margin-block: 0 !important; top: 0 !important; position: static !important; }
+  .discount_original_price::before { border-color: var(--e-dim) !important; }
+  .game_purchase_action_bg, .discount_block { height: auto !important; min-height: 32px !important; }
+}

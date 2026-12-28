@@ -1,0 +1,26 @@
+#!/bin/bash
+
+# entropy:summary=Toggle suspend availability in the system menu
+
+if (( $# == 1 )) && [[ $1 == "-h" || $1 == "--help" ]]; then
+  echo "Usage: entropy-toggle-suspend"
+  exit 0
+fi
+
+if (( $# > 0 )); then
+  echo "Usage: entropy-toggle-suspend" >&2
+  exit 1
+fi
+
+if entropy-sleep-disabled; then
+  entropy-notification-send -g 󰒲 "$(entropy-i18n suspend.turnedOffOnMachine)"
+  exit 0
+fi
+
+entropy-toggle suspend-off
+
+if entropy-toggle-enabled suspend-off; then
+  entropy-notification-send -g 󰒲 "$(entropy-i18n suspend.removedFromMenu)"
+else
+  entropy-notification-send -g 󰒲 "$(entropy-i18n suspend.availableInMenu)"
+fi

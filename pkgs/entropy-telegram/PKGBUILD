@@ -1,0 +1,251 @@
+# Author: etonedemid
+# Telegram Desktop, the same release as telegram-desktop, rebuilt with Entropy's look. It stands beside the plain one, which
+# stays installed and starts whenever ours cannot: after an update of telegram-desktop, when switched off, or when ours fails.
+# Start from Arch's PKGBUILD for this release. docs/telegram.md says how to build it and how to move to a newer release.
+pkgname=entropy-telegram
+pkgver=7.5.3
+pkgrel=1
+pkgdesc="Telegram Desktop with the Entropy look, beside the plain one"
+arch=(x86_64)
+url="https://desktop.telegram.org/"
+license=('GPL-3.0-or-later WITH OpenSSL-exception')
+# The API id of the program. These are the ones Arch's package uses; a build of one's own should have its own
+# (https://my.telegram.org), passed in as ENTROPY_TG_API_ID and ENTROPY_TG_API_HASH.
+_api_id=${ENTROPY_TG_API_ID:-611335}
+_api_hash=${ENTROPY_TG_API_HASH:-d524b414d21f4d37f08684c1df41ac9c}
+# Jobs at once. The big build needs up to 2 GB a job.
+_jobs=${ENTROPY_JOBS:-8}
+# The big build would not fit in memory with link-time optimization.
+options=(!lto !debug)
+_td_commit=d18edaa2992e9caf2968d44b5fb8bec52ebd1e66
+_tg_owt_commit=b0f60203a4348eb4062346a18276170a499f9234
+_tlottie_commit=92df98dc209bc39b1e567ec74a8c86a0af5239de
+_wallet_engine_commit=e59e0d89d7ee90c388bf36e3334c5b276f396697
+_tinyasr_commit=e034289132667fa8e87dd8d474a4dc59d447b2dc
+_tinylid_commit=dc720ee2289ff0cbf5959a888294be1b928ac072
+_tmath_commit=07d318749f99f6fb876d94191fb816595eb32eb3
+_tmarkdown_commit=dd7cf4866be733acc1e22becc257143f4720c198
+depends=(
+  'telegram-desktop'
+  'entropy-type'
+  'entropy-core'
+)
+makedepends=(
+  'abseil-cpp'
+  'cairo'
+  'ffmpeg'
+  'fontconfig'
+  'glib2'
+  'glibc'
+  'hicolor-icon-theme'
+  'hunspell'
+  'kcoreaddons'
+  'libavif'
+  'libdispatch'
+  'libdrm'
+  'libfido2'
+  'libgcc'
+  'libheif'
+  'libjpeg-turbo'
+  'libjxl'
+  'libpipewire'
+  'libsrtp'
+  'libstdc++'
+  'libvpx'
+  'libx11'
+  'libxcb'
+  'libxcomposite'
+  'libxdamage'
+  'libxext'
+  'libxfixes'
+  'libxkbcommon'
+  'libxrandr'
+  'libxtst'
+  'lz4'
+  'minizip'
+  'openal'
+  'openh264'
+  'openssl'
+  'opus'
+  'pango'
+  'pipewire'
+  'qrcodegencpp-cmake'
+  'qt6-base'
+  'qt6-declarative'
+  'qt6-imageformats'
+  'qt6-svg'
+  'qt6-wayland'
+  'rnnoise'
+  'ttf-opensans'
+  'xxhash'
+  'zlib'
+  'ccache'
+  'boost'
+  'boost-libs'
+  'rust'
+  'cmake'
+  'git'
+  'glib2-devel'
+  'gobject-introspection'
+  'gperf'
+  'libepoxy'
+  'libva'
+  'microsoft-gsl'
+  'ninja'
+  'protobuf'
+  'python'
+  'qt6-shadertools'
+  'range-v3'
+  'tl-expected'
+  'vulkan-headers'
+  'yasm'
+)
+source=(
+  "https://github.com/telegramdesktop/tdesktop/releases/download/v${pkgver}/tdesktop-${pkgver}-full.tar.gz"
+  "git+https://github.com/tdlib/td.git#commit=${_td_commit}"
+  # tg_owt and its submodules
+  "git+https://github.com/desktop-app/tg_owt.git#commit=${_tg_owt_commit}"
+  "git+https://gitlab.com/chromiumsrc/libyuv.git"
+  "git+https://github.com/cisco/sframe.git"
+  # Upstream combines all Rust dependencies into a single static archive
+  "git+https://github.com/dkaraush/tlottie.git#commit=${_tlottie_commit}"
+  "git+https://github.com/i582/wallet-engine.git#commit=${_wallet_engine_commit}"
+  "git+https://github.com/dkaraush/tinyasr.git#commit=${_tinyasr_commit}"
+  "git+https://github.com/dkaraush/tinylid.git#commit=${_tinylid_commit}"
+  "git+https://github.com/desktop-app/tmath.git#commit=${_tmath_commit}"
+  "git+https://github.com/desktop-app/tmarkdown.git#commit=${_tmarkdown_commit}"
+  # Crate entry point from the tdesktop_rust part in snap/snapcraft.yaml
+  "tdesktop-rust.lib.rs"
+)
+sha512sums=('5b535f8daf4c05942846492f01518f4d2f5047c68dfe93538750bcf1575a076567eae2604006c780bc60facf67b6ddbf09d4d53950a1cb7651a40699b3579575'
+            'b224a8488ce904af4c9aa03384878811af2fb779aee2bd7daa76acbd3adfd5e0688340e4eea619f069c324397dc0422002526b2f9445c9f3bc0344c767fbbd54'
+            'a46bb3e9fac3e07343bc32a4698a6204bf33e29f4f41d36e2fa5603a86a2f137f62fe6aa580c598ede7a13cf2e4d4b883d47ebea076c535a2448f53041078b4e'
+            'SKIP'
+            'SKIP'
+            'a7314f2d08e5a18e83f2d152f7b16f2279e8f43e5825b70f789cd3212d9455067251503dd18c9ae95a6a5ef764467a02aa1b177d196229ed4c9122669c0f95e1'
+            '65bcdd86fa48896d4640f813c6e363b96310396ccb14db80539b4eefabe554c732e8771dec25a11b08382a4cd974d04d57e940c887d8e6497c9354edfe2e2f41'
+            '412b129e16e9c3eea91d542fc10f8b448a5a733df8fc82f17a9e502dfdd7bd95c0a12dfa6fb1447aec31ff4b440ff0757bf9f01f0351279b2aeeb5ddf9de2be7'
+            'd1470cce77a8c4d3260e0800b256b9f10a2195fe3804fcc3403e11b3abb6303c5c659104d15cbeebc1f2d91d496732af776f5374ed73b779db06110673f8648e'
+            '2517312b5a11bd147b3f17e115cbd28568aed1a1e3575f528f23077b143f94afbabd093828ef9e60c7ad0232ad5961d38eefc32ab62cb81c5980d217194e1b2c'
+            '2572fc73e83e1eabc0fa96d3784173898f93ee69fcb0c236e9d154b36b9d76c89eb56e0579e937efac3f60bb162f3ab279eae4e07833b5207b62f8a88a7a8567'
+            'd495686b7993dbc3f92de5e0198d06d5248d987c4580f9814bb784a6593cd2ec1447e735472ed0ef80371a25f405ca4aa6fa8825721ffb89472fec704b1ad05b')
+
+# The program itself takes 40 minutes, 10 GB of memory and sources from the network, so it is only built when asked for:
+#     ENTROPY_TG_BUILD=1 makepkg
+# Without that (./forge builds every package this way) the package holds the switch and the launcher alone, and the plain
+# Telegram starts until the full one is installed over it.
+_full=${ENTROPY_TG_BUILD:-}
+if [[ -z $_full ]]; then
+  source=() sha512sums=() makedepends=()
+fi
+
+prepare() {
+  [[ -n $_full ]] || return 0
+  local _patches="$srcdir/tdesktop-$pkgver-full/Telegram/ThirdParty/patches"
+
+  cd "$srcdir/tg_owt"
+  git rm src/third_party/{abseil-cpp,libsrtp}
+
+  git submodule init
+  git submodule set-url src/third_party/libyuv "$srcdir/libyuv"
+  git submodule set-url src/third_party/sframe/src "$srcdir/sframe"
+  git -c protocol.file.allow=always submodule update
+
+  # Telegram's wallet bindings depend on the patched wallet-engine API
+  patch -d "$srcdir/wallet-engine" -Np1 -i "$_patches/wallet-engine.patch"
+  cargo fetch --locked --manifest-path "$srcdir/wallet-engine/bindgen/cpp/bindgen/Cargo.toml" --target host-tuple
+
+  install -Dm644 "$_patches"/tdesktop_rust/Cargo.{toml,lock} -t "$srcdir/tdesktop_rust/"
+  install -Dm644 "$srcdir/tdesktop-rust.lib.rs" "$srcdir/tdesktop_rust/src/lib.rs"
+
+  # Ours: the new files of the look, then the changes to Telegram's own.
+  cp -r "$startdir/client/." "$srcdir/tdesktop-$pkgver-full/Telegram/"
+  local p
+  for p in "$startdir"/patches/*.patch; do
+    [[ -e $p ]] || continue
+    patch -d "$srcdir/tdesktop-$pkgver-full" -Np1 -i "$p"
+  done
+
+  cd "$srcdir/tdesktop_rust"
+  cargo fetch --locked --target host-tuple
+}
+
+_build_tdesktop_rust() {
+  # Build unified tdesktop_rust archive
+  # Refer to upstream's tdesktop_rust part in snap/snapcraft.yaml
+  cd "$srcdir/tdesktop_rust"
+  export CARGO_PROFILE_RELEASE_LTO=true
+  export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1
+  cargo rustc --frozen --lib --release --crate-type staticlib,cdylib
+  install -Dm644 target/release/libtdesktop_rust.a -t install/lib/
+  install -Dm644 ../tlottie/include/tlottie.h -t install/include/tlottie/
+  install -Dm644 ../tinyasr/include/tinyasr.h -t install/include/tinyasr/
+  install -Dm644 ../tinylid/include/tinylid.h -t install/include/tinylid/
+  install -Dm644 ../tmath/include/tmath.h -t install/include/tmath/
+  cp -r ../tmath/replay/. install/include/tmath/
+  install -Dm644 ../tmarkdown/include/tmarkdown.h -t install/include/tmarkdown/
+  install -d install/include/wallet_engine
+  cargo run --frozen --manifest-path ../wallet-engine/bindgen/cpp/bindgen/Cargo.toml -- \
+    --library --out-dir install/include/wallet_engine \
+    target/release/libtdesktop_rust.so
+}
+
+_build_td() {
+  cmake -S "$srcdir/td" -B "$srcdir/td/build" -G Ninja \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX="$srcdir/td/install" \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -Wno-dev \
+    -DTD_E2E_ONLY=ON
+  cmake --build "$srcdir/td/build"
+  cmake --install "$srcdir/td/build"
+}
+
+_build_tg_owt() {
+  # Upstream stated that only static builds are really supported so that's what we'll do.
+  # https://github.com/desktop-app/tg_owt/issues/75#issuecomment-992061171
+  cmake -S "$srcdir/tg_owt" -B "$srcdir/tg_owt/build" -G Ninja \
+    -DCMAKE_BUILD_TYPE=None \
+    -DCMAKE_INSTALL_PREFIX="$srcdir/tg_owt/install" \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DBUILD_SHARED_LIBS=OFF
+  cmake --build "$srcdir/tg_owt/build"
+  cmake --install "$srcdir/tg_owt/build"
+}
+
+build() {
+  [[ -n $_full ]] || return 0
+  # makepkg.conf may say -march=native; the package has to run on any computer the image goes to.
+  CFLAGS=${CFLAGS//-march=native/-march=x86-64-v3}
+  CXXFLAGS=${CXXFLAGS//-march=native/-march=x86-64-v3}
+  RUSTFLAGS=${RUSTFLAGS//target-cpu=native/target-cpu=x86-64-v3}
+  export CMAKE_BUILD_PARALLEL_LEVEL=$_jobs CARGO_BUILD_JOBS=$_jobs
+  if command -v ccache >/dev/null; then export CMAKE_C_COMPILER_LAUNCHER=ccache CMAKE_CXX_COMPILER_LAUNCHER=ccache; fi
+
+  [[ -f $srcdir/tdesktop_rust/install/lib/libtdesktop_rust.a ]] || (_build_tdesktop_rust)
+  [[ -d $srcdir/td/install/lib/cmake/tde2e ]] || (_build_td)
+  [[ -d $srcdir/tg_owt/install/lib/cmake/tg_owt ]] || (_build_tg_owt)
+  [[ -z ${ENTROPY_TG_DEPS_ONLY:-} ]] || return 0
+
+  cmake -S "$srcdir/tdesktop-$pkgver-full" -B "$srcdir/build" -G Ninja \
+    -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBEXECDIR=lib \
+    -Dtde2e_DIR="$srcdir/td/install/lib/cmake/tde2e" \
+    -Dtg_owt_DIR="$srcdir/tg_owt/install/lib/cmake/tg_owt" \
+    -DCMAKE_PREFIX_PATH="$srcdir/tdesktop_rust/install" \
+    -DCMAKE_BUILD_TYPE=None \
+    -DDESKTOP_APP_USE_PACKAGED_FONTS=ON \
+    -DTDESKTOP_API_ID="$_api_id" \
+    -DTDESKTOP_API_HASH="$_api_hash"
+  cmake --build "$srcdir/build"
+}
+
+package() {
+  cp -a --no-preserve=ownership "$startdir/files/." "$pkgdir/"
+  install -Dm644 /usr/share/licenses/spdx/GPL-3.0-or-later.txt "$pkgdir/usr/share/licenses/$pkgname/GPL-3.0.txt"
+  [[ -n $_full ]] || return 0
+  # Only the program: its desktop entry, icons and translations are telegram-desktop's, which stays installed.
+  install -Dm755 "$srcdir/build/bin/Telegram" "$pkgdir/usr/lib/entropy/telegram/Telegram"
+  strip --strip-unneeded "$pkgdir/usr/lib/entropy/telegram/Telegram"
+  echo "$pkgver" > "$pkgdir/usr/lib/entropy/telegram/version"
+}

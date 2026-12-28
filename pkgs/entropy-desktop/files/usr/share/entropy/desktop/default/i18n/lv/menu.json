@@ -1,0 +1,167 @@
+{
+  "root": {
+    "label": "Iet"
+  },
+  "look": {
+    "label": "Izskats"
+  },
+  "look.theme": {
+    "label": "Tēma"
+  },
+  "look.wallpaper": {
+    "label": "Fons"
+  },
+  "look.font": {
+    "label": "Fonts"
+  },
+  "look.icons": {
+    "label": "Ikonas"
+  },
+  "look.bar.clock": {
+    "label": "Pulkstenis"
+  },
+  "look.bar.clock.sunday-24h": {
+    "label": "Svētdiena 14:30"
+  },
+  "look.bar.clock.sunday-12h": {
+    "label": "Svētdiena 2:30 PM"
+  },
+  "look.bar.clock.sunday-seconds-24h": {
+    "label": "Svētdiena 14:30:05"
+  },
+  "look.bar.clock.sunday-seconds-12h": {
+    "label": "Svētdiena 2:30:05 PM"
+  },
+  "look.bar.clock.time-24h": {
+    "label": "14:30"
+  },
+  "look.bar.clock.time-12h": {
+    "label": "2:30 PM"
+  },
+  "look.bar.clock.date-24h": {
+    "label": "Svēt. 3. maijs 14:30"
+  },
+  "look.bar.clock.date-12h": {
+    "label": "Svēt. 3. maijs 2:30 PM"
+  },
+  "look.bar.clock.week": {
+    "label": "3. maijs N18 2026"
+  },
+  "look.bar.clock.iso": {
+    "label": "2026-05-03 14:30"
+  },
+  "look.bar.clock.stacked-24h": {
+    "label": "14 — 30"
+  },
+  "look.bar.clock.stacked-12h": {
+    "label": "2 — 30 PM"
+  },
+  "look.bar.clock.stacked-date": {
+    "label": "03. maijs N18 '26"
+  },
+  "look.bar.clock.stacked-time": {
+    "label": "14 30"
+  },
+  "look.windows": {
+    "label": "Logi"
+  },
+  "look.windows.opaque": {
+    "label": "Necaurspīdīgi logi"
+  },
+  "look.windows.transparent": {
+    "label": "Caurspīdīgi logi"
+  },
+  "look.windows.glassy": {
+    "label": "Stikla logi"
+  },
+  "look.workspaces.windows": {
+    "label": "Peldošs"
+  },
+  "look.workspaces.tiles": {
+    "label": "Mozaīka"
+  },
+  "look.workspaces.columns": {
+    "label": "Ritināšana"
+  },
+  "programs.browsers": {
+    "label": "Pārlūks"
+  },
+  "programs.editors": {
+    "label": "Redaktors"
+  },
+  "programs.terminals": {
+    "label": "Terminālis"
+  },
+  "programs.games": {
+    "label": "Spēles"
+  },
+  "programs.services": {
+    "label": "Pakalpojums"
+  },
+  "programs.fonts": {
+    "label": "Fonts"
+  },
+  "settings.network": {
+    "label": "Tīkls"
+  },
+  "settings.network.name": {
+    "label": "Saimniekdatora nosaukums"
+  },
+  "settings.input-methods": {
+    "label": "Ievades metodes"
+  },
+  "settings.language": {
+    "label": "Valoda"
+  },
+  "settings.region.timezone": {
+    "label": "Laika josla"
+  },
+  "settings.region.formats": {
+    "label": "Formāti"
+  },
+  "settings.plugins": {
+    "label": "Spraudņi"
+  },
+  "settings.security": {
+    "label": "Drošība"
+  },
+  "settings.git": {
+    "label": "Git"
+  },
+  "capture.screenshot": {
+    "label": "Ekrānuzņēmums"
+  },
+  "capture.record.silent": {
+    "label": "Bez audio"
+  },
+  "capture.record.microphone": {
+    "label": "Ar darbvirsmas + mikrofona audio"
+  },
+  "capture.record.camera": {
+    "label": "Ar darbvirsmas + mikrofona audio + tīmekļa kamera"
+  },
+  "tools.emoji": {
+    "label": "Emocijzīmes"
+  },
+  "tools.send.clipboard": {
+    "label": "Starpliktuve"
+  },
+  "tools.send.file": {
+    "label": "Fails"
+  },
+  "help.keys": {
+    "label": "Taustiņu saīsnes"
+  },
+  "help.about": {
+    "label": "Par"
+  },
+  "leave.lock": {
+    "label": "Bloķēt"
+  },
+  "leave.hibernate": {
+    "label": "Ziemas miegs"
+  },
+  "leave.screensaver": {
+    "label": "Ekrānsaudzētājs"
+  }
+}

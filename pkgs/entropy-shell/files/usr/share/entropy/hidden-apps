@@ -1,0 +1,20 @@
+# Entries that packages put in the program list and nobody opens from there: test tools, second names for the same
+# program, helpers. One file name of /usr/share/applications a line. /usr/lib/entropy/hide-apps hides them.
+Alacritty.desktop
+btop.desktop
+cmake-gui.desktop
+fcitx5-configtool.desktop
+foot-server.desktop
+footclient.desktop
+heimdall.desktop
+lstopo.desktop
+micro.desktop
+org.kde.kdeconnect.nonplasma.desktop
+org.kde.kdeconnect.sms.desktop
+org.kde.kwrite.desktop
+qv4l2.desktop
+qvidcap.desktop
+uuctl.desktop
+vim.desktop
+vkcube.desktop
+vkcubepp.desktop

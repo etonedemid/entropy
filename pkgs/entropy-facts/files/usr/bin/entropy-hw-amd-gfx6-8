@@ -1,0 +1,6 @@
+#!/usr/bin/entropy-facts
+# entropy:summary=Detect whether amdgpu drives an AMD GPU from GCN 1 to 4 (GFX6-8, Southern Islands to Polaris).
+# entropy:hidden=true
+
+# Entropy's own program does this (docs/facts.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-facts "$0" "$@"

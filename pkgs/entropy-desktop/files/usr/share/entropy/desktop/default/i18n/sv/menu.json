@@ -1,0 +1,167 @@
+{
+  "root": {
+    "label": "Gå"
+  },
+  "look": {
+    "label": "Utseende"
+  },
+  "look.theme": {
+    "label": "Tema"
+  },
+  "look.wallpaper": {
+    "label": "Bakgrund"
+  },
+  "look.font": {
+    "label": "Typsnitt"
+  },
+  "look.icons": {
+    "label": "Ikoner"
+  },
+  "look.bar.clock": {
+    "label": "Klocka"
+  },
+  "look.bar.clock.sunday-24h": {
+    "label": "Söndag 14:30"
+  },
+  "look.bar.clock.sunday-12h": {
+    "label": "Söndag 2:30 PM"
+  },
+  "look.bar.clock.sunday-seconds-24h": {
+    "label": "Söndag 14:30:05"
+  },
+  "look.bar.clock.sunday-seconds-12h": {
+    "label": "Söndag 2:30:05 PM"
+  },
+  "look.bar.clock.time-24h": {
+    "label": "14:30"
+  },
+  "look.bar.clock.time-12h": {
+    "label": "2:30 PM"
+  },
+  "look.bar.clock.date-24h": {
+    "label": "sön 3 maj 14:30"
+  },
+  "look.bar.clock.date-12h": {
+    "label": "sön 3 maj 2:30 PM"
+  },
+  "look.bar.clock.week": {
+    "label": "3 maj V18 2026"
+  },
+  "look.bar.clock.iso": {
+    "label": "2026-05-03 14:30"
+  },
+  "look.bar.clock.stacked-24h": {
+    "label": "14 — 30"
+  },
+  "look.bar.clock.stacked-12h": {
+    "label": "2 — 30 PM"
+  },
+  "look.bar.clock.stacked-date": {
+    "label": "03 maj V18 '26"
+  },
+  "look.bar.clock.stacked-time": {
+    "label": "14 30"
+  },
+  "look.windows": {
+    "label": "Fönster"
+  },
+  "look.windows.opaque": {
+    "label": "Ogenomskinliga fönster"
+  },
+  "look.windows.transparent": {
+    "label": "Genomskinliga fönster"
+  },
+  "look.windows.glassy": {
+    "label": "Glasfönster"
+  },
+  "look.workspaces.windows": {
+    "label": "Flytande"
+  },
+  "look.workspaces.tiles": {
+    "label": "Kakling"
+  },
+  "look.workspaces.columns": {
+    "label": "Rullning"
+  },
+  "programs.browsers": {
+    "label": "Webbläsare"
+  },
+  "programs.editors": {
+    "label": "Redigerare"
+  },
+  "programs.terminals": {
+    "label": "Terminal"
+  },
+  "programs.games": {
+    "label": "Spel"
+  },
+  "programs.services": {
+    "label": "Tjänst"
+  },
+  "programs.fonts": {
+    "label": "Typsnitt"
+  },
+  "settings.network": {
+    "label": "Nätverk"
+  },
+  "settings.network.name": {
+    "label": "Värdnamn"
+  },
+  "settings.input-methods": {
+    "label": "Inmatningsmetoder"
+  },
+  "settings.language": {
+    "label": "Språk"
+  },
+  "settings.region.timezone": {
+    "label": "Tidszon"
+  },
+  "settings.region.formats": {
+    "label": "Format"
+  },
+  "settings.plugins": {
+    "label": "Insticksmoduler"
+  },
+  "settings.security": {
+    "label": "Säkerhet"
+  },
+  "settings.git": {
+    "label": "Git"
+  },
+  "capture.screenshot": {
+    "label": "Skärmbild"
+  },
+  "capture.record.silent": {
+    "label": "Utan ljud"
+  },
+  "capture.record.microphone": {
+    "label": "Med skrivbords- + mikrofonljud"
+  },
+  "capture.record.camera": {
+    "label": "Med skrivbords- + mikrofonljud + webbkamera"
+  },
+  "tools.emoji": {
+    "label": "Emoji"
+  },
+  "tools.send.clipboard": {
+    "label": "Urklipp"
+  },
+  "tools.send.file": {
+    "label": "Fil"
+  },
+  "help.keys": {
+    "label": "Tangentgenvägar"
+  },
+  "help.about": {
+    "label": "Om"
+  },
+  "leave.lock": {
+    "label": "Lås"
+  },
+  "leave.hibernate": {
+    "label": "Dvala"
+  },
+  "leave.screensaver": {
+    "label": "Skärmsläckare"
+  }
+}

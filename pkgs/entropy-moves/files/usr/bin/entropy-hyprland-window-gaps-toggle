@@ -1,0 +1,5 @@
+#!/usr/bin/entropy-moves
+# entropy:summary=Toggles the window gaps globally between no gaps and the default.
+
+# Entropy's own program does this (docs/moves.md). The line below is for those who start this file with bash.
+exec /usr/bin/entropy-moves "$0" "$@"
