@@ -1,0 +1,334 @@
+#!/bin/bash
+
+# entropy:summary=Use your own model server, or any OpenAI-compatible one, in OpenCode and Pi
+# entropy:args=[list|find [--json]] [add [--name <name>] [lmstudio|ollama|<address>]] [models [--json]|refresh|default|remove <id>] [use <id> [--model <model>] [--agent opencode|pi]]
+# entropy:examples=entropy agent provider find | entropy agent provider add lmstudio | entropy agent provider add 192.168.1.5:8080 | entropy agent provider add https://api.example.com/v1 | entropy agent provider use lmstudio --model qwen3.5-9b --agent pi | entropy agent provider default lmstudio | entropy agent provider remove lmstudio
+
+# Which ones were added here is kept in ~/.config/entropy/providers.json, and
+# only those are ever changed or removed. OpenCode and Pi keep them in their
+# own settings. A key is a file only its owner reads; both point to that file.
+
+set -uo pipefail
+umask 077
+
+config=${XDG_CONFIG_HOME:-$HOME/.config}
+state="$config/entropy/providers.json"
+keys="$config/entropy/provider-keys"
+pi_dir=${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}
+events=false
+code=000
+work=$(mktemp -d) || exit 1
+trap 'rm -rf "${work:?}"' EXIT
+
+t() { local key=$1; shift; entropy-i18n "agents.server.$key" "$@"; }
+tell() { if [[ $events == "true" ]]; then echo "@@entropy $1 $2"; elif [[ $1 == "done" ]]; then echo "$2"; else echo "$2" >&2; fi; }
+fail() { tell error "$1"; exit 1; }
+
+known() { jq -e --arg id "$1" 'has($id)' "$state" &>/dev/null; }
+in_opencode() { jq -e --arg id "$1" '.provider | has($id)' "$(opencode_file)" &>/dev/null; }
+
+# FILE FILTER [JQ ARGS]: changes a JSON file in one step, through a link, and
+# leaves one that is no plain JSON alone.
+change() {
+  local file=$1 filter=$2 target from new
+  shift 2
+  mkdir -p "${file%/*}" || return 1
+  target=$(realpath -m "$file")
+  from=$target
+  if [[ -s $target ]]; then
+    jq -e 'type == "object"' "$target" &>/dev/null || return 1
+  else
+    from="$work/empty"
+    echo '{}' >"$from"
+  fi
+  new=$(mktemp "$target.XXXXXX") || return 1
+  [[ $from != "$target" ]] || chmod --reference="$target" "$new"
+  if jq "$@" "$filter" "$from" >"$new" && [[ -s $new ]] && mv "$new" "$target"; then return 0; fi
+  rm -f "${new:?}"
+  return 1
+}
+
+opencode_file() {
+  local dir="$config/opencode"
+  if [[ ! -e $dir/opencode.json && -e $dir/opencode.jsonc ]]; then echo "$dir/opencode.jsonc"; else echo "$dir/opencode.json"; fi
+}
+
+# URL [KEY FILE]: asks for a page. The answer goes to $work/body, its number to
+# $code. A key never shows in the list of processes and follows no redirect.
+ask() {
+  local header=()
+  if [[ -n ${2:-} && -s $2 ]]; then
+    printf 'Authorization: Bearer %s\n' "$(<"$2")" >"$work/header"
+    header=(-H "@$work/header")
+  fi
+  code=$(curl -s --globoff --connect-timeout 4 -m 12 --max-filesize 20000000 --proto '=http,https' "${header[@]}" -o "$work/body" -w '%{http_code}' "$1" 2>/dev/null) || code=000
+}
+
+# URL [KEY FILE]: its models go to $work/list as [{id, context}], without the ones that don't write text.
+models_of() {
+  local url=$1 key=${2:-}
+  : >"$work/list"
+  # LM Studio's own list says which models only make embeddings, and how much each can read.
+  if [[ -z $key ]]; then
+    ask "${url%/v1}/api/v0/models"
+    if [[ $code == "200" ]] && jq -ce '[.data[] | select(.type == "llm" or .type == "vlm") | {id, context: (.loaded_context_length // .max_context_length), loaded: (.state == "loaded")}] | select(length > 0)' "$work/body" >"$work/list" 2>/dev/null; then return 0; fi
+  fi
+  ask "$url/models" "$key"
+  [[ $code == "200" ]] || return 1
+  jq -ce '(if type == "array" then . else (.data // .models) end) | if type == "array" then . else error("no list") end
+    | [.[] | select(type == "object") | {id: (.id // .name), context: (.context_length // .context_window // .max_model_len // .max_context_length // null)}
+       | select((.id | type) == "string" and .id != "") | select(.id | test("embed|rerank|whisper|tts|dall-e|moderation"; "i") | not)
+       | .context |= (if type == "number" and . > 0 then floor else null end)]' "$work/body" >"$work/list" 2>/dev/null
+}
+
+lmstudio_url() {
+  local port
+  port=$(jq -r '.port // empty' "$HOME/.lmstudio/.internal/http-server-config.json" 2>/dev/null)
+  [[ $port =~ ^[0-9]+$ ]] || port=1234
+  echo "http://127.0.0.1:$port/v1"
+}
+
+answers() { curl -s -o /dev/null --connect-timeout 1 -m 3 "$1/models"; }
+
+# LM Studio's server is off until asked for.
+wake() {
+  local id=$1 url=$2
+  answers "$url" && return
+  [[ $id == "lmstudio" && $url == "$(lmstudio_url)" && -x $HOME/.lmstudio/bin/lms ]] || return 1
+  tell status "$(t starting)"
+  timeout 40 "$HOME/.lmstudio/bin/lms" server start </dev/null &>/dev/null
+  for _ in {1..20}; do answers "$url" && return; sleep 0.5; done
+  return 1
+}
+
+# The servers that answer on this computer, on the ports programs use for it.
+find_servers() {
+  local entry id name url
+  local places=("lmstudio|LM Studio|$(lmstudio_url)" "ollama|Ollama|http://127.0.0.1:11434/v1" "llamacpp|llama.cpp|http://127.0.0.1:8080/v1"
+    "vllm|vLLM|http://127.0.0.1:8000/v1" "jan|Jan|http://127.0.0.1:1337/v1" "koboldcpp|KoboldCpp|http://127.0.0.1:5001/v1" "gpt4all|GPT4All|http://127.0.0.1:4891/v1")
+  for entry in "${places[@]}"; do
+    IFS='|' read -r id name url <<<"$entry"
+    (
+      trap - EXIT
+      curl -s --connect-timeout 0.5 -m 2 "$url/models" 2>/dev/null |
+        jq -ce --arg id "$id" --arg name "$name" --arg url "$url" 'select((.data | type) == "array") | {id: $id, name: $name, url: $url, models: (.data | length)}' >"$work/found.$id" 2>/dev/null
+    ) &
+  done
+  wait
+  cat "$work"/found.* 2>/dev/null | jq -sc .
+}
+
+# ID NAME URL ICON KEY-FILE, with the models in $work/list: written to OpenCode, to Pi when it is here, and to our own list.
+save() {
+  local id=$1 name=$2 url=$3 icon=$4 key=$5 local=false
+  [[ -n $key ]] || local=true
+  change "$(opencode_file)" '
+    .provider[$id] = {npm: "@ai-sdk/openai-compatible", name: $name,
+      options: ({baseURL: $url} + if $key != "" then {apiKey: "{file:\($key)}"} else {} end),
+      models: ($list[0] | map({key: .id, value: ({name: .id} + if .context then {limit: {context: .context, output: ([.context / 4 | floor, 32000] | min)}} else {} end)}) | from_entries)}
+    | if (.enabled_providers | type) == "array" and (.enabled_providers | index($id)) == null then .enabled_providers += [$id] else . end
+    | if (.disabled_providers | type) == "array" then .disabled_providers -= [$id] else . end' \
+    --arg id "$id" --arg name "$name" --arg url "$url" --arg key "$key" --slurpfile list "$work/list" || return 1
+  if [[ -d $pi_dir ]] || entropy-cmd-present pi; then
+    change "$pi_dir/models.json" '
+      .providers[$id] = ({baseUrl: $url, api: "openai-completions", apiKey: (if $key != "" then "!cat " + ($key | @sh) else "none" end),
+        models: ($list[0] | map({id} + if .context then {contextWindow: .context, maxTokens: ([.context / 4 | floor, 32000] | min)} else {} end))}
+        + if $local then {compat: {supportsDeveloperRole: false, supportsReasoningEffort: false}} else {} end)' \
+      --arg id "$id" --arg url "$url" --arg key "$key" --slurpfile list "$work/list" --argjson local "$local" || tell status "$(t piSkipped)"
+  fi
+  # What was chosen for it stays; the only model there is needs no choice.
+  change "$state" '.[$id] = ((.[$id] // {}) | {model, agent} | with_entries(select(.value != null)))
+      + {name: $name, url: $url, icon: $icon, key: ($key != ""), models: ($list[0] | length)}
+      + if ($list[0] | length) == 1 then {model: $list[0][0].id} else {} end' \
+    --arg id "$id" --arg name "$name" --arg url "$url" --arg icon "$icon" --arg key "$key" --slurpfile list "$work/list"
+}
+
+# What somebody pasted, as the address of an API: "192.168.1.5:8080", or a page below it.
+address() {
+  local url=${1//[[:space:]]/} host
+  if [[ $url != http://* && $url != https://* ]]; then
+    host=${url%%/*}
+    if [[ $host =~ ^(localhost|[0-9.]+|[^.]+|.*\.(local|lan|home|internal|ts\.net))$ || $host =~ :[0-9]+$ ]]; then url="http://$url"; else url="https://$url"; fi
+  fi
+  url=${url%%[?#]*}
+  while [[ $url == */ ]]; do url=${url%/}; done
+  url=${url%/chat/completions}
+  url=${url%/models}
+  [[ $url =~ ^https?://(\[[0-9a-fA-F:]+\]|[A-Za-z0-9._-]+)(:[0-9]{1,5})?(/[A-Za-z0-9._~/-]*)?$ ]] && echo "$url"
+}
+
+add() {
+  local name="" what="" url="" id="" icon=local key="" tries=0 found="" refused typed try host base n candidates
+  while (($#)); do
+    case $1 in
+    --events) events=true; shift ;;
+    --name) name=${2:?--name needs a name}; shift 2 ;;
+    *) what=$1; shift ;;
+    esac
+  done
+  if [[ -z $what ]]; then
+    if [[ $events == "true" ]]; then
+      tell status "$(t address)"
+      echo "@@entropy address "
+      IFS= read -r what || exit 1
+    else
+      what=$(gum input --placeholder "localhost:8080" --prompt "$(t address): ") || exit 1
+    fi
+  fi
+  tell status "$(t checking)"
+  case $what in
+  lmstudio | lm-studio)
+    id=lmstudio; icon=lmstudio; name=${name:-LM Studio}; url=$(lmstudio_url)
+    wake "$id" "$url" || fail "$(t lmstudioOff)"
+    ;;
+  ollama) id=ollama; icon=ollama; name=${name:-Ollama}; url=http://127.0.0.1:11434/v1 ;;
+  *)
+    url=$(address "$what")
+    [[ -n $url ]] || fail "$(t badAddress)"
+    ;;
+  esac
+
+  # The address as given, or with the /v1 that most of them have below it.
+  candidates=("$url")
+  [[ $url == */v[0-9]* ]] || candidates=("$url/v1" "$url")
+  while :; do
+    refused=false
+    for try in "${candidates[@]}"; do
+      if models_of "$try" "$key"; then found=$try; break; fi
+      if [[ $code == "401" || $code == "403" ]]; then refused=true; candidates=("$try"); break; fi
+    done
+    [[ -z $found ]] || break
+    [[ $refused == "true" ]] || fail "$(t noAnswer "$url")"
+    ((tries++ < 3)) || fail "$(t keyRefused)"
+    if [[ $events == "true" ]]; then
+      echo "@@entropy key $(if ((tries > 1)); then t keyRefused; else t needsKey; fi)"
+      IFS= read -r typed || exit 1
+    else
+      typed=$(gum input --password --prompt "$(t needsKey) ") || exit 1
+    fi
+    typed=${typed//[[:space:]]/}
+    [[ $typed =~ ^[[:graph:]]+$ ]] || continue
+    printf '%s' "$typed" >"$work/key"
+    key="$work/key"
+  done
+  url=$found
+  [[ $(jq length "$work/list") != "0" ]] || fail "$(t noModels)"
+
+  if [[ -z $id ]]; then
+    host=${url#*://}
+    host=${host%%/*}
+    case $host in
+    127.0.0.1:* | localhost:* | \[::1\]:*) name=${name:-localhost:${host##*:}} ;;
+    *) name=${name:-${host#api.}} ;;
+    esac
+    # The same address again is the same one, not a second.
+    id=$(jq -r --arg url "$url" 'first(to_entries[] | select(.value.url == $url) | .key) // empty' "$state" 2>/dev/null)
+    if [[ -z $id ]]; then
+      base=$(tr '[:upper:]' '[:lower:]' <<<"$name" | sed -E 's/[^a-z0-9]+/-/g; s/^-+|-+$//g')
+      base=${base:-server}
+      id=$base
+      n=2
+      while known "$id" || in_opencode "$id"; do id="$base-$((n++))"; done
+    fi
+  elif ! known "$id" && in_opencode "$id"; then
+    # One of that name that somebody set up by hand stays as it is.
+    id="$id-entropy"
+  fi
+  if [[ -n $key ]]; then
+    mkdir -p "$keys" && install -m 600 "$key" "$keys/$id" || fail "$(t notSaved)"
+    key="$keys/$id"
+  fi
+  save "$id" "$name" "$url" "$icon" "$key" || fail "$(t notSaved)"
+  [[ $events != "true" ]] || echo "@@entropy server $id"
+  tell done "$(t added "$name" "$(jq length "$work/list")")"
+}
+
+# The models as they are now, before a session. A server that is off keeps the ones it had.
+refresh() {
+  local id=${1:?refresh needs an id} name url icon key=""
+  known "$id" || exit 1
+  IFS=$'\t' read -r name url icon < <(jq -r --arg id "$id" '.[$id] | [.name, .url, .icon] | @tsv' "$state")
+  [[ ! -s $keys/$id ]] || key="$keys/$id"
+  wake "${id%-entropy}" "$url" && models_of "$url" "$key" && [[ $(jq length "$work/list") != "0" ]] || fail "$(t noAnswer "$url")"
+  save "$id" "$name" "$url" "$icon" "$key"
+}
+
+models() {
+  local id=${1:?models needs an id} agents=(opencode)
+  known "$id" || exit 1
+  if [[ ${2:-} != "--json" ]]; then
+    jq -r --arg id "$id" '.provider[$id].models | keys_unsorted[]' "$(opencode_file)"
+    return
+  fi
+  # As the server has them now, or as they were when it last answered.
+  (refresh "$id") &>/dev/null && [[ -s $work/list ]] ||
+    jq -c --arg id "$id" '[.provider[$id].models | to_entries[] | {id: .key, context: .value.limit.context}]' "$(opencode_file)" >"$work/list"
+  if entropy-cmd-present pi; then agents+=(pi); fi
+  jq -c --arg id "$id" --slurpfile list "$work/list" '.[$id] | {id: $id, name, icon, model, agent: (.agent // "opencode"),
+    models: ($list[0] | sort_by(.loaded != true)), agents: $ARGS.positional}' "$state" --args "${agents[@]}"
+}
+
+# Which model it opens on, and in which agent.
+use() {
+  local id=${1:?use needs an id}
+  known "$id" || fail "$(t unknown "$id")"
+  shift
+  while (($#)); do
+    case $1 in
+    --model)
+      jq -e --arg id "$id" --arg model "${2:?--model needs a model}" '.provider[$id].models | has($model)' "$(opencode_file)" >/dev/null || fail "$(t noSuchModel "$2")"
+      change "$state" '.[$id].model = $to' --arg id "$id" --arg to "$2" || exit 1
+      ;;
+    --agent)
+      [[ ${2:-} == "opencode" || ${2:-} == "pi" ]] || fail "opencode | pi"
+      change "$state" '.[$id].agent = $to' --arg id "$id" --arg to "$2" || exit 1
+      ;;
+    *) fail "Unexpected argument: $1" ;;
+    esac
+    shift 2
+  done
+}
+
+# What Super+Shift+Ctrl+A starts, until another one is chosen.
+default() {
+  local id=${1:?default needs an id}
+  known "$id" || fail "$(t unknown "$id")"
+  mkdir -p "$HOME/.config/entropy/defaults" && printf 'server:%s\n' "$id" >"$HOME/.config/entropy/defaults/agent"
+}
+
+remove() {
+  local id=${1:?remove needs an id}
+  known "$id" || fail "$(t unknown "$id")"
+  change "$(opencode_file)" 'del(.provider[$id]) | if (.enabled_providers | type) == "array" then .enabled_providers -= [$id] else . end' --arg id "$id" || fail "$(t notSaved)"
+  [[ ! -s $pi_dir/models.json ]] || change "$pi_dir/models.json" 'del(.providers[$id])' --arg id "$id"
+  rm -f "${keys:?}/${id:?}"
+  change "$state" 'del(.[$id])' --arg id "$id"
+  # As the default it would open nothing.
+  if [[ $(cat "$HOME/.config/entropy/defaults/agent" 2>/dev/null) == "server:$id" ]]; then : >"$HOME/.config/entropy/defaults/agent"; fi
+}
+
+case ${1:-list} in
+list)
+  if [[ ${2:-} == "--json" ]]; then jq -c . "$state" 2>/dev/null || echo '{}'
+  else jq -r 'to_entries[] | "\(.key)\t\(.value.name)\t\(.value.url)\t\(.value.models)"' "$state" 2>/dev/null | column -t -s $'\t'; fi
+  ;;
+find)
+  if [[ ${2:-} == "--json" ]]; then
+    have=()
+    if entropy-cmd-present lm-studio || [[ -x $HOME/.lmstudio/bin/lms ]]; then have+=(lm-studio); fi
+    if entropy-cmd-present lm-bionic; then have+=(bionic); fi
+    if entropy-cmd-present ollama; then have+=(ollama); fi
+    find_servers | jq -c '{servers: ., installed: $ARGS.positional}' --args "${have[@]}"
+  else find_servers | jq -r '.[] | "\(.id)\t\(.name)\t\(.url)\t\(.models)"' | column -t -s $'\t'; fi
+  ;;
+add) shift; add "$@" ;;
+models | use | default)
+  "$@"
+  ;;
+refresh) shift; refresh "$@" ;;
+remove) shift; remove "$@" ;;
+*)
+  echo "Usage: entropy agent provider [list|find [--json]] [add [--name <name>] [lmstudio|ollama|<address>]] [models [--json]|refresh|default|remove <id>] [use <id> [--model <model>] [--agent opencode|pi]]" >&2
+  exit 2
+  ;;
+esac

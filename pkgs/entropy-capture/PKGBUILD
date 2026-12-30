@@ -3,12 +3,12 @@
 # keeps gpu-screen-recorder, in place of six scripts, slurp, grim, hyprpicker and wl-copy (docs/capture.md).
 pkgname=entropy-capture
 pkgver=1.0
-pkgrel=4
+pkgrel=5
 pkgdesc="Entropy capture: pictures and films of the screen, the text and the QR codes on it, and its colors"
 arch=(x86_64)
 license=(MIT)
-# entropy-keys sends the notices. What follows zbar is for the scripts in /usr/lib/entropy/capture.
-depends=(glibc zlib bash entropy-theme entropy-keys libnotify gpu-screen-recorder ffmpeg tesseract zbar grim slurp hyprpicker wl-clipboard jq)
+# entropy-keys sends the notices, spectacle edits a picture. What follows zbar is for the scripts in /usr/lib/entropy/capture.
+depends=(glibc zlib bash entropy-theme entropy-keys libnotify gpu-screen-recorder ffmpeg tesseract zbar grim slurp hyprpicker wl-clipboard jq spectacle)
 options=(!debug)
 build() {
   # As in entropy-core: for any computer with this kind of processor, and hardened.

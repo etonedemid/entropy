@@ -2,7 +2,7 @@
 # The desktop's own files: what is left of the packages omarchy and omarchy-settings that no other package of ours holds.
 pkgname=entropy-desktop
 pkgver=1.0
-pkgrel=2
+pkgrel=5
 pkgdesc="Entropy desktop: commands, settings, themes and the shell's plain parts"
 arch=(any)
 license=(MIT)

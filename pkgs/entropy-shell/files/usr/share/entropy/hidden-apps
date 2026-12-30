@@ -12,6 +12,7 @@ micro.desktop
 org.kde.kdeconnect.nonplasma.desktop
 org.kde.kdeconnect.sms.desktop
 org.kde.kwrite.desktop
+org.kde.spectacle.desktop
 qv4l2.desktop
 qvidcap.desktop
 uuctl.desktop

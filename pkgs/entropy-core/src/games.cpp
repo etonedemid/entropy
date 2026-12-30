@@ -85,7 +85,7 @@ std::map<int, std::optional<string>> window_games(const Json &windows, const Jso
 // Programs whose unit counts as background work. A terminal running one of these yields as a whole.
 const std::set<string> WORKERS = {"make", "ninja", "cmake", "meson", "cc1", "cc1plus", "gcc", "g++", "clang", "clang++", "ld", "ld.lld", "mold",
                                   "rustc", "cargo", "go", "gradle", "javac", "dotnet", "msbuild", "emcc", "nvcc", "makepkg", "ffmpeg",
-                                  "zstd", "xz", "rsync", "mkarchiso", "mksquashfs", "claude", "codex", "opencode", "pi", "qwen",
+                                  "zstd", "xz", "rsync", "mkarchiso", "mksquashfs", "claude", "codex", "hermes", "opencode", "pi", "qwen",
                                   "llama-server", "llama-cli", "ollama"};
 // Programs that are part of playing: their unit is never touched, and neither is the desktop's.
 const std::set<string> KEEP = {"pipewire", "pipewire-pulse", "wireplumber", "steam", "steamwebhelper", "gamescope", "Discord",

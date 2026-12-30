@@ -1,0 +1,8 @@
+#!/bin/bash
+# Author: etonedemid
+# Opens a picture in KDE's editor: crop, arrows, shapes, blur, text, numbers. On Wayland Spectacle starts under KWin only, even for a
+# picture that is there already; on X11 it asks for nothing of the kind.
+[[ -f ${1:-} ]] || { echo "usage: capture-edit PICTURE" >&2; exit 2; }
+command -v spectacle >/dev/null || exec xdg-open "$1"
+# An instance of its own: a second picture would take the place of the first one, with all that was drawn on it.
+exec uwsm-app -- env QT_QPA_PLATFORM=xcb spectacle --new-instance --edit-existing "$(realpath -- "$1")"

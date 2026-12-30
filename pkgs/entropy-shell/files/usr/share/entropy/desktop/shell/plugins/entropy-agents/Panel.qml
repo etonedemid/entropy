@@ -111,7 +111,8 @@ Panel {
     id: here
     command: ["bash", "-c",
       'chosen=$(entropy-default-agent 2>/dev/null); pass=; name=$chosen\n'
-      + 'if [[ -z $chosen ]]; then for a in claude opencode pi codex; do command -v $a >/dev/null && { pass=$a; name=$a; break; }; done; fi\n'
+      + '[[ $chosen != server:* ]] || name=$(jq -r --arg id "${chosen#server:}" ".[\\$id].name // empty" ~/.config/entropy/providers.json)\n'
+      + 'if [[ -z $chosen ]]; then for a in claude opencode pi hermes codex; do command -v $a >/dev/null && { pass=$a; name=$a; break; }; done; fi\n'
       + 'dir=$(entropy-cmd-terminal-cwd 2>/dev/null); dir=${dir:-$HOME}\n'
       + '[[ $dir == "$HOME" && -d $HOME/Work ]] && dir=$HOME/Work\n'
       + 'printf "%s\\n%s\\n%s\\n" "$pass" "$name" "$dir"']

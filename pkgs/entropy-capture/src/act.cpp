@@ -49,6 +49,8 @@ int not_copied(const std::string &why, std::string_view what) {
     return 1;
 }
 
+constexpr std::string_view editor = "/usr/lib/entropy/capture-edit";
+
 // The part of the screen that is picked, as a PNG; "" when it was none.
 Result<std::string> picked(Mode mode) {
     auto taken = take(mode, false);
@@ -62,16 +64,18 @@ Result<std::string> picked(Mode mode) {
 
 int shot(Texts words) {
     Mode mode = Mode::smart;
-    bool fullscreen = false, copy = false, keep = false;
+    bool fullscreen = false, copy = false, keep = false, edit = false;
     for (const auto &word : words) {
         if (word == "copy") copy = true;
         else if (word == "save") keep = true;
+        else if (word == "edit") edit = true;
         else if (word == "region") mode = Mode::region, fullscreen = false;
         else if (word == "windows") mode = Mode::windows, fullscreen = false;
         else if (word == "smart") mode = Mode::smart, fullscreen = false;
         else if (word == "fullscreen") fullscreen = true;
     }
     if (!copy && !keep) copy = keep = true;
+    keep = keep || edit;                        // the editor opens a file
     const std::string folder = from_root(or_else("ENTROPY_SCREENSHOT_DIR", user_folder("XDG_PICTURES_DIR", "Pictures") + "/Screenshots"));
     auto taken = take(mode, fullscreen);
     if (!taken) return not_saved(taken.error().text, folder);
@@ -89,7 +93,8 @@ int shot(Texts words) {
     int code = 0;
     if (copy)
         if (auto done = to_clipboard(picture, "image/png"); !done) code = not_copied(done.error().text, "The picture was not copied");
-    if (keep) notice({"--app-name", "Screenshot", "--image", file, std::string(base_name(file)), "--action", word("screenshotOpen"), "xdg-open", "--with", file});
+    if (edit) return std::max(code, become({std::string(editor), file}));
+    if (keep) notice({"--app-name", "Screenshot", "--image", file, std::string(base_name(file)), "--action", word("screenshotEdit"), std::string(editor), "--action", word("screenshotOpen"), "xdg-open", "--with", file});
     else if (!code) tell_person({"Copied"});
     return code;
 }

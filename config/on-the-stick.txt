@@ -1,9 +1,9 @@
 ENTROPY 1.0, "heat death"
 
 [  1  ] try it
-         Put the ISO on a USB stick:   sudo dd if=entropyos-1.0-x86_64.iso of=/dev/sdX bs=4M oflag=direct status=progress
+         Put the ISO on a USB stick:   sudo dd if=THE-IMAGE.iso of=/dev/sdX bs=4M oflag=direct status=progress
          sdX is the stick, everything on it goes away. Then start the computer from it. Nothing on the disks changes.
-         Secure Boot has to be off for the stick, unless the image was signed with this computer's keys.
+         Turn Secure Boot off in the BIOS before you start from the stick.
 
 [  2  ] install it
          On the live desktop: start menu, "Install Entropy".

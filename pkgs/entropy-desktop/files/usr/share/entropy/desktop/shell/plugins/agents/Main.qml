@@ -265,7 +265,56 @@ Item {
   readonly property string orderPath: (Quickshell.env("XDG_STATE_HOME") || home + "/.local/state") + "/entropy/agents/order.json"
   property var providerOrder: []
 
-  readonly property var panelProviders: orderedProviders(accountLines(subscribedProviders).concat(localModelLines.filter(localModelAdded)))
+  readonly property var panelProviders: orderedProviders(accountLines(subscribedProviders).concat(ownAgentLines, serverLines, localModelLines.filter(localModelAdded)))
+
+  // Agents that bring their own sign-in get a line when they are added, and
+  // the default one always has it.
+  property var addedAgents: []
+  readonly property var ownAgentLines: [{ id: "pi", name: "Pi" }, { id: "hermes", name: "Hermes" }].filter(function(a) {
+    return (addedAgents.indexOf(a.id) >= 0 || defaultAgent === a.id) && !subscribedProviders.some(function(p) { return p.providerId === a.id })
+  }).map(function(a) { return { providerId: a.id, providerName: a.name, lineId: "agent/" + a.id, iconId: a.id, ownAgent: true } })
+
+  function setAgentAdded(id, added) {
+    var next = addedAgents.filter(function(a) { return a !== id }).concat(added ? [id] : [])
+    addedAgents = next
+    addedAgentsFile.setText(JSON.stringify(next) + "\n")
+  }
+
+  FileView {
+    id: addedAgentsFile
+    path: (Quickshell.env("XDG_STATE_HOME") || root.home + "/.local/state") + "/entropy/agents/added.json"
+    watchChanges: true
+    atomicWrites: true
+    printErrors: false
+    onLoaded: {
+      var kept = []
+      try { kept = JSON.parse(text()) } catch (e) { kept = [] }
+      root.addedAgents = Array.isArray(kept) ? kept.map(String) : []
+    }
+    onLoadFailed: root.addedAgents = []
+    onFileChanged: reload()
+  }
+
+  // A line for each server added with `entropy agent provider add`.
+  property var serverLines: []
+
+  FileView {
+    path: (Quickshell.env("XDG_CONFIG_HOME") || root.home + "/.config") + "/entropy/providers.json"
+    watchChanges: true
+    printErrors: false
+    onLoaded: {
+      var kept = {}
+      try { kept = JSON.parse(text()) || {} } catch (e) { kept = {} }
+      root.serverLines = Object.keys(kept).map(function(id) {
+        var s = kept[id] || {}
+        return { providerId: "server", providerName: String(s.name || id), lineId: "server/" + id, iconId: String(s.icon || "local"),
+                 server: { id: id, address: String(s.url || "").replace(/^https?:\/\//, "").replace(/\/v1$/, ""), models: Number(s.models) || 0,
+                           model: String(s.model || ""), agent: String(s.agent || "opencode") } }
+      })
+    }
+    onLoadFailed: root.serverLines = []
+    onFileChanged: reload()
+  }
 
   // A line for each coding model set up here or running on a paired
   // machine, built by the panel from the local models service.

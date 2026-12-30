@@ -2,7 +2,7 @@
 # The shell's look: the parts every surface is made of, and the surfaces drawn with them.
 pkgname=entropy-hud
 pkgver=1.0
-pkgrel=17
+pkgrel=20
 pkgdesc="Entropy shell in the look of the start-up log"
 arch=(x86_64)
 license=(MIT)

@@ -59,6 +59,20 @@
   "agents.stayingOn": "Staying on %1.",
   "agents.stayingOnUntil": "Staying on %1. %2 resets in %3.",
   "agents.wrongAccount": "That's %1, not %2. Try again, and sign in as %2.",
+  "agents.server.added": "%1 is added. Models: %2",
+  "agents.server.address": "Address of the server",
+  "agents.server.badAddress": "That isn't an address. Try localhost:8080 or https://api.example.com/v1.",
+  "agents.server.checking": "Asking for its models…",
+  "agents.server.keyRefused": "The server refused that key",
+  "agents.server.lmstudioOff": "LM Studio's server didn't start. Open LM Studio, turn it on under Developer, and try again.",
+  "agents.server.needsKey": "This server asks for an API key",
+  "agents.server.noAnswer": "No list of models came from %1.",
+  "agents.server.noModels": "The server answers, but has no models yet.",
+  "agents.server.notSaved": "OpenCode's settings couldn't be changed. A file with comments has to be changed by hand.",
+  "agents.server.piSkipped": "Pi's settings were left as they are",
+  "agents.server.starting": "Starting LM Studio's server…",
+  "agents.server.unknown": "There is no server called %1",
+  "agents.server.noSuchModel": "There is no model called %1",
   "animations.disabled": "Animations disabled",
   "animations.enabled": "Animations enabled",
   "animations.softwareRendering": "Animations off without a GPU",
@@ -382,5 +396,6 @@
   "windowsVm.proceed": "Proceed with this configuration?",
   "windowsVm.ramHeader": "How much RAM would you like to allocate to Windows VM?",
   "windowsVm.usernameHeader": "Enter Windows username:",
-  "windowsVm.usernamePlaceholder": "Username (Press enter to use default: %1)"
+  "windowsVm.usernamePlaceholder": "Username (Press enter to use default: %1)",
+  "capture.screenshotEdit": "Edit"
 }

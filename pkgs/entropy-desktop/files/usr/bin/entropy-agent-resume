@@ -190,6 +190,8 @@ cmd_set() {
 
   if [[ -z $agent ]]; then
     agent=$(entropy-default-agent)
+    # One of the owner's own servers: its sessions are the ones of the agent it opens in.
+    [[ $agent != server:* ]] || agent=$(jq -r --arg id "${agent#server:}" '.[$id].agent // "opencode"' "${XDG_CONFIG_HOME:-$HOME/.config}/entropy/providers.json" 2>/dev/null || echo opencode)
   fi
   if [[ -z $agent ]]; then
     echo "No default agent configured. Pass --agent <name> or run: entropy default agent <name>" >&2

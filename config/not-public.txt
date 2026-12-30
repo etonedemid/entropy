@@ -1,0 +1,6 @@
+# What the image for everybody leaves out (ENTROPY_PUBLIC=1 ./forge root): programs whose licenses let nobody but their makers
+# hand them on, and what is built with somebody's own program id. The menu installs each of them from where it comes.
+steam
+claude-desktop
+claude-code
+entropy-telegram

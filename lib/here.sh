@@ -4,6 +4,7 @@
 #   ./forge here --offer        build what changed and offer it in the updater, which installs it with the rest
 #   ./forge here --back         undo the last install; again: the one before it
 #   --yes                       do not ask
+#   --playing                   also while a game runs: only when the owner says so
 # ENTROPY_HERE_ROOT=FOLDER does all of it in a pacman root of one's own (tests/here): no sudo, nothing restarts.
 #
 # forge sources this file. It also runs it as root for the one step that needs it: lib/here.sh apply|back|offer.
@@ -332,7 +333,7 @@ after() {
   [[ " ${gone[*]} " != *" entropy-session.service "* ]] || does+=("systemctl --user try-restart entropy-sleep-lock.service" start_watchers)
   grep -qE '^usr/lib/(entropy/entropyd$|systemd/user/entropyd\.service)' <<<"$paths" && does+=("systemctl --user try-restart entropyd.service")
   grep -qE 'share/entropy/(desktop/default/)?hypr/' <<<"$paths" && does+=("reload the desktop's settings")
-  grep -qE 'usr/share/entropy/desktop/shell/|^usr/bin/quickshell$' <<<"$paths" && does+=("entropy-restart-shell")
+  grep -qE 'usr/share/entropy/(desktop/shell|interface)/|^usr/lib/qt6/qml/Entropy/|^usr/bin/quickshell$' <<<"$paths" && does+=("entropy-restart-shell")
   # Steps in the home from one version to the next, as the updater takes them. They talk to the shell.
   grep -qE '^usr/share/entropy/steps/' <<<"$paths" && does+=(entropy-migrate)
   grep -qE '^usr/lib/entropy/windows/entropy-windows\.so$' <<<"$paths" && later+=("title bars: at the next login")
@@ -386,20 +387,21 @@ here_back() {
 }
 
 stage_here() {
-  local back=0 yes=0 offer=0 names=() a p i
+  local back=0 yes=0 offer=0 playing=0 names=() a p i
   for a in "$@"; do
     case $a in
       --back) back=1 ;;
       --offer) offer=1 ;;
       -y|--yes) yes=1 ;;
-      -h|--help) sed -n '3,7s/^# *//p' "$HERE/lib/here.sh"; return ;;
+      --playing) playing=1 ;;
+      -h|--help) sed -n '3,8s/^# *//p' "$HERE/lib/here.sh"; return ;;
       -*) die "forge here takes no $a" ;;
       *) a=${a%/}; a=${a##*/}; [[ " ${names[*]} " == *" $a "* ]] || names+=("$a") ;;       # also as the shell completes it: pkgs/NAME/
     esac
   done
   local pkgs=${PKGS:-$HERE/pkgs} out=${ENTROPY_OUT:-$BUILD/here}
   mkdir -p "$out"; exec {here_lock}>"$out/here.lock"; flock -n "$here_lock" || die "another ./forge here is running, or waits for an answer"
-  ! game_runs || die "a game is running; not now"
+  (( playing )) || ! game_runs || die "a game is running; not now"
   # From a text console the way back stays open: a lock screen that broke is a reason to take it.
   (( ! (back && offer) )) || die "either --offer or --back"
   if (( ! offer )) && screen_locked && { (( ! back )) || in_desktop; }; then die "the screen is locked; unlock it first"; fi
@@ -491,7 +493,7 @@ stage_here() {
     return
   fi
   ask "$yes" "Install these? What is installed now is kept for ./forge here --back."
-  ! game_runs || die "a game is running now; nothing changed"      # the build takes a while
+  (( playing )) || ! game_runs || die "a game is running now; nothing changed"      # the build takes a while
   ! screen_locked || die "the screen is locked now; nothing changed"
   as_owner_of_root apply "$list"
   exec {here_lock}>&-         # what is started now outlives this

@@ -61,6 +61,20 @@
   "agents.stayingOn": "Остаёмся на %1.",
   "agents.stayingOnUntil": "Остаёмся на %1. Сброс %2 через %3.",
   "agents.wrongAccount": "Это %1, а не %2. Попробуйте снова и войдите под %2.",
+  "agents.server.added": "%1 добавлен, моделей: %2",
+  "agents.server.address": "Адрес сервера",
+  "agents.server.badAddress": "Это не адрес. Попробуйте localhost:8080 или https://api.example.com/v1.",
+  "agents.server.checking": "Запрашиваю список моделей…",
+  "agents.server.keyRefused": "Сервер не принял этот ключ",
+  "agents.server.lmstudioOff": "Сервер LM Studio не запустился. Откройте LM Studio, включите его в разделе Developer и попробуйте снова.",
+  "agents.server.needsKey": "Этот сервер просит API-ключ",
+  "agents.server.noAnswer": "Список моделей от %1 не пришёл.",
+  "agents.server.noModels": "Сервер отвечает, но моделей на нём пока нет.",
+  "agents.server.notSaved": "Не удалось изменить настройки OpenCode. Файл с комментариями нужно менять вручную.",
+  "agents.server.piSkipped": "Настройки Pi остались без изменений",
+  "agents.server.starting": "Запускаю сервер LM Studio…",
+  "agents.server.unknown": "Нет сервера с именем %1",
+  "agents.server.noSuchModel": "Нет модели с именем %1",
   "animations.disabled": "Анимации выключены",
   "animations.enabled": "Анимации включены",
   "animations.softwareRendering": "Без GPU анимации выключены",
@@ -394,5 +408,6 @@
   "windowsVm.proceed": "Продолжить с этой конфигурацией?",
   "windowsVm.ramHeader": "Сколько RAM выделить VM Windows?",
   "windowsVm.usernameHeader": "Введите имя пользователя Windows:",
-  "windowsVm.usernamePlaceholder": "Имя пользователя (нажмите Enter, чтобы использовать значение по умолчанию: %1)"
+  "windowsVm.usernamePlaceholder": "Имя пользователя (нажмите Enter, чтобы использовать значение по умолчанию: %1)",
+  "capture.screenshotEdit": "Изменить"
 }

@@ -2,7 +2,7 @@
 # Adds and removes the programs the menu offers, from one table.
 pkgname=entropy-programs
 pkgver=1.0
-pkgrel=2
+pkgrel=4
 pkgdesc="Entropy programs: add and remove what the menu offers"
 arch=(x86_64)
 license=(MIT)

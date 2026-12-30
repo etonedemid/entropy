@@ -2,7 +2,7 @@
 # The bar, its icons and panels, and the desktop's settings.
 pkgname=entropy-shell
 pkgver=1.0
-pkgrel=22
+pkgrel=26
 pkgdesc="Entropy desktop: taskbar, GPU and checkpoint panels, line icons, shortcuts"
 arch=(any)
 license=(MIT)

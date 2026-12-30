@@ -27,10 +27,12 @@ crush) package=crush-bin ;;
 cursor-agent) package=cursor-cli ;;
 agy) package=antigravity-cli ;;
 omp) package=oh-my-pi ;;
+hermes) package=hermes-agent ;;
+pi) package=pi-coding-agent-bin ;;
 kimi) package=kimi-code ;;
 qwen) package=qwen-code ;;
 mcode) package=minimax-code ;;
-amp | devin | dsh | freebuff | grok | hermes | kilo | muse | openclaw | ori | pi) package= ;;
+amp | devin | dsh | freebuff | grok | kilo | muse | openclaw | ori) package= ;;
 *)
   echo "Usage: entropy-install-ai-cli [--check|--package] <agent>" >&2
   exit 1

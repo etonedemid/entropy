@@ -12,12 +12,20 @@ constexpr double BUSY = 0.04;   // this share of one core means working
 constexpr double HOLD = 12;     // and it keeps meaning that for this long, since a turn has quiet stretches
 const double HZ = static_cast<double>(sysconf(_SC_CLK_TCK));        // what the kernel counts processor time in
 
-// codex, opencode, pi or qwen for an interactive agent process, else "".
+// Where a program that runs scripts has the script's name, else 0. Hermes starts as "python -m hermes_cli.main".
+size_t script_at(const string &head, const vector<string> &args) {
+    const bool python = head.starts_with("python");
+    const size_t at = python && args.size() > 1 && args[1] == "-m" ? 2 : 1;
+    return (python || head == "node" || head == "bun" || head == "deno") && args.size() > at ? at : 0;
+}
+
+// codex, hermes, opencode, pi or qwen for an interactive agent process, else "".
 string tool_of(const string &comm, const vector<string> &args) {
     const string head = args.empty() ? comm : base(args[0]);
-    const string script = args.size() > 1 && (head == "node" || head == "bun" || head == "deno") ? args[1] : "";
+    const size_t at = script_at(head, args);
+    const string script = at ? args[at] : "";
     string tool;
-    for (const char *t : {"codex", "opencode", "pi", "qwen"})
+    for (const char *t : {"codex", "hermes", "opencode", "pi", "qwen"})
         if (comm == t || head == t || base(script) == t || base(script) == string(t) + ".js") {
             tool = t;
             break;
@@ -25,12 +33,13 @@ string tool_of(const string &comm, const vector<string> &args) {
     if (tool.empty()) {
         if (script.find("pi-coding-agent") != string::npos) tool = "pi";
         else if (script.find("qwen-code") != string::npos) tool = "qwen";
+        else if (script == "hermes_cli.main") tool = "hermes";
         else return "";
     }
     // Background servers of the same programs are not sessions.
-    const size_t rest = script.empty() ? 1 : 2;
+    const size_t rest = at + 1;
     if (args.size() > rest)
-        for (const char *s : {"serve", "service", "web", "app-server", "mcp-server", "mcp", "auth", "update"})
+        for (const char *s : {"serve", "service", "web", "app-server", "mcp-server", "mcp", "auth", "update", "gateway", "dashboard", "cron"})
             if (args[rest] == s) return "";
     return tool;
 }
@@ -96,6 +105,10 @@ void Agents::scan() {
             g.since = wall_seconds();
             g.start = start;
             guessed[pid] = g;
+            // Claude Code and opencode ask for their checkpoint themselves. One for each project in ten minutes, however often this asks.
+            const double age = wall() - boot - static_cast<double>(start) / HZ;
+            if ((tool == "pi" || tool == "hermes") && age < 60 && !g.cwd.empty() && proc::root() == "/proc")
+                launch({"/usr/lib/entropy/entropy-py", "reverse", "mark", "--agent", tool == "pi" ? "Pi" : "Hermes", "--path", g.cwd});
         }
     }
     std::erase_if(guessed, [&](auto &g) { return !found.contains(g.first); });
@@ -135,11 +148,12 @@ bool Agents::itself(int pid, const string &comm) const {
         if (pid_of(s["pid"]) == pid) return true;
     const vector<string> args = proc::argv(pid);
     const string head = args.empty() ? comm : base(args[0]);
-    const string script = args.size() > 1 && (head == "node" || head == "bun" || head == "deno") ? args[1] : "";
+    const size_t at = script_at(head, args);
+    const string script = at ? args[at] : "";
     for (const string &name : {comm, head, base(script)})
-        for (const char *t : {"claude", "codex", "opencode", "pi", "qwen"})
+        for (const char *t : {"claude", "codex", "hermes", "opencode", "pi", "qwen"})
             if (name == t || name == string(t) + ".js") return true;
-    return script.find("pi-coding-agent") != string::npos || script.find("qwen-code") != string::npos;
+    return script.find("pi-coding-agent") != string::npos || script.find("qwen-code") != string::npos || script == "hermes_cli.main";
 }
 
 // When the memory of the whole computer is used up at once, the kernel ends the program with the most points: one for each page, and these,

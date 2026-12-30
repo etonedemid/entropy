@@ -37,9 +37,16 @@ stage_root() {
   say "Layering Entropy on top"
   drop_root "$ROOTFS"
   sudo -n btrfs subvolume snapshot "$(realpath "$BASE")" "$ROOTFS" >/dev/null
-  local own; mapfile -t own < <(cd "$REPO" && ls entropy-*.pkg.tar.zst)
+  local own not=(); mapfile -t own < <(cd "$REPO" && ls entropy-*.pkg.tar.zst)
+  # ENTROPY_PUBLIC=1: an image for everybody has nothing that others may not hand on.
+  if [[ -n ${ENTROPY_PUBLIC:-} ]]; then
+    mapfile -t not < <(packages "$HERE/config/not-public.txt")
+    local n; for n in "${not[@]}"; do mapfile -t own < <(printf '%s\n' "${own[@]}" | grep -v "^$n-[0-9]"); done
+  fi
   # --ask 4: where one of ours takes the place of another package, that one goes.
   target_pacman "$ROOTFS" -U --ask 4 "${own[@]/#//var/lib/entropy/repo/}"
+  mapfile -t not < <(for n in "${not[@]}"; do [[ ! -d $(echo "$ROOTFS/var/lib/pacman/local/$n"-[0-9]*) ]] || echo "$n"; done)
+  (( ! ${#not[@]} )) || target_pacman "$ROOTFS" -Rns "${not[@]}"
   # What came in for a package that has since dropped it would be the first thing `entropy update` offers to remove.
   local idle; mapfile -t idle < <(in_root "$ROOTFS" -- pacman -Qdtq 2>/dev/null)
   (( ${#idle[@]} == 0 )) || target_pacman "$ROOTFS" -Rns "${idle[@]}"

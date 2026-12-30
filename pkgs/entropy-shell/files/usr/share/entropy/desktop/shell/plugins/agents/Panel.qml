@@ -90,6 +90,19 @@ Panel {
     var target = deleteTarget
     deleteTarget = null
     if (!target) return
+    if (target.ownAgent || target.server) {
+      // The default hands itself on.
+      var heir = starred(target, null) ? defaultSuccessor(target) : null
+      if (heir) makeDefault(heir, heir.account || null)
+    }
+    if (target.ownAgent) {
+      usage.setAgentAdded(target.providerId, false)
+      return
+    }
+    if (target.server) {
+      Util.execArgv(["entropy-agent-provider", "remove", target.server.id])
+      return
+    }
     if (target.localModel) {
       // The default's line hands the default to the highest line left that
       // can take it, as if its star were pressed.
@@ -160,15 +173,12 @@ Panel {
     if (addButtonShown) hero.push({ kind: "add", index: 0 })
     if (hero.length > 0) rows.push(hero)
     if (picking) {
-      var blocks = [addGroup("subscription"), addGroup("provider")]
-      // A block wraps at addColumns, and so do its rows.
-      for (var b = 0; b < blocks.length; b++)
-        for (var c = 0; c < blocks[b].length; c += addColumns)
-          rows.push(blocks[b].slice(c, c + addColumns).map(function(choice) { return { kind: "choice", index: choice.providerId } }))
+      for (var b = 0; b < addList.length; b++)
+        for (var c = 0; c < addList[b].length; c++) rows.push([{ kind: "choice", index: addList[b][c].providerId }])
       for (var o = 0; o < ownModelOffers.length; o++) rows.push([{ kind: "ownModel", index: o }])
-    } else if (addStage === "more") {
-      var more = moreChoices
-      for (var r = 0; r < more.length; r++) rows.push([{ kind: "choice", index: more[r].providerId }])
+    } else if (addStage === "models") {
+      for (var m = 0; m < modelRows.length; m++)
+        for (var n = 0; n < modelRows[m].rows.length; n++) rows.push([{ kind: modelRows[m].kind, index: modelRows[m].rows[n].providerId }])
     } else if (addStage === "running") {
       if (pasteLinkShown) rows.push([{ kind: "pasteCode", index: 0 }])
       if (addUrl !== "" && !addCheckingCode) rows.push([{ kind: "reopenSignIn", index: 0 }])
@@ -184,6 +194,7 @@ Panel {
         if (defaultIdFor(providers[p]) !== "" && !starred(providers[p], providers[p].account || null))
           line.push({ kind: "providerStar", index: p })
         var stop = lineStop(p)
+        if (providers[p].server) line.push({ kind: "providerModel", index: p })
         var actions = localLineActions(providers[p])
         for (var a = 0; a < actions.length; a++)
           if (localActionKinds[actions[a]] !== stop) line.push({ kind: localActionKinds[actions[a]], index: p })
@@ -421,14 +432,13 @@ Panel {
   // close the panel; the login carries on, and its result arrives as a
   // notification too.
 
-  // Every agent the panel can sign in to, and so offer to sign in to again.
-  // The add picker shows those with a group, in its blocks: the four
-  // subscriptions, then the model providers whose key or plan runs in
-  // OpenCode. Copilot, Cursor, and Muse are added with `entropy agent account
-  // add`. Muse and OpenCode print their sign-in page rather than opening it,
-  // so the panel opens it for them. Copilot's limits are asked with gh's
-  // sign-in, which its own login doesn't renew, so trouble there keeps its
-  // help text instead of a Sign-in required link.
+  // Every agent the panel can sign in to, and so offer to sign in to again,
+  // in the order of the add list. The keys and plans of model providers are
+  // saved in OpenCode, which runs on them. Muse and OpenCode print their
+  // sign-in page rather than opening it, so the panel opens it for them.
+  // Copilot's limits are asked with gh's sign-in, which its own login doesn't
+  // renew, so trouble there keeps its help text instead of a Sign-in required
+  // link.
   readonly property var signInProviders: [
     { providerId: "claude", providerName: "Claude", group: "subscription" },
     { providerId: "codex", providerName: "Codex", group: "subscription" },
@@ -437,26 +447,172 @@ Panel {
     { providerId: "muse", providerName: "Muse", group: "subscription", printsPage: true },
     { providerId: "cursor", providerName: "Cursor", group: "subscription" },
     { providerId: "copilot", providerName: "Copilot", group: "subscription", limitsElsewhere: true },
-    { providerId: "more-subscriptions", providerName: Commons.I18n.t("agents.more"), group: "subscription", more: "moreSubscriptions" },
     { providerId: "fireworks", providerName: "Fireworks", group: "provider" },
     { providerId: "opencode", providerName: "OpenCode", group: "provider", printsPage: true },
     { providerId: "openrouter", providerName: "OpenRouter", group: "provider" },
-    { providerId: "more-providers", providerName: Commons.I18n.t("agents.more"), group: "provider", more: "moreProviders" },
-    // Behind More: providers whose usage Entropy reads, so their keys can be
-    // checked before they're saved in OpenCode.
-    // Monthly coding plans: OpenCode Go, on the same OpenCode sign-in as the
-    // pay-as-you-go tile, and those that sign in with a key; then DeepSeek,
-    // which charges per use.
-    { providerId: "opencode-go", providerName: "OpenCode Go", group: "moreSubscriptions", iconId: "opencode", signsInAs: "opencode" },
-    { providerId: "minimax", providerName: "MiniMax", group: "moreSubscriptions" },
-    { providerId: "synthetic", providerName: "Synthetic", group: "moreSubscriptions" },
-    { providerId: "zai", providerName: "Z.ai", group: "moreSubscriptions" },
-    { providerId: "deepseek", providerName: "DeepSeek", group: "moreProviders" },
-    { providerId: "kimi", providerName: "Kimi", group: "", terminalLogin: true, limitsElsewhere: true }
+    { providerId: "opencode-go", providerName: "OpenCode Go", group: "subscription", iconId: "opencode", signsInAs: "opencode" },
+    { providerId: "minimax", providerName: "MiniMax", group: "subscription" },
+    { providerId: "synthetic", providerName: "Synthetic", group: "subscription" },
+    { providerId: "zai", providerName: "Z.ai", group: "subscription" },
+    { providerId: "deepseek", providerName: "DeepSeek", group: "provider" },
+    { providerId: "kimi", providerName: "Kimi", group: "subscription", terminalLogin: true, limitsElsewhere: true }
   ]
-  readonly property int addColumns: 4
-  // The More list's last row, which hands any other provider to OpenCode.
+  // Servers of your own: the programs that run models here, any other that
+  // answers on this computer now, and an address for all the rest.
+  property var foundServers: []
+  property var installedServers: []
+  readonly property var serverChoices: {
+    var own = [
+      { providerId: "server:lmstudio", providerName: "LM Studio", iconId: "lmstudio", server: "lmstudio", program: "lm-studio" },
+      { providerId: "server:bionic", providerName: "Bionic", iconId: "bionic", app: "ai-elementlabs.lmbionic", program: "bionic" },
+      { providerId: "server:ollama", providerName: "Ollama", iconId: "ollama", server: "ollama", program: "ollama" }
+    ]
+    return own.concat(foundServers.filter(function(f) { return f.id !== "lmstudio" && f.id !== "ollama" }).map(function(f) {
+      return { providerId: "server:" + f.id, providerName: f.name, iconId: "local", server: f.url }
+    }), [{ providerId: "server:address", providerName: Commons.I18n.t("agents.server.any"), iconId: "local", server: "" }])
+  }
+  Process {
+    id: findServers
+    command: ["entropy-agent-provider", "find", "--json"]
+    stdout: StdioCollector {
+      onStreamFinished: {
+        var got = {}
+        try { got = JSON.parse(text) || {} } catch (e) { got = {} }
+        root.foundServers = got.servers || []
+        root.installedServers = got.installed || []
+      }
+    }
+  }
+
+  function serverFound(entry) {
+    return foundServers.find(function(f) { return f.id === entry.server || f.url === entry.server }) || null
+  }
+
+  function serverMissing(entry) {
+    return !!entry.program && installedServers.indexOf(entry.program) < 0 && !serverFound(entry)
+  }
+
+  function addServer(entry) {
+    if (serverMissing(entry)) {
+      root.close()
+      Util.execArgv(["entropy-launch-floating-terminal-with-presentation", "entropy-programs add " + entry.program])
+    } else if (entry.app) {
+      root.close()
+      Util.execArgv(["uwsm-app", "--", "gtk-launch", entry.app + ".desktop"])
+    } else {
+      beginAdd(entry.providerId, false, false, ["entropy-agent-provider", "add", "--events"].concat(
+        entry.server.indexOf("http") === 0 ? ["--name", entry.providerName] : [], entry.server !== "" ? [entry.server] : []))
+    }
+  }
+
+  // The model a server opens on, and the agent it opens in, chosen from its list.
+  property string modelsFor: ""
+  property var modelsGot: ({})
+  property bool modelsThenOpen: false
+  readonly property var modelRows: {
+    var got = modelsGot, names = { opencode: "OpenCode", pi: "Pi" }, agents = got.agents || []
+    var parts = []
+    if (agents.length > 1)
+      parts.push({ kind: "serverAgent", label: Commons.I18n.t("agents.server.opensIn"), rows: agents.map(function(a) {
+        return { providerId: a, providerName: names[a] || a, iconId: a, fact: got.agent === a ? Commons.I18n.t("agents.server.chosen") : "" }
+      }) })
+    if (got.models)
+      parts.push({ kind: "serverModel", label: Commons.I18n.t("agents.server.model"), rows: got.models.map(function(m) {
+        var facts = []
+        if (got.model === m.id) facts.push(Commons.I18n.t("agents.server.chosen"))
+        if (m.loaded) facts.push(Commons.I18n.t("agents.server.loaded"))
+        if (m.context) facts.push(Commons.I18n.t("localModels.contextFact").arg(Commons.I18n.formatNumber(Math.round(m.context / 1024), 0)))
+        return { providerId: m.id, providerName: m.id, bare: true, fact: facts.join(", ") }
+      }) })
+    return parts
+  }
+  Process {
+    id: readModels
+    command: ["entropy-agent-provider", "models", root.modelsFor, "--json"]
+    stdout: StdioCollector {
+      onStreamFinished: {
+        var got = {}
+        try { got = JSON.parse(text) || {} } catch (e) { got = {} }
+        if (got.id !== root.modelsFor) return
+        root.modelsGot = got
+        if (root.addStage !== "models") return
+        root.keyRow = 0
+        Qt.callLater(function() { if (got.models && got.models.length > 0) root.pointAt("serverModel", got.model || got.models[0].id) })
+      }
+    }
+  }
+  Process {
+    id: saveModel
+    onExited: function(status) {
+      if (status !== 0) return
+      if (root.modelsThenOpen) {
+        root.close()
+        Util.execArgv(["entropy-agent", "--provider", root.modelsFor])
+      }
+      root.modelsThenOpen = false
+    }
+  }
+
+  function chooseModel(id, thenOpen) {
+    modelsFor = id
+    modelsGot = ({})
+    modelsThenOpen = thenOpen === true
+    addStage = "models"
+    readModels.running = false
+    readModels.running = true
+    root.focusKeys()
+  }
+
+  function pickModel(model) {
+    if (saveModel.running) return
+    saveModel.command = ["entropy-agent-provider", "use", modelsFor, "--model", model]
+    saveModel.running = true
+    addStage = ""
+    root.focusKeys()
+  }
+
+  function pickServerAgent(agent) {
+    Util.execArgv(["entropy-agent-provider", "use", modelsFor, "--agent", agent])
+    modelsGot = Object.assign({}, modelsGot, { agent: agent })
+  }
+
+  // A line for an agent of its own, installed first when it's missing. The
+  // first agent there is becomes the default, as with every other.
+  function addOwnAgent(id) {
+    addStage = ""
+    addProvider = ""
+    Util.execArgv(["bash", "-c", 'entropy-install-ai-cli --check "$1" && exec entropy-shell entropy.usage addAgent "$1"; exec entropy-launch-floating-terminal-with-presentation "entropy-install-ai-cli $1 && entropy-shell entropy.usage addAgent $1"', "add-agent", id])
+    root.focusKeys()
+  }
+
+  // Agents that bring their own sign-in: a line of their own, installed first when missing.
+  readonly property var ownAgents: [
+    { providerId: "agent:pi", providerName: "Pi", iconId: "pi", agent: "pi" },
+    { providerId: "agent:hermes", providerName: "Hermes", iconId: "hermes", agent: "hermes" }
+  ]
+
+  // The list's last row, which hands any other provider to OpenCode.
   readonly property string otherInOpenCode: "opencode-other"
+
+  // The add list: Claude and OpenAI, what runs on hardware of your own, then all the rest.
+  readonly property var addList: {
+    var first = ["claude", "codex"], china = ["minimax", "zai", "kimi", "deepseek"]
+    var signIns = signInProviders.filter(function(p) { return !isChinaRegion || china.indexOf(p.providerId) >= 0 })
+    var top = signIns.filter(function(p) { return first.indexOf(p.providerId) >= 0 })
+    var rest = signIns.filter(function(p) { return first.indexOf(p.providerId) < 0 }).concat(ownAgents)
+    if (!isChinaRegion) rest.push({ providerId: otherInOpenCode, providerName: Commons.I18n.t("agents.moreInOpenCode"), opencode: true })
+    return [top, serverChoices, rest].filter(function(part) { return part.length > 0 })
+  }
+
+  // What stands at the end of its row.
+  function addFact(entry) {
+    if (entry.program || entry.server !== undefined) {
+      var found = serverFound(entry)
+      if (found) return Commons.I18n.tn("agents.server.running", found.models).arg(Commons.I18n.formatNumber(found.models))
+      return serverMissing(entry) ? Commons.I18n.t("agents.server.install") : entry.app ? Commons.I18n.t("agents.server.open") : ""
+    }
+    return entry.group ? Commons.I18n.t(entry.group === "subscription" ? "agents.kindSubscription" : "agents.kindPerUse") : ""
+  }
 
   // China installs only offer providers reachable in mainland China in the
   // add picker; signInProviders keeps the full set so existing sign-ins and
@@ -472,32 +628,6 @@ Panel {
     onLoaded: root.region = String(text() || "").trim() || "global"
     onLoadFailed: root.region = "global"
     onFileChanged: reload()
-  }
-
-  readonly property var cnGroupIds: ({
-    subscription: ["minimax", "zai", "kimi"],
-    provider: ["deepseek"],
-    moreSubscriptions: [],
-    moreProviders: []
-  })
-
-  // The More list a More tile opened: its group's providers, and for pay as
-  // you go, OpenCode's own sign-in for the rest.
-  property string addMore: ""
-  readonly property var moreChoices: addGroup(addMore).concat(addMore === "moreProviders"
-    ? [{ providerId: otherInOpenCode, providerName: Commons.I18n.t("agents.moreInOpenCode"), opencode: true }] : [])
-
-  function addGroup(group) {
-    if (isChinaRegion) {
-      var ids = cnGroupIds[group] || []
-      var out = []
-      for (var i = 0; i < ids.length; i++) {
-        var match = signInProviders.find(function(p) { return p.providerId === ids[i] })
-        if (match) out.push(match)
-      }
-      return out
-    }
-    return signInProviders.filter(function(p) { return p.group === group })
   }
 
   // ---------------------------------------------------------- local models
@@ -995,6 +1125,10 @@ Panel {
   property string addPasteHint: ""
   // An API key is the whole sign-in, with no browser login to speak of.
   property bool addKeyEntry: false
+  // The address of a server, typed in the open.
+  property bool addAddressEntry: false
+  property string addedServer: ""
+  readonly property bool addingServer: addProvider.indexOf("server:") === 0
   property bool addCheckingCode: false
   property string addResult: ""
   // The CLI's own download, when it isn't installed yet: the first sign-in
@@ -1029,11 +1163,15 @@ Panel {
   property bool addReauth: false
   // Signing in takes over the hero: the provider's mark and name, with what's
   // being set up below, from naming through sign-in or failure.
-  readonly property bool setupShown: (addStage === "name" || addStage === "running" || addStage === "error") && addProviderEntry !== null
+  readonly property bool setupShown: (addStage === "models" || addStage === "name" || addStage === "running" || addStage === "error") && addProviderEntry !== null
   readonly property var addProviderEntry: {
+    if (addStage === "models") {
+      var line = usage.serverLines.find(function(l) { return l.server.id === modelsFor })
+      return { providerId: "server", providerName: line ? line.providerName : modelsGot.name || modelsFor, iconId: line ? line.iconId : modelsGot.icon || "local" }
+    }
     for (var i = 0; i < signInProviders.length; i++)
       if (signInProviders[i].providerId === addProvider) return signInProviders[i]
-    return null
+    return serverChoices.find(function(p) { return p.providerId === addProvider }) || null
   }
   // Claude only needs a code pasted back when its page shows one, so the
   // field waits behind a link until then.
@@ -1054,12 +1192,17 @@ Panel {
   }
 
   function chooseAddProvider(id) {
-    var tile = signInProviders.find(function(p) { return p.providerId === id })
-    if (tile && tile.more) {
-      addMore = tile.more
-      addStage = "more"
+    var own = serverChoices.find(function(p) { return p.providerId === id })
+    if (own) {
+      addServer(own)
       return
     }
+    var agent = ownAgents.find(function(p) { return p.providerId === id })
+    if (agent) {
+      addOwnAgent(agent.agent)
+      return
+    }
+    var tile = signInProviders.find(function(p) { return p.providerId === id })
     if (id === otherInOpenCode) {
       openOpenCodeLogin()
       return
@@ -1088,6 +1231,7 @@ Panel {
     addNeedsPaste = false
     addPasteHint = ""
     addKeyEntry = false
+    addAddressEntry = false
     addCheckingCode = false
     addDownloading = false
     addRateBytes = 0
@@ -1111,11 +1255,6 @@ Panel {
   }
 
   function cancelAdd() {
-    // The More list steps back to the add screen it came from.
-    if (addStage === "more") {
-      addStage = "pick"
-      return
-    }
     if (addProcess.running) addProcess.signal(15)
     addFetchTimer.stop()
     addCheckingCode = false
@@ -1153,13 +1292,16 @@ Panel {
   // browser (Grok, Muse, OpenCode), and an invitation to paste one back (Claude).
   function handleAddLine(line) {
     var text = String(line).replace(/\u001b\[[0-9;]*m/g, "")
-    var tagged = text.match(/^@@entropy (status|progress|paste|key|done|error) (.*)$/)
+    var tagged = text.match(/^@@entropy (status|progress|paste|key|address|server|done|error) (.*)$/)
     if (tagged) {
-      if (tagged[1] === "paste" || tagged[1] === "key") {
+      if (tagged[1] === "paste" || tagged[1] === "key" || tagged[1] === "address") {
         addPasteHint = tagged[2]
         addNeedsPaste = true
         addKeyEntry = tagged[1] === "key"
+        addAddressEntry = tagged[1] === "address"
         addCheckingCode = false
+      } else if (tagged[1] === "server") {
+        addedServer = tagged[2]
       } else if (tagged[1] === "progress") {
         var parts = tagged[2].split(" ")
         var done = Number(parts[0]) || 0
@@ -1198,6 +1340,11 @@ Panel {
         // account shows once its limits arrive.
         addStage = tagged[1] === "done" ? "" : tagged[1]
         if (tagged[1] === "done") {
+          if (addingServer) {
+            addProvider = ""
+            chooseModel(addedServer, false)
+            return
+          }
           setProviderShown(addProvider, true)
           addProvider = ""
           addReauth = false
@@ -1334,8 +1481,13 @@ Panel {
   // switching to the line's account when it isn't the one in use.
   function runLine(line, kind) {
     if (!launches(line)) return
+    if (line.server && line.server.model === "" && line.server.models > 1) {
+      chooseModel(line.server.id, true)
+      return
+    }
     var command = [kind ? "entropy-agent-make" : "entropy-agent"]
     if (line.localModel) command.push("--local-model", line.localModel.target)
+    else if (line.server) command.push("--provider", line.server.id)
     else if (opensInAgent(line)) command.push("--provider", line.providerId)
     else command.push("--agent", harnessFor(line))
     if (kind) command.push(kind)
@@ -1357,6 +1509,9 @@ Panel {
     else if (target.kind === "add") addStage !== "" ? cancelAdd() : addAccount()
     else if (target.kind === "instructions") editInstructions()
     else if (target.kind === "choice") chooseAddProvider(target.index)
+    else if (target.kind === "serverModel") pickModel(target.index)
+    else if (target.kind === "serverAgent") pickServerAgent(target.index)
+    else if (target.kind === "providerModel") chooseModel(providers[target.index].server.id, false)
     else if (target.kind === "ownModel") chooseOwnModel(target.index)
     else if (target.kind === "pasteCode") openPasteField()
     else if (target.kind === "reopenSignIn") reopenSignIn()
@@ -1470,6 +1625,7 @@ Panel {
   }
 
   function planLabel(p) {
+    if (p && p.server) return p.server.model === "" ? Commons.I18n.t("agents.server.chooseModel") : p.server.model.replace(/^.*\//, "") + (p.server.agent === "pi" ? " · Pi" : "")
     var tier = String(p && p.tierLabel || "")
     if (tier === "Prepaid") return Commons.I18n.t("agents.tierPrepaid")
     return tier === "" ? "" : tier.charAt(0).toUpperCase() + tier.slice(1)
@@ -1484,6 +1640,7 @@ Panel {
   // provider with none of its own (Z.ai, DeepSeek…) gets no terminal button:
   // which harness to point at it is the user's choice.
   readonly property var harnesses: ({
+    pi: "pi",
     agy: "agy",
     claude: "claude",
     codex: "codex",
@@ -1516,7 +1673,7 @@ Panel {
     // A local model opens an agent only while it runs; until then its line
     // has the play button alone.
     if (provider && provider.localModel) return localRunning(provider.localModel)
-    return harnessFor(provider) !== "" || opensInAgent(provider)
+    return harnessFor(provider) !== "" || opensInAgent(provider) || !!(provider && provider.server)
   }
 
   // What choosing this agent as the default writes: its harness, OpenCode for
@@ -1525,6 +1682,7 @@ Panel {
   function defaultIdFor(provider) {
     if (!provider) return ""
     if (provider.providerId === "local") return "local"
+    if (provider.server) return "server:" + provider.server.id
     if (opensInAgent(provider)) return "opencode"
     return harnessFor(provider)
   }
@@ -1548,7 +1706,7 @@ Panel {
     if (account && !account.active) useAccount(provider, account)
     if (usage.defaultAgent === id) return
     usage.defaultAgent = id
-    selectDefault.command = ["entropy-default-agent", "--select", id]
+    selectDefault.command = provider.server ? ["entropy-agent-provider", "default", provider.server.id] : ["entropy-default-agent", "--select", id]
     selectDefault.running = true
   }
 
@@ -1948,7 +2106,7 @@ Panel {
       && line.localModel.target !== settingUpLocal
       && !localSettingUp(localModelState(line.localModel))
   })
-  readonly property bool blankSlate: usage.enabledProviders.length === 0 && !anySignedIn && !hasIndexLocalModel
+  readonly property bool blankSlate: usage.enabledProviders.length === 0 && !anySignedIn && !hasIndexLocalModel && usage.serverLines.length === 0
   readonly property bool indexShown: addStage === "" && !blankSlate
   // Choosing a provider: asked for with the +, or simply what the panel is
   // while nothing is set up. It's derived rather than switched into, so
@@ -1966,7 +2124,7 @@ Panel {
   }
 
   // Adding takes over the hero's line, and the cursor starts over.
-  readonly property string addHeading: setupShown
+  readonly property string addHeading: addStage === "models" ? Commons.I18n.t("agents.server.chooseModel") : setupShown
     ? (addReauth ? Commons.I18n.t("agents.signingInAgain") : Commons.I18n.t("agents.settingUp"))
     : (blankSlate ? Commons.I18n.t("agents.firstBecomesDefault") : Commons.I18n.t("agents.addKinds"))
   onAddStageChanged: {
@@ -1981,6 +2139,7 @@ Panel {
   onPickingChanged: {
     resetKeys()
     if (picking && localModelsService) localModelsService.readFreeMemory()
+    if (picking && !findServers.running) findServers.running = true
   }
 
   // Picking an agent to add starts on the first one, ready for Enter. The
@@ -1992,7 +2151,7 @@ Panel {
     keyColumn = 0
     Qt.callLater(function() {
       if (!picking) return
-      var first = addGroup("subscription")[0] || addGroup("provider")[0]
+      var first = addList[0][0]
       if (first) pointAt("choice", first.providerId)
     })
   }
@@ -2144,6 +2303,11 @@ Panel {
     function refresh(): string { root.refreshNow(); return "ok" }
     // Shown as "true" or "false": entropy-shell hands every argument over as
     // text, and a bool parameter takes the text "false" as true.
+    function addAgent(id: string): string {
+      usage.setAgentAdded(id, true)
+      if (usage.defaultAgent === "") root.makeDefault({ providerId: id, ownAgent: true }, null)
+      return "ok"
+    }
     function showAgent(id: string, shown: string): string { root.setProviderShown(id, shown === "true"); return "ok" }
   }
 
@@ -2203,6 +2367,7 @@ Panel {
           : unlinks ? Commons.I18n.t("agents.unlinkModelConfirm").arg(root.deleteTarget.providerName)
           : root.opensByDefault(root.deleteTarget) ? Commons.I18n.t("agents.removeDefaultLocalModelConfirm").arg(root.deleteTarget.providerName)
           : root.deleteTarget.localModel ? Commons.I18n.t("agents.removeLocalModelConfirm").arg(root.deleteTarget.providerName)
+          : root.deleteTarget.server ? Commons.I18n.t("agents.server.removeConfirm").arg(root.deleteTarget.providerName)
           : root.forgets(root.deleteTarget) ? Commons.I18n.t("agents.forgetAccountConfirm").arg(root.lineName(root.deleteTarget))
           : Commons.I18n.t("agents.hideProviderConfirm").arg(root.deleteTarget.providerName)
         foreground: root.foreground
@@ -2219,7 +2384,7 @@ Panel {
       onMoveRequested: function(dx, dy) {
         // Naming has its own field; there the arrows scroll. Signing in walks
         // its links, and a code field takes its own keys once it's open.
-        if (root.addStage === "" || root.addStage === "running" || root.addStage === "more" || root.picking) root.moveKey(dx, dy)
+        if (root.addStage === "" || root.addStage === "running" || root.addStage === "models" || root.picking) root.moveKey(dx, dy)
         else if (dy !== 0)
           panelFlick.contentY = root.clamp(panelFlick.contentY + dy * Style.space(56), 0,
                                            Math.max(0, panelFlick.contentHeight - panelFlick.height))
@@ -2278,7 +2443,7 @@ Panel {
             id: hero
             width: parent.width
             title: root.setupShown ? root.addProviderEntry.providerName
-              : root.picking || root.addStage === "more" ? (root.blankSlate ? Commons.I18n.t("agents.setUpTitle") : Commons.I18n.t("agents.addTitle"))
+              : root.picking ? (root.blankSlate ? Commons.I18n.t("agents.setUpTitle") : Commons.I18n.t("agents.addTitle"))
               : Commons.I18n.t("agents.title")
             meta: root.heroPhrase
             foreground: root.foreground
@@ -2428,10 +2593,12 @@ Panel {
   component AddChoice: Item {
     id: choice
     property var entry: ({})
+    property string kind: "choice"
     readonly property string state: root.addChecks[entry.signsInAs || entry.providerId] || ""
-    readonly property bool available: !!entry.more || !!entry.terminalLogin || state === "first" || state === "additional"
-    readonly property bool hasCursor: root.hasKey("choice", entry.providerId)
-    implicitHeight: choiceBody.implicitHeight + Style.space(16)
+    readonly property bool available: kind !== "choice" || entry.server !== undefined || !!entry.app || !!entry.agent || !!entry.opencode || !!entry.terminalLogin
+      || state === "first" || state === "additional"
+    readonly property bool hasCursor: root.hasKey(kind, entry.providerId)
+    implicitHeight: Style.space(26)
     onHasCursorChanged: if (hasCursor) root.revealItem(choice)
 
     Rectangle {
@@ -2440,53 +2607,51 @@ Panel {
       visible: choice.hasCursor
     }
 
-    Column {
-      id: choiceBody
-      anchors.centerIn: parent
-      spacing: Style.space(10)
+    ProviderIcon {
+      id: choiceMark
+      visible: !choice.entry.opencode && !choice.entry.bare
+      anchors.left: parent.left
+      anchors.leftMargin: Style.space(8)
+      anchors.verticalCenter: parent.verticalCenter
+      provider: choice.entry
+      ink: choice.hasCursor ? Hud.focusText : Hud.text
+    }
 
-      // The same square a mark fills, so More's name lines up with theirs.
-      Item {
-        visible: !!choice.entry.more
-        anchors.horizontalCenter: parent.horizontalCenter
-        width: Style.font.display * 1.6
-        height: width
+    Text {
+      anchors.left: choice.entry.bare ? parent.left : choiceMark.right
+      anchors.leftMargin: choice.entry.bare ? Style.space(8) : Style.space(12)
+      anchors.right: choiceFact.left
+      anchors.rightMargin: Style.space(8)
+      anchors.verticalCenter: parent.verticalCenter
+      textFormat: Text.PlainText
+      text: choice.entry.providerName || ""
+      color: choice.hasCursor ? Hud.focusText : root.foreground
+      font.family: root.fontFamily
+      font.pixelSize: Style.font.body
+      elide: Text.ElideRight
+    }
 
-        Text {
-          anchors.centerIn: parent
-          text: "󰇘"
-          textFormat: Text.PlainText
-          color: choice.hasCursor ? Hud.focusText : root.foreground
-          font.family: root.fontFamily
-          font.pixelSize: Style.font.display * 1.6
-        }
-      }
-
-      ProviderIcon {
-        visible: !choice.entry.more
-        anchors.horizontalCenter: parent.horizontalCenter
-        provider: choice.entry
-        size: Style.font.display * 1.6
-        ink: choice.hasCursor ? Hud.focusText : Hud.text
-      }
-
-      Text {
-        anchors.horizontalCenter: parent.horizontalCenter
-        textFormat: Text.PlainText
-        text: choice.entry.providerName || ""
-        font.capitalization: choice.entry.more ? Font.AllLowercase : Font.MixedCase
-        color: choice.hasCursor ? Hud.focusText : root.foreground
-        font.family: root.fontFamily
-        font.pixelSize: Style.font.body
-      }
+    Text {
+      id: choiceFact
+      anchors.right: parent.right
+      anchors.rightMargin: Style.space(8)
+      anchors.verticalCenter: parent.verticalCenter
+      textFormat: Text.PlainText
+      text: choice.kind === "choice" ? root.addFact(choice.entry) : choice.entry.fact
+      color: choice.hasCursor ? Hud.focusText : root.dim
+      font.family: root.fontFamily
+      font.pixelSize: Style.font.caption
     }
 
     MouseArea {
       anchors.fill: parent
       hoverEnabled: true
       cursorShape: choice.available ? Qt.PointingHandCursor : Qt.ArrowCursor
-      onEntered: root.pointAt("choice", choice.entry.providerId)
-      onClicked: root.chooseAddProvider(choice.entry.providerId)
+      // A row that slides under a parked mouse takes nothing.
+      onEntered: if (root.pointerActive) root.pointAt(choice.kind, choice.entry.providerId)
+      onPositionChanged: if (root.pointerActive && !choice.hasCursor) root.pointAt(choice.kind, choice.entry.providerId)
+      onClicked: choice.kind === "serverModel" ? root.pickModel(choice.entry.providerId)
+        : choice.kind === "serverAgent" ? root.pickServerAgent(choice.entry.providerId) : root.chooseAddProvider(choice.entry.providerId)
     }
   }
 
@@ -2498,52 +2663,40 @@ Panel {
 
     PanelSeparator { foreground: root.foreground }
 
-    // Pick, in three blocks: a subscription, a model provider, or a model of
-    // your own. Each agent is a large mark over its name, four across.
+    // Pick, from one list in three parts.
     Column {
       visible: root.picking
       width: parent.width
-      spacing: Style.space(14)
+      spacing: Style.space(6)
 
       Repeater {
-        model: root.picking ? [
-          { group: "subscription", label: Commons.I18n.t("agents.blockSubscriptions") },
-          { group: "provider", label: Commons.I18n.t("agents.blockProviders") }
-        ].filter(function(b) { return root.addGroup(b.group).length > 0 }) : []
+        model: root.picking ? root.addList : []
 
         Column {
           id: block
           required property var modelData
           required property int index
           width: parent.width
-          spacing: Style.space(10)
 
-          // A line between blocks; the first sits under the hero's own.
+          // A line between the parts; the first sits under the hero's own.
           PanelSeparator {
             visible: block.index > 0
             foreground: root.foreground
           }
 
-          PanelSectionHeader {
-            text: block.modelData.label
-            foreground: root.foreground
-            fontFamily: root.fontFamily
+          Item {
+            visible: block.index > 0
+            width: 1
+            height: Style.space(6)
           }
 
-          Grid {
-            id: choiceRow
-            width: parent.width
-            columns: root.addColumns
-            spacing: Style.space(10)
+          Repeater {
+            model: block.modelData
 
-            Repeater {
-              model: root.addGroup(block.modelData.group)
-
-              AddChoice {
-                required property var modelData
-                entry: modelData
-                width: (choiceRow.width - choiceRow.spacing * (root.addColumns - 1)) / root.addColumns
-              }
+            AddChoice {
+              required property var modelData
+              entry: modelData
+              width: block.width
             }
           }
         }
@@ -2726,66 +2879,61 @@ Panel {
       }
     }
 
-    // More: the providers behind the More tile, each to the key step, then
-    // OpenCode's own sign-in for the rest.
+    // A server's models, and the agent they open in.
     Column {
-      visible: root.addStage === "more"
+      visible: root.addStage === "models"
       width: parent.width
-      spacing: Style.space(4)
+      spacing: Style.space(6)
 
-      PanelSectionHeader {
-        text: root.addMore === "moreSubscriptions" ? Commons.I18n.t("agents.blockSubscriptions") : Commons.I18n.t("agents.blockProviders")
-        foreground: root.foreground
-        fontFamily: root.fontFamily
+      Text {
+        visible: !root.modelsGot.models
+        text: Commons.I18n.t("agents.server.asking")
+        textFormat: Text.PlainText
+        color: root.dim
+        font.family: root.fontFamily
+        font.pixelSize: Style.font.body
       }
 
       Repeater {
-        model: root.addStage === "more" ? root.moreChoices : []
+        model: root.addStage === "models" ? root.modelRows : []
 
-        Item {
-          id: moreRow
+        Column {
+          id: modelPart
           required property var modelData
-          readonly property bool hasCursor: root.hasKey("choice", modelData.providerId)
+          required property int index
           width: parent.width
-          implicitHeight: Style.space(36)
-          onHasCursorChanged: if (hasCursor) root.revealItem(moreRow)
 
-          CursorSurface {
-            anchors.fill: parent
-            hasCursor: moreRow.hasCursor || moreMouse.containsMouse
+          PanelSeparator {
+            visible: modelPart.index > 0
             foreground: root.foreground
           }
 
-          ProviderIcon {
-            id: moreMark
-            visible: !moreRow.modelData.opencode
-            anchors.left: parent.left
-            anchors.leftMargin: Style.space(8)
-            anchors.verticalCenter: parent.verticalCenter
-            provider: moreRow.modelData
+          Item {
+            visible: modelPart.index > 0
+            width: 1
+            height: Style.space(10)
           }
 
-          Text {
-            anchors.left: parent.left
-            anchors.leftMargin: Style.space(8) + moreMark.width + Style.space(10)
-            anchors.right: parent.right
-            anchors.verticalCenter: parent.verticalCenter
-            text: moreRow.modelData.providerName
-            textFormat: Text.PlainText
-            color: moreRow.hasCursor ? Commons.Color.accent : root.foreground
-            font.family: root.fontFamily
-            font.pixelSize: Style.font.body
-            font.bold: !moreRow.modelData.opencode
-            elide: Text.ElideRight
+          PanelSectionHeader {
+            text: modelPart.modelData.label
+            foreground: root.foreground
+            fontFamily: root.fontFamily
           }
 
-          MouseArea {
-            id: moreMouse
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onEntered: root.pointAt("choice", moreRow.modelData.providerId)
-            onClicked: root.chooseAddProvider(moreRow.modelData.providerId)
+          Item {
+            width: 1
+            height: Style.space(6)
+          }
+
+          Repeater {
+            model: modelPart.modelData.rows
+
+            AddChoice {
+              required property var modelData
+              entry: modelData
+              kind: modelPart.modelData.kind
+              width: modelPart.width
+            }
           }
         }
       }
@@ -2895,7 +3043,7 @@ Panel {
         Text {
           width: parent.width
           textFormat: Text.PlainText
-          text: root.addKeyEntry
+          text: root.addingServer && !root.addKeyEntry ? root.addStatus : root.addKeyEntry
             ? (root.addNeedsPaste ? Commons.I18n.t("agents.enterApiKey") : Commons.I18n.t("agents.checkingKey"))
             : (root.addCheckingCode ? Commons.I18n.t("agents.checkingCode") : Commons.I18n.t("agents.loginBrowser"))
           color: root.foreground
@@ -2948,6 +3096,7 @@ Panel {
           spacing: Style.space(6)
 
           Text {
+            visible: !root.addAddressEntry
             width: parent.width
             text: root.addPasteHint || Commons.I18n.t("agents.pasteCode")
             textFormat: Text.PlainText
@@ -2961,8 +3110,8 @@ Panel {
             id: pasteField
             width: parent.width
             rightPadding: pasteSubmit.width + pasteSubmit.inset * 2
-            placeholderText: root.addKeyEntry ? Commons.I18n.t("agents.placeholderApiKey") : Commons.I18n.t("agents.placeholderCode")
-            password: true
+            placeholderText: root.addAddressEntry ? "localhost:8080" : root.addKeyEntry ? Commons.I18n.t("agents.placeholderApiKey") : Commons.I18n.t("agents.placeholderCode")
+            password: !root.addAddressEntry
             foreground: root.foreground
             font.family: root.fontFamily
             font.pixelSize: Style.font.body
@@ -3271,11 +3420,25 @@ Panel {
           var plan = root.planLabel(section.provider)
           return plan !== "" && section.account ? "· " + plan : plan
         }
-        color: root.dim
+        readonly property var server: section.provider ? section.provider.server || null : null
+        readonly property bool picked: !!server && (planMouse.containsMouse || root.hasKey("providerModel", section.providerIndex))
+        color: picked || (server && server.model === "") ? Commons.Color.accent : root.dim
+        font.underline: picked
         font.family: root.fontFamily
         font.pixelSize: Style.font.caption
 
         HoverHandler { id: planHover }
+
+        // A server's model is chosen here.
+        MouseArea {
+          id: planMouse
+          anchors.fill: parent
+          enabled: !!sectionPlan.server
+          hoverEnabled: enabled
+          cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+          onEntered: root.hoverAt("providerModel", section.providerIndex)
+          onClicked: root.chooseModel(sectionPlan.server.id, false)
+        }
 
         PanelToolTip {
           visible: planHover.hovered && sectionPlan.visible && section.accountName !== ""

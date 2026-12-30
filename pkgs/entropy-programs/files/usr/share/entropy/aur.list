@@ -29,6 +29,7 @@ libretro-vice-xpet-git
 libretro-vice-xplus4-git
 libretro-vice-xscpu64-git
 libretro-vice-xvic-git
+lmbionic-bin
 lmstudio-bin
 maplemono-nf-cn
 microsoft-edge-stable-bin
@@ -36,6 +37,7 @@ minecraft-launcher
 minimax-code
 nordvpn-bin
 oh-my-pi
+pi-coding-agent-bin
 retroarch-joypad-autoconfig-git
 slack-desktop
 spotify

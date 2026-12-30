@@ -2,7 +2,7 @@
 # Identity, the entropy command, the GPU warden and the rules agents follow.
 pkgname=entropy-core
 pkgver=1.0
-pkgrel=19
+pkgrel=20
 pkgdesc="Entropy core: identity, the entropy command, checkpoints, the GPU warden"
 arch=(x86_64)
 license=(MIT)

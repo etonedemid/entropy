@@ -3,7 +3,7 @@
 // Reading the warden's agents.json.
 
 var RANK = { waiting: 0, working: 1, idle: 2 }
-var TOOLS = { claude: "Claude Code", codex: "Codex", opencode: "opencode", pi: "pi", qwen: "Qwen" }
+var TOOLS = { claude: "Claude Code", codex: "Codex", hermes: "Hermes", opencode: "opencode", pi: "Pi", qwen: "Qwen" }
 
 function clean(value, max) {
   return typeof value === "string" ? value.replace(/[\x00-\x1f\x7f]+/g, " ").trim().slice(0, max || 60) : ""

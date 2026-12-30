@@ -18,6 +18,7 @@ amp-desktop	ai.desktop.amp	Amp Desktop	aur	amp-desktop-bin	amp-desktop-bin	amp-d
 antigravity-desktop	ai.desktop.antigravity	Antigravity Desktop	curated	antigravity	antigravity	antigravity	.config/Antigravity|.cache/antigravity-updater	gtk-launch|antigravity	-	-	-	-
 claude-desktop	ai.desktop.claude	Claude Desktop	curated	claude-desktop	claude-desktop	claude-desktop	.config/Claude|.cache/Claude	/usr/bin/claude-desktop	-	-	-	-
 grok-bot	ai.desktop.grok-bot	Grok Bot	aur	grok-bot	grok-bot	-	.config/Grok Bot|.grokbot	gtk-launch|grok-bot	-	-	-	-
+bionic	ai.desktop.bionic	Bionic	aur	lmbionic-bin	-	-	-	-	-	-	-	pkg:lmbionic-bin
 lm-studio	ai.desktop.lm-studio	LM Studio	aur	lmstudio-bin	-	-	-	-	-	-	entropy-remove-ai-lm-studio	pkg:lmstudio-bin
 opencode-desktop	ai.desktop.opencode	OpenCode Desktop	curated	opencode-desktop	opencode-desktop	-	-	gtk-launch|ai.opencode.desktop	-	-	-	-
 herdr	ai.desktop.herdr	Herdr Desktop	-	-	-	-	-	-	-	entropy-install-ai-herdr	-	path:.local/bin/herdr-app
@@ -29,9 +30,11 @@ antigravity-cli	ai.cli.antigravity	Antigravity	-	-	-	-	-	-	-	entropy-install-ai-
 copilot-cli	ai.cli.copilot	GitHub Copilot	-	-	-	-	-	-	-	entropy-install-ai-cli|copilot	entropy-remove-ai-cli|copilot	pkg:github-copilot-cli
 crush-cli	ai.cli.crush	Crush	-	-	-	-	-	-	-	entropy-install-ai-cli|crush	entropy-remove-ai-cli|crush	pkg:crush-bin
 cursor-cli	ai.cli.cursor	Cursor CLI	-	-	-	-	-	-	-	entropy-install-ai-cli|cursor-agent	entropy-remove-ai-cli|cursor-agent	pkg:cursor-cli
+hermes-cli	ai.cli.hermes	Hermes	-	-	-	-	-	-	-	entropy-install-ai-cli|hermes	entropy-remove-ai-cli|hermes	pkg:hermes-agent
 kimi-cli	ai.cli.kimi	Kimi Code	-	-	-	-	-	-	-	entropy-install-ai-cli|kimi	entropy-remove-ai-cli|kimi	pkg:kimi-code
 minimax-cli	ai.cli.minimax	MiniMax Code	-	-	-	-	-	-	-	entropy-install-ai-cli|mcode	entropy-remove-ai-cli|mcode	pkg:minimax-code
 oh-my-pi	ai.cli.oh-my-pi	Oh My Pi	-	-	-	-	-	-	-	entropy-install-ai-cli|omp	entropy-remove-ai-cli|omp	pkg:oh-my-pi
+pi-cli	ai.cli.pi	Pi	-	-	-	-	-	-	-	entropy-install-ai-cli|pi	entropy-remove-ai-cli|pi	pkg:pi-coding-agent-bin
 qwen-cli	ai.cli.qwen	Qwen Code	-	-	-	-	-	-	-	entropy-install-ai-cli|qwen	entropy-remove-ai-cli|qwen	pkg:qwen-code
 ollama	ai.cli.ollama	Ollama	-	-	ollama|ollama-cuda|ollama-rocm|ollama-vulkan	-	-	-	-	/usr/lib/entropy/programs/add-ollama	entropy-remove-ai-ollama	pkg:ollama|pkg:ollama-cuda|pkg:ollama-rocm|pkg:ollama-vulkan
 github	cli.github	GitHub	curated	github-cli	github-cli	-	-	-	-	-	-	-

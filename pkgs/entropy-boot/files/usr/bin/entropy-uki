@@ -184,6 +184,9 @@ entry_of() { # NAME [LIST]: the firmware's list, when it was read already
 esp_disk() { # sets part, disk, number, part_id
   part=$(findmnt -nro SOURCE --target "$esp" | tail -1); [[ -b $part ]] || die "Cannot tell which partition $esp is."
   disk=/dev/$(lsblk -ndo PKNAME "$part") number=$(<"/sys/class/block/${part##*/}/partition") part_id=$(lsblk -ndo PARTUUID "$part")
+  # While a system is being installed there is no udev in it to ask. Without the ID the entry of any other Entropy would pass for ours.
+  [[ -n $part_id ]] || part_id=$(blkid -p -o value -s PART_ENTRY_UUID "$part") || true
+  [[ -n $part_id ]] || die "Cannot read the ID of the partition $part."
 }
 register() {
   root_only; open_esp || die "$esp is not an EFI partition. Mount it there first."

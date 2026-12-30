@@ -424,7 +424,10 @@ class Here:
 def running_root(): return json.loads(out("findmnt", "-J", "-o", "SOURCE,FSTYPE,UUID,FSROOT", "/"))["filesystems"][0]
 def mount_pool(dev, writable):
     umount(POOL)
-    if writable or dev_mounted(dev): mount(dev, POOL, "-o", "subvolid=5")
+    if writable: mount(dev, POOL, "-o", "subvolid=5")
+    elif dev_mounted(dev):                      # asking for more than "ro" would make a pool writable that somebody mounted to look at
+        try: mount(dev, POOL, "-o", "subvolid=5,ro")
+        except Stop: mount(dev, POOL, "-o", "subvolid=5")
     else:                                       # looking only: do not even replay the log of a system that was cut off
         try: mount(dev, POOL, "-o", "subvolid=5,ro,rescue=nologreplay")
         except Stop: mount(dev, POOL, "-o", "subvolid=5,ro")
@@ -505,14 +508,104 @@ def check_uefi():
     if not os.access(EFIVARS, os.W_OK) or os.statvfs(EFIVARS).f_flag & os.ST_RDONLY: raise Stop("The firmware's settings cannot be written from here (efivars is read-only).")
     return "started through UEFI"
 def secure_boot(): return efi("SecureBoot")[:1] == b"\1"
+def cert_of(pem):
+    """The one certificate that openssl reads out of a file, as (text, bytes)."""
+    text = inside(IMG, "openssl", "x509", inp=pem.decode(errors="replace"), check=False, quiet=True).stdout
+    body = re.search(r"^-----BEGIN CERTIFICATE-----$(.*?)^-----END", text, re.S | re.M)
+    return text, base64.b64decode(body[1]) if body else b""
+def trusted(cert):
+    """Is this certificate one of those whose signature the firmware accepts?"""
+    d, i = efi("db", "d719b2cb-3d3a-4596-a3bc-dad00e67656f"), 0
+    while cert and i + 28 <= len(d):                                   # lists of a kind, a size, a header, and entries of one size each
+        whole, head, each = struct.unpack_from("<III", d, i + 16)
+        if whole < 28 or each <= 16: break
+        if any(d[at + 16:at + each] == cert for at in range(i + 28 + head, i + whole - each + 1, each)): return True
+        i += whole
+    return False
 def check_secure_boot(root):
-    if not secure_boot(): return "Secure Boot is off" + ("; the sbctl keys come along anyway" if (root / "var/lib/sbctl/keys/db/db.key").exists() else "")
-    if not (root / "var/lib/sbctl/keys/db/db.key").exists():
+    """Entropy's start files are made here, so the firmware has not seen them yet, whatever it let start until now. No news is good news."""
+    if not secure_boot(): return
+    api_mounts_ro(IMG); keys = root / "var/lib/sbctl/keys/db"
+    if not (keys / "db.key").exists():
         raise Stop("Secure Boot is on, and the other system has no sbctl keys to sign with, so the firmware would refuse Entropy. Set up sbctl there, or turn Secure Boot off.")
-    pem = "".join(re.findall(r"-----BEGIN CERTIFICATE-----(.*?)-----END", read(root / "var/lib/sbctl/keys/db/db.pem"), re.S)[:1])
-    if not pem or base64.b64decode(pem) not in efi("db", "d719b2cb-3d3a-4596-a3bc-dad00e67656f"):
+    if not trusted(cert_of(small(keys / "db.pem"))[1]):
         raise Stop("Secure Boot is on, but the firmware does not trust the sbctl keys found in the other system. Run 'sbctl status' there and enroll them first.")
-    return "Secure Boot is on, and its keys sign Entropy too"
+    if not keys_in(root): raise Stop(f"Secure Boot is on, and sbctl cannot sign with the keys of the other system. What it said is in {LOG}.")
+
+# What a disk holds may be anyone's work: only small plain files are read, through no link, and nothing on it can keep the installer waiting.
+def small(path, limit=1 << 16):
+    try: fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    except OSError: return b""
+    try: st = os.fstat(fd); return os.read(fd, limit) if stat.S_ISREG(st.st_mode) and st.st_size <= limit else b""
+    except OSError: return b""
+    finally: os.close(fd)
+def real_way(root, *parts):
+    """root/a/b/c, if a, b and c are folders and no links."""
+    for p in parts:
+        root = root / p
+        if not real_dir(root): return None
+    return root
+def name_of(root):
+    for way in (("etc",), ("usr", "lib")):
+        at = real_way(root, *way); m = at and re.search(r"^PRETTY_NAME=(.*)$", small(at / "os-release").decode(errors="replace"), re.M)
+        if m and (name := "".join(c for c in m[1].strip().strip("\"'") if c.isprintable())[:40]): return name
+
+def keys_in(root):
+    """The sbctl folder of a system, {path: bytes}, if the firmware trusts its keys and sbctl can sign with them."""
+    for way in (("var", "lib", "sbctl"), ("lib", "sbctl")):                # the second: a /var with a place of its own
+        top = real_way(root, *way); db = top and real_way(top, "keys", "db")
+        if not db: continue
+        text, cert = cert_of(small(db / "db.pem"))
+        if not trusted(cert): continue
+        files = {f"keys/{k}/{k}.{x}": small(top / f"keys/{k}/{k}.{x}") for k in ("PK", "KEK", "db") if real_way(top, "keys", k) for x in ("key", "pem")}
+        files.update({"GUID": small(top / "GUID"), "keys/db/db.pem": text.encode()})
+        own = real_way(top, "keys", "custom")                              # certificates of others that the owner added
+        for d in sorted(own.iterdir())[:8] if own else []:
+            if real_dir(d): files.update({f"keys/custom/{d.name}/{p.name}": small(p) for p in sorted(d.iterdir())[:32]})
+        files = {k: v for k, v in files.items() if v}
+        if can_sign(files): return files
+def can_sign(files):
+    """Let the new system's own sbctl sign something with them, in memory. Afterwards is too late to find out that it cannot."""
+    api_mounts_ro(IMG); at = IMG / "run/sbctl-trial"; shutil.rmtree(at, ignore_errors=True); at.mkdir(mode=0o700)
+    try:
+        put_keys(files, at); here = "/run/sbctl-trial"
+        write(at / "conf", f"keydir: {here}/{SBCTL}/keys\nguid: {here}/{SBCTL}/GUID\nfiles_db: {here}/files.json\nbundles_db: {here}/bundles.json\nlandlock: false\n")
+        sbctl = ("sbctl", "--disable-landlock", "--config", f"{here}/conf")
+        made = inside(IMG, *sbctl, "sign", "-o", f"{here}/try.efi", "/usr/lib/systemd/boot/efi/linuxx64.efi.stub", check=False)
+        return not made.returncode and "is signed" in inside(IMG, *sbctl, "verify", f"{here}/try.efi", check=False).stdout
+    finally: shutil.rmtree(at, ignore_errors=True)
+
+SBCTL, KEPT = "var/lib/sbctl", Path("/run/entropyos-install.keys")     # KEPT: keys whose disk is erased already, until an install succeeds
+def find_keys():
+    """Who can sign for this computer's firmware: the Linux that runs now, or one on any disk, the one to be erased too.
+    Its name, its keys and its disk, or nothing."""
+    if files := keys_in(KEPT): return name_of(KEPT) or "the erased disk", files, KEPT
+    if "entropy.live" not in read("/proc/cmdline") and (files := keys_in(Path("/"))): return name_of(Path("/")) or "this Linux", files, None
+    run("btrfs", "device", "scan", check=False, quiet=True); seen = set(); plain = {"ext4": "ro,noload", "xfs": "ro,norecovery", "f2fs": "ro,norecovery"}
+    for d in walk_disks():
+        kind, id_ = d["fstype"], d["uuid"] or d["path"]
+        if kind != "btrfs" and kind not in plain or d["type"] == "loop" or id_ in seen: continue
+        seen.add(id_)
+        try:
+            if kind == "btrfs": mount_pool(d["path"], False)
+            else:
+                umount(POOL)
+                try: mount(d["path"], POOL, "-o", plain[kind])
+                except Stop:                    # it is in use, and writable there: then only this view of it is read-only
+                    if not any(d["mountpoints"] or []): raise
+                    mount(d["path"], POOL); run("mount", "-o", "remount,bind,ro", POOL, quiet=True)
+            for root in [POOL, *sorted(p for p in POOL.iterdir() if kind == "btrfs" and real_dir(p))]:
+                if files := keys_in(root): log(f"signing keys: {d['path']} {root.relative_to(POOL)}"); return name_of(root) or f"the Linux on {d['name']}", files, d["disk"]
+        except (Stop, OSError) as e: log(f"no keys from {d['path']}: {e}")
+        finally: umount(POOL)
+def put_keys(files, root):
+    for name, data in files.items():
+        p = root / SBCTL / name; p.parent.mkdir(parents=True, exist_ok=True); p.unlink(missing_ok=True)
+        with open(p, "wb", opener=lambda p, f: os.open(p, f | os.O_EXCL | os.O_NOFOLLOW, 0o600)) as f: f.write(data)
+        os.chmod(p, 0o400 if name.endswith((".key", ".pem")) else 0o644)
+def keep_keys(name, files):
+    shutil.rmtree(KEPT, ignore_errors=True); KEPT.mkdir(mode=0o700); put_keys(files, KEPT); write(KEPT / "etc/os-release", f'PRETTY_NAME="{name}"\n')
+
 
 def check_pool(here):
     if not here.home: raise Stop(f"{here.name} has no home subvolume of its own in the same btrfs pool, so there is nothing to share safely.")
@@ -550,9 +643,9 @@ def show_checks(checks):
     """Run them all, show them all, then stop if any failed."""
     bad = 0; section("checks")
     for check in checks:
-        try: text = check(); log(f"check: {text}")
+        try: text = check(); text and log(f"check: {text}")
         except Stop as e: bad += 1; log(f"check failed: {e}"); wipe_line(); line(FAILED, str(e), "pale"); continue
-        wipe_line(); line(OK, text)
+        wipe_line(); text and line(OK, text)
     if bad: raise Nothing("This needs fixing first." if bad == 1 else f"These {bad} things need fixing first.")
 def wipe_line():
     if TTY: put("\r\033[2K", end="")
@@ -1211,10 +1304,11 @@ def whole_disk(args, config):
         if (p := pool_part(d["name"])): raise Stop(f"{p[0]} is one of {p[1]} disks that hold a btrfs pool together. Erasing it destroys files on the others too. Take it out of the pool first.")
         if int(d["size"]) < NEED_FREE: raise Stop(f"{path} holds {size(int(d['size']))}; Entropy needs {size(NEED_FREE)}.")
         return f"{path} is free to use, {size(int(d['size']))}"
-    def signed():
-        if secure_boot(): raise Stop("Secure Boot is on, and this computer does not know Entropy's keys yet. Turn it off in the firmware settings; you can set it up later with sbctl.")
-        return "Secure Boot is off"
-    show_checks([check_uefi, check_power, usable, signed, lambda: check_image(image)])
+    signer = []                                 # whose keys, the keys, their disk: read now, because they may be on the disk that is erased
+    def signed():                               # also with Secure Boot off: many turn it off only to start the medium
+        signer[:] = find_keys() or ()
+        if secure_boot() and not signer: raise Stop("Secure Boot is on, and no Linux on this computer has a key that can sign for its firmware, so Entropy would not start. Turn Secure Boot off in the firmware settings first.")
+    show_checks([check_uefi, check_power, signed, usable, lambda: check_image(image)])
 
     a = dict(config or {})
     if config is None and not args.dry_run:
@@ -1240,7 +1334,8 @@ def whole_disk(args, config):
     has = disk_contents(d["name"])
     section("what happens"); pairs([("erased", f"All of {path} ({disk_line(d).split(None, 1)[1].strip()})." + (" On it now: " + "; ".join(has) + "." if has else " It looks empty.")),
               ("new", "An EFI partition of 1 GiB and one btrfs partition with @, @home, @log and @cache. Not encrypted."),
-              ("account", f"{person['name']}, on a computer called {a.get('hostname', '...')}, time zone {a.get('timezone', 'as here')}"), ("starting", "Entropy comes first when the computer starts. Entries of other systems stay behind it.")])
+              ("account", f"{person['name']}, on a computer called {a.get('hostname', '...')}, time zone {a.get('timezone', 'as here')}"), ("starting", "Entropy comes first when the computer starts. Entries of other systems stay behind it."),
+              *([("comes along", f"The Secure Boot keys of {signer[0]}, to sign Entropy with")] if signer else [])])
     if args.dry_run: put(); para("This was a dry run. Nothing was changed."); put(); return
     if config is None:
         put(); para(f"This cannot be undone. To erase the disk, type its name, {d['name']}.", "pale")
@@ -1249,7 +1344,10 @@ def whole_disk(args, config):
 
     wiped = []; p1, p2 = (path + ("p" if path[-1].isdigit() else "") + n for n in "12"); subs = {"@": "", "@home": "home", "@log": "var/log", "@cache": "var/cache"}; opts = "noatime,compress=zstd:1"; ids = {}
     def partition():
-        usable(); before = [x["path"] for x in walk_disks() if x["disk"] == d["name"] and x["type"] == "part"]; wiped.append(path)
+        usable(); parts = [x for x in walk_disks() if x["disk"] == d["name"] and x["type"] == "part"]; before = [x["path"] for x in parts]
+        gone = [x["partuuid"] for x in parts if x["partuuid"]]; wiped.append(path)
+        if signer and signer[2] == d["name"]: keep_keys(*signer[:2])
+        for p in gone: forget_entries(p)        # the ways to an Entropy on this disk lead nowhere now
         for x in [*before, path]: run("wipefs", "-a", x)
         run("sfdisk", "--wipe", "always", "--wipe-partitions", "always", path, inp="label: gpt\nsize=1GiB, type=U, name=ENTROPY-EFI\ntype=4F68BCE3-E8CD-4DB1-96E7-FBCAF984B709, name=Entropy\n"); run("udevadm", "settle", check=False)
         for _ in range(50):
@@ -1260,6 +1358,7 @@ def whole_disk(args, config):
         mount(p2, POOL, "-o", "subvolid=5")
         for s in subs: run("btrfs", "subvolume", "create", POOL / s)
         for s, at in subs.items(): mount(p2, NEW / at, "-o", f"subvol=/{s},{opts}")
+        if signer: put_keys(signer[1], NEW)     # at once: after a power cut the next try finds them here
     def account():
         api_mounts(NEW); n, home = person["name"], NEW / person["home"].lstrip("/")
         write(NEW / "etc/passwd", read(NEW / "etc/passwd").rstrip("\n") + f"\n{n}:x:1000:1000:{a.get('full_name', '')}:{person['home']}:/usr/bin/bash\n"); write(NEW / "etc/shadow", read(NEW / "etc/shadow").rstrip("\n") + f"\n{n}:!:{int(time.time() // 86400)}:0:99999:7:::\n", 0o600)
@@ -1270,19 +1369,21 @@ def whole_disk(args, config):
         write(NEW / "etc/hostname", a["hostname"] + "\n")
         if a.get("timezone"): symlink(f"/usr/share/zoneinfo/{a['timezone']}", NEW / "etc/localtime")
         if (Path("/etc/vconsole.conf")).is_file() and "entropy.live" in read("/proc/cmdline"): write(NEW / "etc/vconsole.conf", read("/etc/vconsole.conf"))
+        if signer: put_keys(signer[1], NEW)
         finish_system(f"root=UUID={ids['fs']} rootfstype=btrfs rootflags=subvol=/@ rw", person); (NEW / "efi").mkdir(exist_ok=True)
         write(NEW / "etc/fstab", "# Entropy, written by entropyos-install\n" + "".join(f"UUID={ids['fs']} /{at} btrfs subvol=/{s},{opts} 0 0\n" for s, at in subs.items()) + f"UUID={ids['esp']} /efi vfat umask=0077,nofail,x-systemd.device-timeout=10 0 2\n")
         run("cp", "-a", f"{NEW}/etc/skel", home); run("chown", "-R", "-h", "1000:1000", home); os.chmod(home, 0o700)
         inside(NEW, f"{TOOLS}/sign-in", n); as_person(person, f"{TOOLS}/new-home")
         write(NEW / STATE, json.dumps(dict(state="done", version=1, whole_disk=True, person=person)), 0o600); assert_no_live(person)
-    def starting(): mount(p1, NEW / "efi", "-o", "umask=0077"); ours = build_boot("--first", ids["part"]); return f"Boot{ours[0]:04X}"
-    def finishing(): write(NEW / "var/log/entropyos-install.log", read(LOG), 0o600); umount(NEW); umount(POOL); os.sync()
+    def starting():
+        mount(p1, NEW / "efi", "-o", "umask=0077"); ours = build_boot("--first", ids["part"]); return f"Boot{ours[0]:04X}"
+    def finishing(): write(NEW / "var/log/entropyos-install.log", read(LOG), 0o600); umount(NEW); umount(POOL); os.sync(); shutil.rmtree(KEPT, ignore_errors=True)
     def undo():
         done = []
-        if ids.get("part") and (gone := forget_entries(ids["part"])): done.append(f"start-up entry {words(f'Boot{n:04X}' for n in gone)}")
+        if ids.get("part") and (ours := forget_entries(ids["part"])): done.append(f"start-up entry {words(f'Boot{n:04X}' for n in ours)}")
         for m in (NEW, POOL): umount(m)
         if wiped: run("wipefs", "-a", *[p for p in (p1, p2, path) if os.path.exists(p)], check=False); done.append(f"the unfinished system on {path}")
-        undo.text = f"{path} was erased before this happened, so what was on it is gone. Other disks were not touched." if wiped else "Nothing was changed on any disk."
+        undo.text = f"{path} was erased before this happened, so what was on it is gone. Other disks were not touched." + (" Its Secure Boot keys are kept until this computer is turned off, for another try." if KEPT.exists() else "") if wiped else "Nothing was changed on any disk."
         return done, []
     work = [("prepare the disk", partition), ("unpack the system", lambda: unpack(image, steps)), ("set up your account", account), ("make it start", starting), ("finish", finishing)]
     header("install entropy", f"on {d['name']}"); steps = Steps([n for n, _ in work]); undo.text = ""

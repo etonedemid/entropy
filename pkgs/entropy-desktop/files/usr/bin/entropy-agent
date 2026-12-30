@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # entropy:summary=Launch the default coding agent in a terminal
-# entropy:args=[--inline] [--pick] [--agent <id>] [--provider <fireworks|openrouter|deepseek|minimax|synthetic|zai>] [--session <id>|--continue] [--app-id=<app-id>]
+# entropy:args=[--inline] [--pick] [--agent <id>] [--provider <fireworks|openrouter|deepseek|minimax|synthetic|zai|one of yours>] [--session <id>|--continue] [--app-id=<app-id>]
 # entropy:examples=entropy agent | entropy agent --inline | entropy agent --agent codex | entropy agent --provider fireworks
 
 inline=false
@@ -91,7 +91,15 @@ fi
 # --provider opens a pay-as-you-go provider with no harness of its own
 # (Fireworks, OpenRouter, and the agents panel's More list) in OpenCode, where
 # the panel's sign-in saves its key.
-[[ -n $provider ]] && agent=opencode
+#
+# One of the owner's own servers (`entropy agent provider`) opens in the agent
+# chosen for it, and as the default agent it is "server:<id>".
+if [[ -z $provider && $agent == server:* ]]; then provider=${agent#server:}; fi
+own_server=""
+if [[ -n $provider ]]; then
+  own_server=$(jq -c --arg id "$provider" '.[$id] // empty' "${XDG_CONFIG_HOME:-$HOME/.config}/entropy/providers.json" 2>/dev/null)
+  agent=$(jq -r '.agent // "opencode"' <<<"${own_server:-"{}"}")
+fi
 
 # "local" was a choice before Entropy 1.0.
 [[ $agent != "local" ]] || agent=""
@@ -231,6 +239,8 @@ ori)
 pi)
   resume_supported=true
   command=(pi)
+  # The rules of this computer, which pi reads from no folder of the system.
+  [[ -r /usr/share/entropy/agents/AGENTS.md ]] && command+=(--append-system-prompt /usr/share/entropy/agents/AGENTS.md)
   if [[ -n $session ]]; then
     command+=(--session "$session")
   elif [[ $continue_last == "true" ]]; then
@@ -319,7 +329,22 @@ fi
 # short name ("deepseek-v4.1-flash"), so the agent's own list supplies the id
 # it knows it by ("accounts/fireworks/models/deepseek-v4p1-flash"). An agent
 # that lists no models for the provider opens as it was.
-if [[ -n $provider ]]; then
+if [[ -n $own_server && $check_only != "true" ]]; then
+  # LM Studio's server starts, the models are the ones it has now, and the one
+  # chosen in the panel opens. OpenCode's background service may be older than
+  # the provider, so it isn't asked.
+  server_said=$(entropy-agent-provider refresh "$provider" 2>&1) || entropy-notification-send -g 󰚩 "$(tail -n 1 <<<"$server_said")"
+  provider_model=$(entropy-agent-provider models "$provider" | WANT=$(jq -r '.model // empty' <<<"$own_server") awk '
+    NR == 1 { first = $0 }
+    $0 == ENVIRON["WANT"] { found = 1 }
+    END { print found ? ENVIRON["WANT"] : first }')
+  if [[ -n $provider_model && $agent == "pi" ]]; then
+    command=("${command[0]}" --provider "$provider" --model "$provider_model" "${command[@]:1}")
+  elif [[ -n $provider_model ]]; then
+    model=$(jq -nc --arg model "$provider/$provider_model" '{model: $model}')
+    command=(env "OPENCODE_CONFIG_CONTENT=$model" "${command[@]}" --standalone)
+  fi
+elif [[ -n $provider && -z $own_server ]]; then
   provider_id=$provider
   [[ $provider == "fireworks" ]] && provider_id="fireworks-ai"
   provider_models=$(opencode models 2>/dev/null | sed -n "s|^$provider_id/||p")

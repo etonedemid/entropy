@@ -2,7 +2,7 @@
 # Boot for Entropy: the firmware starts the kernel itself, the log runs in red, the desktop grows out of it.
 pkgname=entropy-boot
 pkgver=1.0
-pkgrel=7
+pkgrel=8
 pkgdesc="Entropy boot: no menu, a red log that turns into the desktop, and a way back to earlier checkpoints"
 arch=(x86_64)
 license=(MIT OFL-1.1)

@@ -4,12 +4,13 @@
 #   ./forge iso            for keeping: packed tight
 #   ./forge iso quick      for testing: packed fast, bigger
 stage_iso() {
-  local quick="" kver iso work=$BUILD/iso size level=(-comp zstd -Xcompression-level 15 -b 1M)
+  local quick="" kver iso work=${ENTROPY_OUT:-$BUILD}/iso size level=(-comp zstd -Xcompression-level 15 -b 1M)
   [[ ${1:-} != quick ]] || { quick=1; level=(-comp zstd -Xcompression-level 1 -b 512K); }
   source "$HERE/entropy.conf"
   [[ -e $ROOTFS/usr/lib/entropy/live/home.tar.zst ]] || die "there is no finished system in build/root yet: run ./forge root first"
   kver=$(cd "$ROOTFS/usr/lib/modules" && ls -d *-cachyos | grep -v lts | sort -V | tail -1)
   iso=$OUT/entropyos-$OS_VERSION-x86_64${quick:+-quick}.iso
+  [[ -z ${ENTROPY_PUBLIC:-} ]] || { [[ -z ${ENTROPY_SIGN:-} ]] || die "an image for everybody is not signed with this computer's keys"; iso=$OUT/entropyos-$OS_VERSION-$(date -u +%Y%m%d)-x86_64${quick:+-quick}.iso; }
   mkdir -p "$OUT" "$work"/{tree/entropyos/x86_64,esp}; rm -f "$work"/tree/entropyos/x86_64/* "$work"/esp/*
 
   # The kernel line: the live system's own part, then the same log and system settings the installed one gets.

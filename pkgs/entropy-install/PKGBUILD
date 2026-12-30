@@ -2,7 +2,7 @@
 # The live desktop and the installer.
 pkgname=entropy-install
 pkgver=1.0
-pkgrel=4
+pkgrel=6
 pkgdesc="Entropy live desktop and installer: beside another system, or on a whole disk"
 arch=(any)
 license=(MIT)
